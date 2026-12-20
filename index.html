@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام توزيع ومتابعة السماعات | City Centre Almaza & G4S</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome (with CORS attributes for safe html-to-image export) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- ExcelJS (Rich RTL Excel Export with formulas, colors & borders) -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+  <!-- html-to-image & jsPDF (High-DPI Arabic RTL PDF Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * { font-family: 'Cairo', Tahoma, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; }
+    .a4-paper {
+      width: 210mm;
+      max-width: 100%;
+      min-height: 290mm;
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 12mm 12mm 10mm 12mm;
+      box-sizing: border-box;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 no-print"></div>
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Logos -->
+      <div class="flex items-center gap-3">
+        <!-- City Centre Almaza Logo -->
+        <div class="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow border border-slate-200 overflow-hidden shrink-0">
+          <img id="header-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
+               onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+          <div style="display:none;" class="w-full h-full items-center justify-center text-[9px] font-black text-slate-900 text-center leading-tight">CCA<br>ALMAZA</div>
+        </div>
+        <!-- G4S Logo -->
+        <div class="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow border border-rose-200 overflow-hidden shrink-0">
+          <img id="header-logo-g4s" src="G4S_logotyp.jpg" alt="G4S" class="w-full h-full object-contain"
+               onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+          <div style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-rose-600">G4S</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black tracking-tight">نظام توزيع ومتابعة السماعات</h1>
+            <span class="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              <i class="fa-solid fa-headset ml-1"></i> Headsets Ops v2.0
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">City Centre Almaza &amp; G4S Security Operations</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Admin-Only Quick Report Button -->
+        <button id="btn-header-quick-wa" onclick="openQuickWAModal()" class="hidden items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>إرسال التقرير السريع</span>
+        </button>
+
+        <!-- Admin Status / Login Button -->
+        <button id="btn-admin-toggle" onclick="handleAdminButtonClick()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+          <i id="admin-icon" class="fa-solid fa-lock text-amber-400"></i>
+          <span id="admin-label">دخول الأدمن</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-100 border-b border-slate-200 text-slate-700">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-chart-pie"></i> لوحة الإحصائيات
+        </button>
+        <button data-tab="handover" onclick="switchTab('handover')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-file-signature text-emerald-600"></i> إقرار تسليم سماعة
+        </button>
+        <button data-tab="damage" onclick="switchTab('damage')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> تقرير تلفيات
+        </button>
+        <!-- Admin-Only Tabs -->
+        <button id="nav-records" data-tab="records" onclick="switchTab('records')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-list-check text-blue-600"></i> السجلات
+        </button>
+        <button id="nav-whatsapp" data-tab="whatsapp" onclick="switchTab('whatsapp')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-brands fa-whatsapp text-emerald-600"></i> جهات الواتساب
+        </button>
+        <button id="nav-settings" data-tab="settings" onclick="switchTab('settings')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-gear text-slate-600"></i> الإعدادات والسحابة
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-5">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+            <span>إجمالي السماعات</span>
+            <i class="fa-solid fa-headphones"></i>
+          </div>
+          <div id="kpi-total" class="text-2xl font-black">70</div>
+          <div class="text-[11px] text-slate-400 mt-1">الرصيد الكلي</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
+          <div class="flex items-center justify-between text-xs text-emerald-700 font-bold mb-1">
+            <span>المتاح للتسليم</span>
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div id="kpi-available" class="text-2xl font-black text-emerald-600">54</div>
+          <div class="text-[11px] text-slate-500 mt-1">جاهز للعمل</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200">
+          <div class="flex items-center justify-between text-xs text-blue-700 font-bold mb-1">
+            <span>قطاع الأكسس</span>
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div id="kpi-access" class="text-2xl font-black text-blue-600">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">بدون مايك</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200">
+          <div class="flex items-center justify-between text-xs text-indigo-700 font-bold mb-1">
+            <span>قطاع ERT</span>
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div id="kpi-ert" class="text-2xl font-black text-indigo-600">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">بالمايك</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+          <div class="flex items-center justify-between text-xs text-amber-700 font-bold mb-1">
+            <span>سماعات معطلة</span>
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </div>
+          <div id="kpi-broken" class="text-2xl font-black text-amber-600">10</div>
+          <div class="text-[11px] text-slate-500 mt-1">خارج الخدمة</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
+          <div class="flex items-center justify-between text-xs text-rose-700 font-bold mb-1">
+            <span>سماعات مفقودة</span>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div id="kpi-lost" class="text-2xl font-black text-rose-600">6</div>
+          <div class="text-[11px] text-slate-500 mt-1">مبلغ عنها</div>
+        </div>
+      </div>
+
+      <!-- Admin-Only Monthly Excel Banner -->
+      <div id="admin-monthly-banner" class="hidden bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 shadow-md border border-slate-700 flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 text-xl shrink-0">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-black">التقرير الشهري لحالة السماعات</h3>
+              <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">يوم (1) من كل شهر</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">شيت Excel احترافي متعدد الأوراق جاهز للطباعة (الملخص الشهري + سجل التسليمات + سجل التلفيات والمفقودات) — مقدم إلى السيد مدير الموقع : أحمد حسن.</p>
+          </div>
+        </div>
+        <button onclick="exportMonthlyExcel()" class="w-full sm:w-auto whitespace-nowrap bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+          <i class="fa-solid fa-file-excel text-base"></i>
+          <span>تصدير التقرير الشهري (Excel احترافي - يوم 1)</span>
+        </button>
+      </div>
+
+      <!-- Charts & Admin Quick Actions Grid -->
+      <div id="dashboard-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Chart Card (expands to full width when Quick Actions hidden) -->
+        <div id="dashboard-chart-card" class="lg:col-span-3 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-indigo-600"></i>
+              التوزيع الإحصائي لحالة السماعات
+            </h3>
+            <span id="chart-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">الإجمالي: 70</span>
+          </div>
+          <div class="h-72 relative">
+            <canvas id="headsetsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Admin-Only Quick Reports Center -->
+        <div id="admin-quick-reports-card" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex-col justify-between">
+          <div>
+            <h3 class="font-black text-slate-900 text-sm sm:text-base mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-file-export text-blue-600"></i>
+              مركز التقارير السريع
+            </h3>
+            <div class="space-y-2.5">
+              <button onclick="exportMonthlyExcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-excel"></i> تقرير شهري Excel (يوم 1)
+              </button>
+              <button onclick="exportSummaryPDF()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i> تقرير إحصائي PDF
+              </button>
+              <button onclick="switchTab('handover')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-signature text-emerald-400"></i> إقرار تسليم سماعة جديد
+              </button>
+              <button onclick="switchTab('damage')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-circle-exclamation"></i> إنشاء تقرير تلفيات
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>آخر تحديث:</span>
+            <span id="last-updated" class="font-bold text-slate-700">الآن</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HANDOVER DECLARATION ==================== -->
+    <section id="tab-handover" class="hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Input Form -->
+        <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-file-signature text-emerald-600"></i>
+              إقرار تسليم سماعة بصفة مستديمة
+            </h2>
+            <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">تعبئة تلقائية</span>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">1. اسم الفرد ثلاثي <span class="text-rose-500">*</span></label>
+              <input id="dec-name" type="text" placeholder="مثال: أحمد محمد علي" oninput="updatePreview()"
+                     class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">2. رقم بطاقة الهوية <span class="text-rose-500">*</span></label>
+                <input id="dec-id" type="text" maxlength="14" placeholder="14 رقم" oninput="updatePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">3. رقم الهاتف <span class="text-rose-500">*</span></label>
+                <input id="dec-phone" type="tel" placeholder="01xxxxxxxxx" oninput="updatePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">4. الوظيفة <span class="text-rose-500">*</span></label>
+                <input id="dec-job" type="text" placeholder="مثال: فرد أمن / مشرف" oninput="updatePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">رقم السماعة التسلسلي (اختياري)</label>
+                <input id="dec-serial" type="text" placeholder="مثال: HS-042" oninput="updatePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">5. القطاع / نوع السماعة <span class="text-rose-500">*</span></label>
+                <select id="dec-sector" onchange="updatePreview()"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
+                  <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">6. سبب استلام السماعة <span class="text-rose-500">*</span></label>
+                <select id="dec-reason" onchange="handleReasonChange()"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  <option value="تعيين جديد">تعيين جديد</option>
+                  <option value="استبدال سماعة تالفة">استبدال سماعة تالفة (بدل تالف)</option>
+                  <option value="صرف عهدة لأول مرة">صرف عهدة لأول مرة</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Hiring Date (Shown only when reason = تعيين جديد) -->
+            <div id="hire-date-wrapper" class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <label class="block font-bold text-blue-900 mb-1">تاريخ التعيين (يظهر في الجدول فقط)</label>
+              <input id="dec-hire-date" type="date" oninput="updatePreview()"
+                     class="w-full border border-blue-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            </div>
+
+            <!-- Employee Work Shift -->
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">7. وردية عمل الموظف <span class="text-rose-500">*</span></label>
+              <select id="dec-emp-shift" onchange="updatePreview()"
+                      class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
+                <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
+                <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
+              </select>
+            </div>
+
+            <!-- Images Upload -->
+            <div class="border-t border-slate-100 pt-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-slate-800">المرفقات والصور (تُدرج بالإقرار)</label>
+                <button type="button" onclick="applyAIScanToID()" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-100 transition">
+                  <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> تحسين AI Scan للبطاقة
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
+                  <i class="fa-solid fa-id-card text-slate-500 text-lg mb-1"></i>
+                  <div class="text-[11px] font-bold text-slate-700">صورة بطاقة الهوية</div>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'id')" />
+                </label>
+
+                <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
+                  <i class="fa-solid fa-headphones text-slate-500 text-lg mb-1"></i>
+                  <div class="text-[11px] font-bold text-slate-700">صورة السماعة المُسلَّمة</div>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'delivered')" />
+                </label>
+              </div>
+
+              <label id="replaced-upload-wrapper" class="hidden border-2 border-dashed border-amber-300 hover:border-amber-600 rounded-xl p-2.5 text-center cursor-pointer transition bg-amber-50">
+                <i class="fa-solid fa-rotate text-amber-600 text-lg mb-1"></i>
+                <div class="text-[11px] font-bold text-amber-900">صورة السماعة المُستلَمة (في حالة الاستبدال)</div>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'replaced')" />
+              </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <button type="button" onclick="saveDeclaration()" class="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-floppy-disk text-emerald-400"></i> حفظ الإقرار في قاعدة البيانات
+              </button>
+              <button type="button" onclick="printElementDirect('printable-declaration', 'إقرار استلام سماعة')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i> طباعة فورية A4
+              </button>
+              <button type="button" onclick="downloadPDF('printable-declaration', 'إقرار_تسليم_سماعة')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+              </button>
+              <button type="button" onclick="downloadWord('handover')" class="sm:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-word"></i> تحميل Word (.doc)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live A4 Preview -->
+        <div class="xl:col-span-7 overflow-x-auto pb-2">
+          <div id="printable-declaration" class="a4-paper text-slate-900">
+            <div>
+              <!-- Addressed to Site Manager -->
+              <div class="text-center text-xs font-extrabold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg py-1.5 mb-3">
+                مقدم إلى السيد مدير الموقع : أحمد حسن
+              </div>
+
+              <!-- Document Header -->
+              <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 gap-2">
+                <!-- Right: City Centre Almaza -->
+                <div class="flex items-center gap-2">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                    <img id="doc-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-[9px] font-black text-slate-900 text-center leading-tight">CCA<br>ALMAZA</div>
+                  </div>
+                  <div class="font-black text-sm text-slate-900">City Centre Almaza</div>
+                </div>
+
+                <!-- Center Title -->
+                <div class="text-center">
+                  <h2 class="text-lg font-black underline underline-offset-4">إقرار استلام سماعة</h2>
+                  <div class="text-xs text-slate-600 mt-1">التاريخ: <span id="prev-date" class="font-bold"></span></div>
+                </div>
+
+                <!-- Left: G4S -->
+                <div class="flex items-center gap-2">
+                  <div class="text-left">
+                    <div class="font-black text-sm text-rose-600">G4S Security</div>
+                    <div class="text-[11px] text-slate-500">غرفة التحكم</div>
+                  </div>
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                    <img id="doc-logo-g4s" src="G4S_logotyp.jpg" alt="G4S" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-rose-600">G4S</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Table -->
+              <table class="w-full border-collapse border border-slate-700 text-xs sm:text-sm mb-4">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2 w-2/5">1- اسم الفرد ثلاثي</td>
+                    <td id="prev-name" class="border border-slate-700 p-2 font-bold text-slate-900">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">2- رقم بطاقة الهوية</td>
+                    <td id="prev-id" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">3- رقم الهاتف</td>
+                    <td id="prev-phone" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">4- الوظيفة</td>
+                    <td id="prev-job" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">5- القطاع / نوع السماعة</td>
+                    <td id="prev-sector" class="border border-slate-700 p-2 font-bold">قطاع الأكسس (بدون مايك)</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">6- سبب استلام السماعة</td>
+                    <td id="prev-reason" class="border border-slate-700 p-2 font-bold">تعيين جديد</td>
+                  </tr>
+                  <tr id="prev-hire-row">
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">تاريخ التعيين</td>
+                    <td id="prev-hire-date" class="border border-slate-700 p-2 font-bold">----/--/--</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">7- وردية عمل الموظف</td>
+                    <td id="prev-emp-shift" class="border border-slate-700 p-2 font-bold">الوردية الصباحية (08:30 ص - 04:30 م)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Strong Legal Declaration Box (NO inline hiring date, NO fingerprint) -->
+              <div class="border border-slate-700 rounded-xl p-3.5 bg-slate-50/70 mb-4 text-xs sm:text-[13px] leading-relaxed">
+                <p class="mb-2">
+                  أقرّ أنا الموقع أدناه /
+                  <span id="prev-inline-name" class="font-black underline px-1">........................</span>،
+                  بأنني قد استلمت من <strong>غرفة التحكم</strong> سماعة لاسلكية (عهدة شخصية) سليمة وصالحة للاستخدام، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية.
+                </p>
+                <p class="mb-2">
+                  وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها؛ وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام، فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.
+                </p>
+                <p class="font-bold mb-2">وهذا إقرار وتعهد مني بذلك أمام الإدارة.</p>
+                <p id="prev-replacement-note" class="hidden font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 mb-2">
+                  * ملاحظة: يُعد هذا التسليم استلام <u>بدل تالف</u> بعد تسليم السماعة التالفة لغرفة التحكم.
+                </p>
+
+                <!-- 3-Column Employee Signature Table -->
+                <table class="w-full border-collapse border border-slate-700 text-center text-xs mt-2 bg-white">
+                  <thead>
+                    <tr class="bg-slate-100">
+                      <th class="border border-slate-700 p-1.5 font-bold w-2/5">الاسم (تلقائي)</th>
+                      <th class="border border-slate-700 p-1.5 font-bold w-2/5">التوقيع</th>
+                      <th class="border border-slate-700 p-1.5 font-bold w-1/5">التاريخ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td id="prev-sig-name" class="border border-slate-700 p-2 font-bold">........................</td>
+                      <td class="border border-slate-700 p-2 text-slate-400">........................</td>
+                      <td id="prev-sig-date" class="border border-slate-700 p-2 font-bold"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Attached Images Grid -->
+              <div class="grid grid-cols-2 gap-3 mb-4" id="prev-images-grid">
+                <div class="border border-dashed border-slate-400 rounded-xl p-2 text-center">
+                  <div class="text-[11px] font-bold text-slate-700 mb-1">صورة بطاقة الهوية (AI Scan)</div>
+                  <div class="h-24 flex items-center justify-center bg-slate-50 rounded-lg overflow-hidden">
+                    <img id="prev-img-id" class="hidden w-full h-full object-contain" alt="ID" />
+                    <span id="prev-img-id-empty" class="text-[10px] text-slate-400">لم يتم رفع صورة</span>
+                  </div>
+                </div>
+                <div class="border border-dashed border-slate-400 rounded-xl p-2 text-center">
+                  <div class="text-[11px] font-bold text-slate-700 mb-1">صورة السماعة المُسلَّمة</div>
+                  <div class="h-24 flex items-center justify-center bg-slate-50 rounded-lg overflow-hidden">
+                    <img id="prev-img-delivered" class="hidden w-full h-full object-contain" alt="Delivered Headset" />
+                    <span id="prev-img-delivered-empty" class="text-[10px] text-slate-400">لم يتم رفع صورة</span>
+                  </div>
+                </div>
+                <div id="prev-img-replaced-box" class="hidden col-span-2 border border-dashed border-amber-400 rounded-xl p-2 text-center bg-amber-50/40">
+                  <div class="text-[11px] font-bold text-amber-800 mb-1">صورة السماعة المُستلَمة (بدل تالف)</div>
+                  <div class="h-24 flex items-center justify-center bg-white rounded-lg overflow-hidden">
+                    <img id="prev-img-replaced" class="hidden w-full h-full object-contain" alt="Replaced Headset" />
+                    <span id="prev-img-replaced-empty" class="text-[10px] text-slate-400">لم يتم رفع صورة</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Approval Signatures & IP Footer -->
+            <div>
+              <div class="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] mb-3">
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مسؤول المعدات الأمنية</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مشرف القطاع</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مدير / مشرف غرفة التحكم</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مدير الموقع / العمليات</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+              </div>
+              <div class="border-t border-slate-300 pt-2 text-center text-[10px] text-slate-600 font-bold">
+                جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DAMAGE REPORT ==================== -->
+    <section id="tab-damage" class="hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Damage Input Form -->
+        <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-rose-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="font-black text-rose-800 text-base flex items-center gap-2">
+              <i class="fa-solid fa-file-circle-exclamation text-rose-600"></i>
+              تقرير تلفيات سماعة
+            </h2>
+            <span class="text-[11px] font-bold bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full">معتمد إدارياً</span>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">1. اسم الفرد ثلاثي <span class="text-rose-500">*</span></label>
+              <input id="dmg-name" type="text" placeholder="مثال: أحمد محمد علي" oninput="updateDamagePreview()"
+                     class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-rose-600 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">2. رقم بطاقة الهوية <span class="text-rose-500">*</span></label>
+                <input id="dmg-id" type="text" maxlength="14" placeholder="14 رقم" oninput="updateDamagePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">3. رقم الهاتف <span class="text-rose-500">*</span></label>
+                <input id="dmg-phone" type="tel" placeholder="01xxxxxxxxx" oninput="updateDamagePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">4. الوظيفة <span class="text-rose-500">*</span></label>
+                <input id="dmg-job" type="text" placeholder="مثال: فرد أمن" oninput="updateDamagePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">رقم السماعة التسلسلي</label>
+                <input id="dmg-serial" type="text" placeholder="مثال: HS-015" oninput="updateDamagePreview()"
+                       class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">5. القطاع / نوع السماعة</label>
+                <select id="dmg-sector" onchange="updateDamagePreview()"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-rose-600 focus:outline-none">
+                  <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
+                  <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">6. وردية عمل الموظف</label>
+                <select id="dmg-emp-shift" onchange="updateDamagePreview()"
+                        class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-rose-600 focus:outline-none">
+                  <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
+                  <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
+                  <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="block border-2 border-dashed border-rose-300 hover:border-rose-600 rounded-xl p-3 text-center cursor-pointer transition bg-rose-50/60">
+              <i class="fa-solid fa-camera text-rose-600 text-lg mb-1"></i>
+              <div class="text-xs font-bold text-rose-900">صورة السماعة التالفة (اختياري)</div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleDamageImageUpload(event)" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <button type="button" onclick="saveDamageReport()" class="sm:col-span-2 bg-rose-700 hover:bg-rose-800 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                <i class="fa-solid fa-floppy-disk"></i> حفظ تقرير التلفيات في السجل
+              </button>
+              <button type="button" onclick="printElementDirect('printable-damage', 'تقرير تلفيات سماعة')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i> طباعة فورية A4
+              </button>
+              <button type="button" onclick="downloadPDF('printable-damage', 'تقرير_تلفيات_سماعة')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+              </button>
+              <button type="button" onclick="downloadWord('damage')" class="sm:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-word"></i> تحميل Word (.doc)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Damage Live A4 Preview -->
+        <div class="xl:col-span-7 overflow-x-auto pb-2">
+          <div id="printable-damage" class="a4-paper text-slate-900">
+            <div>
+              <!-- Addressed to Site Manager -->
+              <div class="text-center text-xs font-extrabold text-rose-900 bg-rose-50 border border-rose-300 rounded-lg py-1.5 mb-3">
+                مقدم إلى السيد مدير الموقع : أحمد حسن
+              </div>
+
+              <!-- Header -->
+              <div class="flex items-center justify-between border-b-2 border-rose-800 pb-3 mb-4 gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                    <img id="dmg-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-[9px] font-black text-slate-900 text-center leading-tight">CCA<br>ALMAZA</div>
+                  </div>
+                  <div class="font-black text-sm text-slate-900">City Centre Almaza</div>
+                </div>
+
+                <div class="text-center">
+                  <h2 class="text-lg font-black text-rose-800 underline underline-offset-4">تقرير تلفيات سماعة</h2>
+                  <div class="text-xs text-slate-600 mt-1">التاريخ: <span id="dmg-prev-date" class="font-bold"></span></div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <div class="text-left">
+                    <div class="font-black text-sm text-rose-600">G4S Security</div>
+                    <div class="text-[11px] text-slate-500">غرفة التحكم</div>
+                  </div>
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                    <img id="dmg-logo-g4s" src="G4S_logotyp.jpg" alt="G4S" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-rose-600">G4S</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AI-Generated Introduction -->
+              <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-3 text-xs sm:text-[13px] leading-relaxed mb-4">
+                بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
+              </div>
+
+              <!-- Table -->
+              <table class="w-full border-collapse border border-slate-700 text-xs sm:text-sm mb-4">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2 w-2/5">1- اسم الفرد ثلاثي</td>
+                    <td id="dmg-prev-name" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">2- رقم بطاقة الهوية</td>
+                    <td id="dmg-prev-id" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">3- رقم الهاتف</td>
+                    <td id="dmg-prev-phone" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">4- الوظيفة</td>
+                    <td id="dmg-prev-job" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">5- القطاع / نوع السماعة</td>
+                    <td id="dmg-prev-sector" class="border border-slate-700 p-2 font-bold">قطاع الأكسس (بدون مايك)</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">6- الرقم التسلسلي للسماعة</td>
+                    <td id="dmg-prev-serial" class="border border-slate-700 p-2 font-bold">........................</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-700 bg-slate-100 font-bold p-2">7- وردية عمل الموظف</td>
+                    <td id="dmg-prev-emp-shift" class="border border-slate-700 p-2 font-bold">الوردية الصباحية (08:30 ص - 04:30 م)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Blank Cause of Damage Box -->
+              <div class="border border-slate-700 rounded-xl p-3 mb-4">
+                <div class="text-xs font-black text-rose-800 mb-3">سبب التلف (يُكتب يدوياً):</div>
+                <div class="border-b border-dashed border-slate-400 h-7"></div>
+                <div class="border-b border-dashed border-slate-400 h-7"></div>
+                <div class="border-b border-dashed border-slate-400 h-7"></div>
+              </div>
+
+              <!-- Damaged Photo Box -->
+              <div class="border border-dashed border-rose-400 rounded-xl p-2 text-center mb-4">
+                <div class="text-[11px] font-bold text-rose-800 mb-1">صورة السماعة التالفة</div>
+                <div class="h-28 flex items-center justify-center bg-rose-50/30 rounded-lg overflow-hidden">
+                  <img id="dmg-prev-img" class="hidden w-full h-full object-contain" alt="Damaged Headset" />
+                  <span id="dmg-prev-img-empty" class="text-[10px] text-slate-400">لم يتم رفع صورة</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Signatures & IP Footer -->
+            <div>
+              <div class="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] mb-3">
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مسؤول المعدات الأمنية</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مشرف القطاع</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مدير / مشرف غرفة التحكم</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+                <div class="border border-slate-400 rounded-lg p-2">
+                  <div class="font-bold text-slate-800 mb-4">مدير الموقع / العمليات</div>
+                  <div class="text-slate-400">التوقيع: ................</div>
+                </div>
+              </div>
+              <div class="border-t border-slate-300 pt-2 text-center text-[10px] text-slate-600 font-bold">
+                جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RECORDS (ADMIN ONLY) ==================== -->
+    <section id="tab-records" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-blue-600"></i>
+            سجل الإقرارات والتسليمات (<span id="rec-count">0</span>)
+          </h2>
+          <button onclick="exportMonthlyExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-excel"></i> تصدير Excel احترافي
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5 rounded-tr-xl">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">الهوية</th>
+                <th class="p-2.5">الهاتف</th>
+                <th class="p-2.5">الوظيفة</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">السبب</th>
+                <th class="p-2.5">وردية العمل</th>
+                <th class="p-2.5">التاريخ</th>
+                <th class="p-2.5 rounded-tl-xl text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
+        <h2 class="font-black text-rose-800 text-base mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+          سجل تقارير التلفيات (<span id="dmg-count">0</span>)
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-rose-800 text-white">
+                <th class="p-2.5 rounded-tr-xl">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">الهوية</th>
+                <th class="p-2.5">الوظيفة</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">السيريال</th>
+                <th class="p-2.5">وردية العمل</th>
+                <th class="p-2.5">التاريخ</th>
+                <th class="p-2.5 rounded-tl-xl text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="damages-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: WHATSAPP (ADMIN ONLY) ==================== -->
+    <section id="tab-whatsapp" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="font-black text-slate-900 text-base mb-4 flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>
+          جهات الواتساب الرسمية للإرسال السريع
+        </h2>
+        <div id="wa-contacts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS & CLOUD (ADMIN ONLY) ==================== -->
+    <section id="tab-settings" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Logo Management -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-image text-indigo-600"></i>
+            إدارة الشعارات الرسمية (تظهر في كل التقارير)
+          </h2>
+          <p class="text-xs text-slate-500">ارفع شعار المول وشعار G4S مرة واحدة ليتم حفظهما محلياً وظهورهما تلقائياً في الترويسة وإقرار الاستلام وتقرير التلفيات وملفات PDF وWord.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="border-2 border-dashed border-slate-300 hover:border-indigo-600 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50">
+              <i class="fa-solid fa-upload text-indigo-600 text-xl mb-1"></i>
+              <div class="text-xs font-bold text-slate-800">رفع لوجو City Centre Almaza</div>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadOfficialLogo(event, 'cca')" />
+            </label>
+            <label class="border-2 border-dashed border-slate-300 hover:border-rose-600 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50">
+              <i class="fa-solid fa-upload text-rose-600 text-xl mb-1"></i>
+              <div class="text-xs font-bold text-slate-800">رفع لوجو G4S</div>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadOfficialLogo(event, 'g4s')" />
+            </label>
+          </div>
+          <button onclick="resetLogos()" class="text-xs font-bold text-slate-600 hover:text-rose-600 underline">إعادة تعيين الشعارات للافتراضي</button>
+        </div>
+
+        <!-- Inventory Config -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
+            إعدادات أرصدة السماعات
+          </h2>
+          <div class="grid grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">إجمالي السماعات</label>
+              <input id="cfg-total" type="number" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-700 mb-1">المعطلة</label>
+              <input id="cfg-broken" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-rose-700 mb-1">المفقودة</label>
+              <input id="cfg-lost" type="number" min="0" class="w-full border border-rose-300 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
+        </div>
+
+        <!-- Admin PIN & OTP Settings -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-amber-600"></i>
+            حماية الأدمن (PIN + OTP عبر ntfy.sh)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد</label>
+              <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Topic في ntfy.sh للـ OTP</label>
+              <input id="cfg-ntfy" type="text" placeholder="مثال: almaza-headsets-otp" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ إعدادات الحماية</button>
+        </div>
+
+        <!-- Firebase Sync Info -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-cloud text-blue-600"></i>
+            التزامن السحابي (Firebase) والنسخ الاحتياطي
+          </h2>
+          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
+          <div class="flex gap-2">
+            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رابط Firebase</button>
+            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة الآن</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-amber-500"></i> تسجيل دخول الأدمن
+        </h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">رمز PIN (الافتراضي: 1234)</label>
+          <input id="login-pin" type="password" placeholder="أدخل رمز الـ PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
+        </div>
+        <div id="otp-row" class="hidden">
+          <label class="block font-bold text-slate-700 mb-1">رمز التحقق OTP (تم إرساله عبر ntfy)</label>
+          <input id="login-otp" type="text" placeholder="6 أرقام" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
+        </div>
+        <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">تحقق ودخول</button>
+        <button type="button" onclick="sendOTP()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl transition">إرسال رمز OTP عبر ntfy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick WhatsApp Modal -->
+  <div id="wa-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> إرسال التقرير السريع
+        </h3>
+        <button onclick="closeQuickWAModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="wa-modal-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Main Footer -->
+  <footer class="bg-slate-900 text-slate-300 py-3 px-4 text-center text-xs mt-8 no-print">
+    جميع حقوق الملكية الفكرية محفوظة | <span class="text-amber-300 font-bold">Idea and creation by Mr. Abanoub Elia</span>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'almaza_headsets_state_v2';
+    const OFFICIAL_CONTACTS = [
+      { role: 'غرفة التحكم', name: 'Control Room', phone: '01062974869' },
+      { role: 'مدير الموقع', name: 'أ. أحمد حسن', phone: '01064624600' },
+      { role: 'مدير غرفة التحكم', name: 'أ. أحمد محمد', phone: '01289041706' },
+      { role: 'أدمن الموقع', name: 'أ. وليد فتح الله', phone: '01007737079' },
+      { role: 'مسؤول المعدات الأمنية', name: 'أ. أبانوب إيليا', phone: '01112647503' }
+    ];
+
+    let state = {
+      total: 70,
+      broken: 10,
+      lost: 6,
+      pin: '1234',
+      ntfyTopic: '',
+      firebaseUrl: '',
+      logos: { cca: '', g4s: '' },
+      records: [],
+      damages: []
+    };
+
+    let isAdmin = false;
+    let generatedOTP = null;
+    let chartInstance = null;
+    let cairoFontCache = null;
+
+    let currentImages = { id: '', delivered: '', replaced: '', damage: '' };
+
+    function getTodayAR() {
+      const d = new Date();
+      return d.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) { console.warn('Failed to load state', e); }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warn: 'bg-amber-500 text-slate-950'
+      };
+      div.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition`;
+      div.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function applyLogos() {
+      const ccaSrc = state.logos?.cca || 'city centar.png';
+      const g4sSrc = state.logos?.g4s || 'G4S_logotyp.jpg';
+      ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = ccaSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
+        }
+      });
+      ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = g4sSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
+        }
+      });
+    }
+
+    function uploadOfficialLogo(event, key) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.logos = state.logos || { cca: '', g4s: '' };
+        state.logos[key] = e.target.result;
+        saveState();
+        applyLogos();
+        showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogos() {
+      state.logos = { cca: '', g4s: '' };
+      saveState();
+      applyLogos();
+      showToast('تمت إعادة تعيين الشعارات للمسارات الافتراضية', 'info');
+    }
+
+    function updateAdminUI() {
+      const adminLabel = document.getElementById('admin-label');
+      const adminIcon = document.getElementById('admin-icon');
+      const navIds = ['nav-records', 'nav-whatsapp', 'nav-settings'];
+      const quickWA = document.getElementById('btn-header-quick-wa');
+      const monthlyBanner = document.getElementById('admin-monthly-banner');
+      const quickCard = document.getElementById('admin-quick-reports-card');
+      const chartCard = document.getElementById('dashboard-chart-card');
+
+      if (isAdmin) {
+        adminLabel.textContent = 'خروج الأدمن';
+        adminIcon.className = 'fa-solid fa-lock-open text-emerald-400';
+        navIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        });
+        quickWA.classList.remove('hidden');
+        quickWA.classList.add('flex');
+        monthlyBanner.classList.remove('hidden');
+        monthlyBanner.classList.add('flex');
+        quickCard.classList.remove('hidden');
+        quickCard.classList.add('flex');
+        chartCard.classList.remove('lg:col-span-3');
+        chartCard.classList.add('lg:col-span-2');
+      } else {
+        adminLabel.textContent = 'دخول الأدمن';
+        adminIcon.className = 'fa-solid fa-lock text-amber-400';
+        navIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+        quickWA.classList.add('hidden');
+        quickWA.classList.remove('flex');
+        monthlyBanner.classList.add('hidden');
+        monthlyBanner.classList.remove('flex');
+        quickCard.classList.add('hidden');
+        quickCard.classList.remove('flex');
+        chartCard.classList.remove('lg:col-span-2');
+        chartCard.classList.add('lg:col-span-3');
+      }
+    }
+
+    function handleAdminButtonClick() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        switchTab('dashboard');
+        showToast('تم تسجيل خروج الأدمن', 'info');
+      } else {
+        document.getElementById('admin-modal').classList.remove('hidden');
+        document.getElementById('login-pin').value = '';
+        document.getElementById('login-otp').value = '';
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    async function sendOTP() {
+      if (!state.ntfyTopic) {
+        showToast('لم يتم ضبط Topic في ntfy.sh — يمكنك الدخول بالـ PIN فقط', 'warn');
+        return;
+      }
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(state.ntfyTopic)}`, {
+          method: 'POST',
+          body: `رمز التحقق OTP لنظام السماعات: ${generatedOTP}`
+        });
+        document.getElementById('otp-row').classList.remove('hidden');
+        showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
+      } catch (e) {
+        showToast('تعذّر إرسال OTP — تحقق من الإنترنت', 'error');
+      }
+    }
+
+    function verifyAdminLogin() {
+      const pinVal = document.getElementById('login-pin').value.trim();
+      const otpVal = document.getElementById('login-otp').value.trim();
+      if (pinVal !== state.pin) {
+        showToast('رمز PIN غير صحيح', 'error');
+        return;
+      }
+      if (generatedOTP && otpVal !== generatedOTP) {
+        showToast('رمز OTP غير صحيح', 'error');
+        return;
+      }
+      isAdmin = true;
+      generatedOTP = null;
+      closeAdminModal();
+      updateAdminUI();
+      showToast('مرحباً بك في وضع الأدمن', 'success');
+    }
+
+    function switchTab(tabName) {
+      if (!isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
+        showToast('هذا القسم متاح للأدمن فقط', 'warn');
+        return;
+      }
+      ['dashboard', 'handover', 'damage', 'records', 'whatsapp', 'settings'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'dashboard') updateDashboard();
+      if (tabName === 'records') renderRecords();
+      if (tabName === 'whatsapp') renderWhatsAppContacts();
+      if (tabName === 'settings') {
+        document.getElementById('cfg-total').value = state.total;
+        document.getElementById('cfg-broken').value = state.broken;
+        document.getElementById('cfg-lost').value = state.lost;
+        document.getElementById('cfg-pin').value = state.pin;
+        document.getElementById('cfg-ntfy').value = state.ntfyTopic || '';
+        document.getElementById('cfg-fb-url').value = state.firebaseUrl || '';
+      }
+    }
+
+    function getCounts() {
+      const access = state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
+      const ert = state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
+      const total = Number(state.total) || 0;
+      const broken = Number(state.broken) || 0;
+      const lost = Number(state.lost) || 0;
+      const available = Math.max(0, total - access - ert - broken - lost);
+      return { total, available, access, ert, broken, lost };
+    }
+
+    function updateDashboard() {
+      const c = getCounts();
+      document.getElementById('kpi-total').textContent = c.total;
+      document.getElementById('kpi-available').textContent = c.available;
+      document.getElementById('kpi-access').textContent = c.access;
+      document.getElementById('kpi-ert').textContent = c.ert;
+      document.getElementById('kpi-broken').textContent = c.broken;
+      document.getElementById('kpi-lost').textContent = c.lost;
+      document.getElementById('chart-badge').textContent = `الإجمالي: ${c.total}`;
+      document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('ar-EG');
+
+      const ctx = document.getElementById('headsetsChart');
+      if (!ctx) return;
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['المتاح', 'قطاع الأكسس', 'قطاع ERT', 'معطلة', 'مفقودة'],
+          datasets: [{
+            label: 'عدد السماعات',
+            data: [c.available, c.access, c.ert, c.broken, c.lost],
+            backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#f59e0b', '#e11d48'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function handleReasonChange() {
+      const reason = document.getElementById('dec-reason').value;
+      const isNew = reason === 'تعيين جديد';
+      const isReplace = reason.includes('استبدال');
+      document.getElementById('hire-date-wrapper').classList.toggle('hidden', !isNew);
+      document.getElementById('prev-hire-row').classList.toggle('hidden', !isNew);
+      document.getElementById('replaced-upload-wrapper').classList.toggle('hidden', !isReplace);
+      document.getElementById('prev-img-replaced-box').classList.toggle('hidden', !isReplace);
+      document.getElementById('prev-replacement-note').classList.toggle('hidden', !isReplace);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const name = document.getElementById('dec-name').value.trim() || '........................';
+      const idNum = document.getElementById('dec-id').value.trim() || '........................';
+      const phone = document.getElementById('dec-phone').value.trim() || '........................';
+      const job = document.getElementById('dec-job').value.trim() || '........................';
+      const sector = document.getElementById('dec-sector').value;
+      const reason = document.getElementById('dec-reason').value;
+      const hireDate = document.getElementById('dec-hire-date').value || '----/--/--';
+      const empShift = document.getElementById('dec-emp-shift').value;
+      const today = getTodayAR();
+
+      document.getElementById('prev-date').textContent = today;
+      document.getElementById('prev-sig-date').textContent = today;
+      document.getElementById('prev-name').textContent = name;
+      document.getElementById('prev-inline-name').textContent = name;
+      document.getElementById('prev-sig-name').textContent = name;
+      document.getElementById('prev-id').textContent = idNum;
+      document.getElementById('prev-phone').textContent = phone;
+      document.getElementById('prev-job').textContent = job;
+      document.getElementById('prev-sector').textContent = sector;
+      document.getElementById('prev-reason').textContent = reason;
+      document.getElementById('prev-hire-date').textContent = hireDate;
+      document.getElementById('prev-emp-shift').textContent = empShift;
+    }
+
+    function handleImageUpload(event, type) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentImages[type] = e.target.result;
+        const img = document.getElementById(`prev-img-${type}`);
+        const empty = document.getElementById(`prev-img-${type}-empty`);
+        if (img && empty) {
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
+        }
+        showToast('تم إرفاق الصورة بنجاح', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyAIScanToID() {
+      const img = document.getElementById('prev-img-id');
+      if (!currentImages.id) {
+        showToast('يرجى رفع صورة بطاقة الهوية أولاً', 'warn');
+        return;
+      }
+      img.style.filter = 'contrast(1.35) grayscale(1) brightness(1.08)';
+      showToast('تم تطبيق فلتر المسح الضوئي (AI Scan) على البطاقة', 'success');
+    }
+
+    function saveDeclaration() {
+      const name = document.getElementById('dec-name').value.trim();
+      const idNum = document.getElementById('dec-id').value.trim();
+      const phone = document.getElementById('dec-phone').value.trim();
+      const job = document.getElementById('dec-job').value.trim();
+      if (!name || !idNum || !phone || !job) {
+        showToast('يرجى استكمال الحقول المطلوبة (الاسم، الهوية، الهاتف، الوظيفة)', 'error');
+        return;
+      }
+      state.records.unshift({
+        id: Date.now(),
+        name,
+        idNum,
+        phone,
+        job,
+        serial: document.getElementById('dec-serial').value.trim() || '-',
+        sector: document.getElementById('dec-sector').value,
+        reason: document.getElementById('dec-reason').value,
+        hireDate: document.getElementById('dec-hire-date').value || '-',
+        empShift: document.getElementById('dec-emp-shift').value,
+        date: getTodayISO()
+      });
+      saveState();
+      updateDashboard();
+      showToast('تم حفظ إقرار التسليم في قاعدة البيانات بنجاح', 'success');
+    }
+
+    function updateDamagePreview() {
+      document.getElementById('dmg-prev-date').textContent = getTodayAR();
+      document.getElementById('dmg-prev-name').textContent = document.getElementById('dmg-name').value.trim() || '........................';
+      document.getElementById('dmg-prev-id').textContent = document.getElementById('dmg-id').value.trim() || '........................';
+      document.getElementById('dmg-prev-phone').textContent = document.getElementById('dmg-phone').value.trim() || '........................';
+      document.getElementById('dmg-prev-job').textContent = document.getElementById('dmg-job').value.trim() || '........................';
+      document.getElementById('dmg-prev-sector').textContent = document.getElementById('dmg-sector').value;
+      document.getElementById('dmg-prev-serial').textContent = document.getElementById('dmg-serial').value.trim() || '........................';
+      document.getElementById('dmg-prev-emp-shift').textContent = document.getElementById('dmg-emp-shift').value;
+    }
+
+    function handleDamageImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentImages.damage = e.target.result;
+        const img = document.getElementById('dmg-prev-img');
+        const empty = document.getElementById('dmg-prev-img-empty');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+        showToast('تم إرفاق صورة السماعة التالفة', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDamageReport() {
+      const name = document.getElementById('dmg-name').value.trim();
+      const idNum = document.getElementById('dmg-id').value.trim();
+      const phone = document.getElementById('dmg-phone').value.trim();
+      const job = document.getElementById('dmg-job').value.trim();
+      if (!name || !idNum || !phone || !job) {
+        showToast('يرجى استكمال الحقول المطلوبة', 'error');
+        return;
+      }
+      state.damages.unshift({
+        id: Date.now(),
+        name,
+        idNum,
+        phone,
+        job,
+        sector: document.getElementById('dmg-sector').value,
+        serial: document.getElementById('dmg-serial').value.trim() || '-',
+        empShift: document.getElementById('dmg-emp-shift').value,
+        date: getTodayISO()
+      });
+      saveState();
+      updateDashboard();
+      showToast('تم حفظ تقرير التلفيات بنجاح', 'success');
+    }
+
+    function renderRecords() {
+      document.getElementById('rec-count').textContent = state.records.length;
+      document.getElementById('dmg-count').textContent = state.damages.length;
+      const rt = document.getElementById('records-tbody');
+      rt.innerHTML = state.records.length
+        ? state.records.map((r, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 font-bold">${r.name}</td>
+            <td class="p-2.5">${r.idNum}</td>
+            <td class="p-2.5">${r.phone}</td>
+            <td class="p-2.5">${r.job}</td>
+            <td class="p-2.5">${r.sector}</td>
+            <td class="p-2.5">${r.reason}</td>
+            <td class="p-2.5">${r.empShift}</td>
+            <td class="p-2.5">${r.date}</td>
+            <td class="p-2.5 text-center"><button onclick="deleteRecord(${r.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>`).join('')
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد تسليمات مسجلة بعد</td></tr>`;
+
+      const dt = document.getElementById('damages-tbody');
+      dt.innerHTML = state.damages.length
+        ? state.damages.map((d, i) => `
+          <tr class="hover:bg-rose-50/40">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 font-bold">${d.name}</td>
+            <td class="p-2.5">${d.idNum}</td>
+            <td class="p-2.5">${d.job}</td>
+            <td class="p-2.5">${d.sector}</td>
+            <td class="p-2.5">${d.serial}</td>
+            <td class="p-2.5">${d.empShift}</td>
+            <td class="p-2.5">${d.date}</td>
+            <td class="p-2.5 text-center"><button onclick="deleteDamage(${d.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>`).join('')
+        : `<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد تقارير تلفيات مسجلة بعد</td></tr>`;
+    }
+
+    function deleteRecord(id) {
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      renderRecords();
+      updateDashboard();
+      showToast('تم حذف السجل', 'info');
+    }
+
+    function deleteDamage(id) {
+      state.damages = state.damages.filter(d => d.id !== id);
+      saveState();
+      renderRecords();
+      updateDashboard();
+      showToast('تم حذف تقرير التلفيات', 'info');
+    }
+
+    function buildReportText() {
+      const c = getCounts();
+      const today = getTodayAR();
+      return [
+        `*تقرير حالة السماعات اللاسلكية — City Centre Almaza & G4S*`,
+        `التاريخ: ${today}`,
+        `مقدم إلى السيد مدير الموقع : أحمد حسن`,
+        `———————————————`,
+        `• إجمالي السماعات: ${c.total}`,
+        `• المتاح للتسليم: ${c.available}`,
+        `• قطاع الأكسس (بدون مايك): ${c.access}`,
+        `• قطاع ERT (بالمايك): ${c.ert}`,
+        `• السماعات المعطلة: ${c.broken}`,
+        `• السماعات المفقودة: ${c.lost}`,
+        `———————————————`,
+        `جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia`
+      ].join('\n');
+    }
+
+    function sendWA(phone) {
+      const clean = phone.replace(/\D/g, '');
+      const intl = clean.startsWith('0') ? '2' + clean : clean;
+      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText())}`;
+      window.open(url, '_blank');
+    }
+
+    function renderWhatsAppContacts() {
+      const grid = document.getElementById('wa-contacts-grid');
+      grid.innerHTML = OFFICIAL_CONTACTS.map(c => `
+        <div class="border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3 bg-slate-50/70">
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700">${c.role}</div>
+            <div class="font-black text-slate-900 text-sm">${c.name}</div>
+            <div class="text-xs text-slate-500 mt-0.5" dir="ltr">${c.phone}</div>
+          </div>
+          <button onclick="sendWA('${c.phone}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i> إرسال التقرير الآن
+          </button>
+        </div>`).join('');
+    }
+
+    function openQuickWAModal() {
+      if (!isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
+      const list = document.getElementById('wa-modal-list');
+      list.innerHTML = OFFICIAL_CONTACTS.map(c => `
+        <button onclick="sendWA('${c.phone}')" class="w-full flex items-center justify-between border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 rounded-xl p-3 text-right transition">
+          <div>
+            <div class="text-xs font-black text-slate-900">${c.role} — ${c.name}</div>
+            <div class="text-[11px] text-slate-500" dir="ltr">${c.phone}</div>
+          </div>
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-xl"></i>
+        </button>`).join('');
+      document.getElementById('wa-modal').classList.remove('hidden');
+    }
+
+    function closeQuickWAModal() {
+      document.getElementById('wa-modal').classList.add('hidden');
+    }
+
+    function saveInventoryConfig() {
+      state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
+      state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
+      state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
+      saveState();
+      updateDashboard();
+      showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
+    }
+
+    function saveSecurityConfig() {
+      const p = document.getElementById('cfg-pin').value.trim();
+      if (p) state.pin = p;
+      state.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
+      saveState();
+      showToast('تم حفظ إعدادات الحماية', 'success');
+    }
+
+    function saveFirebaseURL() {
+      state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
+      saveState();
+      showToast('تم حفظ رابط Firebase', 'success');
+    }
+
+    async function syncWithFirebase() {
+      if (!state.firebaseUrl) { showToast('يرجى إدخال رابط Firebase أولاً', 'warn'); return; }
+      try {
+        await fetch(`${state.firebaseUrl}/headsets_state.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        showToast('تمت المزامنة السحابية مع Firebase بنجاح', 'success');
+      } catch (e) {
+        showToast('فشلت المزامنة مع Firebase', 'error');
+      }
+    }
+
+    // ==================== ISOLATED A4 PRINT ====================
+    function printElementDirect(elementId, title) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>
+          @page { size: A4 portrait; margin: 6mm; }
+          * { font-family: 'Cairo', Tahoma, sans-serif; box-sizing: border-box; }
+          body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .a4-paper { width: 100% !important; border: none !important; box-shadow: none !important; padding: 4mm !important; min-height: auto !important; }
+        </style></head><body>${el.outerHTML}</body></html>`);
+      doc.close();
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => iframe.remove(), 1200);
+      }, 700);
+    }
+
+    // ==================== HIGH-DPI PDF EXPORT (html-to-image + jsPDF) ====================
+    async function getCairoFontEmbedCSS() {
+      if (cairoFontCache) return cairoFontCache;
+      try {
+        const res = await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+        if (res.ok) {
+          cairoFontCache = await res.text();
+          return cairoFontCache;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function renderElementToPDF(element, filename) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = pdf.internal.pageSize.getHeight();
+
+      // Clone element cleanly and drop hidden/unloaded local images that taint canvas on file://
+      const clone = element.cloneNode(true);
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+      clone.style.width = '794px';
+      clone.style.maxWidth = '794px';
+      clone.querySelectorAll('img').forEach(img => {
+        const isHidden = img.classList.contains('hidden') || img.style.display === 'none';
+        const isLocalBroken = !img.src || (!img.src.startsWith('data:') && !img.complete);
+        if (isHidden || isLocalBroken || img.naturalWidth === 0) {
+          img.removeAttribute('src');
+          img.style.display = 'none';
+        }
+      });
+
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
+
+      let dataUrl;
+      try {
+        // First attempt with Cairo font CSS (if cached/available online)
+        const baseOpts = {
+          pixelRatio: 2,
+          backgroundColor: '#ffffff',
+          cacheBust: false,
+          width: 794,
+          style: { transform: 'none', margin: '0' },
+          filter: (node) => {
+            if (node && node.tagName === 'IMG') {
+              const s = node.getAttribute('src') || '';
+              if (!s || node.style.display === 'none' || node.classList.contains('hidden')) return false;
+            }
+            return true;
+          }
+        };
+
+        const fontEmbedCSS = await getCairoFontEmbedCSS();
+        try {
+          dataUrl = await htmlToImage.toPng(clone, fontEmbedCSS ? { ...baseOpts, fontEmbedCSS } : { ...baseOpts, skipFonts: true });
+        } catch (firstErr) {
+          console.warn('PDF export retrying with skipFonts:true', firstErr);
+          dataUrl = await htmlToImage.toPng(clone, { ...baseOpts, skipFonts: true });
+        }
+      } finally {
+        wrapper.remove();
+      }
+
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      const ratio = Math.min((pdfW - 10) / img.width, (pdfH - 10) / img.height);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      pdf.addImage(dataUrl, 'PNG', (pdfW - w) / 2, 5, w, h);
+      pdf.save(`${filename}.pdf`);
+    }
+
+    async function downloadPDF(elementId, filename) {
+      try {
+        showToast('جاري تجهيز ملف PDF...', 'info');
+        const el = document.getElementById(elementId);
+        if (!el) throw new Error('Element not found');
+        await renderElementToPDF(el, filename);
+        showToast('تم تحميل ملف PDF بنجاح', 'success');
+      } catch (e) {
+        console.error('PDF Export Error:', e);
+        showToast('تعذّر التحويل المباشر من المتصفح — تم فتح نافذة حفظ PDF (A4)', 'warn');
+        printElementDirect(elementId, filename);
+      }
+    }
+
+    async function exportSummaryPDF() {
+      const c = getCounts();
+      const temp = document.createElement('div');
+      temp.dir = 'rtl';
+      temp.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:30px;font-family:Cairo,sans-serif;color:#0f172a;';
+      temp.innerHTML = `
+        <div style="text-align:center;font-size:13px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:16px;">
+          مقدم إلى السيد مدير الموقع : أحمد حسن
+        </div>
+        <h2 style="text-align:center;font-size:22px;font-weight:900;margin-bottom:4px;">التقرير الإحصائي لحالة السماعات اللاسلكية</h2>
+        <div style="text-align:center;font-size:12px;color:#475569;margin-bottom:20px;">City Centre Almaza &amp; G4S | التاريخ: ${getTodayAR()}</div>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center;">
+          <thead><tr style="background:#0f172a;color:#fff;"><th style="padding:10px;border:1px solid #0f172a;">البيان</th><th style="padding:10px;border:1px solid #0f172a;">العدد</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">إجمالي السماعات</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;">${c.total}</td></tr>
+            <tr style="background:#ecfdf5;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">المتاح للتسليم</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#047857;">${c.available}</td></tr>
+            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">قطاع الأكسس (بدون مايك)</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#1d4ed8;">${c.access}</td></tr>
+            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">قطاع ERT (بالمايك)</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#4338ca;">${c.ert}</td></tr>
+            <tr style="background:#fffbeb;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">السماعات المعطلة</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#b45309;">${c.broken}</td></tr>
+            <tr style="background:#fff1f2;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">السماعات المفقودة</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#be123c;">${c.lost}</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:30px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:11px;color:#475569;font-weight:700;">
+          جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia
+        </div>`;
+      document.body.appendChild(temp);
+      try {
+        await renderElementToPDF(temp, 'تقرير_احصائي_السماعات');
+        showToast('تم تحميل التقرير الإحصائي PDF', 'success');
+      } finally {
+        temp.remove();
+      }
+    }
+
+    // ==================== PROFESSIONAL TABLE-BASED WORD EXPORT (.doc) ====================
+    function downloadWord(type) {
+      const isDmg = type === 'damage';
+      const today = getTodayAR();
+      const ccaSrc = state.logos?.cca || 'city centar.png';
+      const g4sSrc = state.logos?.g4s || 'G4S_logotyp.jpg';
+      const headerBannerBg = isDmg ? '#fff1f2' : '#f1f5f9';
+      const headerBannerBorder = isDmg ? '#fda4af' : '#cbd5e1';
+      const headerBannerColor = isDmg ? '#9f1239' : '#1e293b';
+
+      const logoTag = (src, alt) => src && src.startsWith('data:')
+        ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;" alt="${alt}" />`
+        : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
+
+      const commonHeader = `
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;">
+          <tr>
+            <td align="center" style="background-color:${headerBannerBg};border:1pt solid ${headerBannerBorder};padding:5pt 8pt;font-size:10pt;font-weight:bold;color:${headerBannerColor};">
+              مقدم إلى السيد مدير الموقع : أحمد حسن
+            </td>
+          </tr>
+        </table>
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1.5pt solid #0f172a;margin-bottom:8pt;">
+          <tr>
+            <td width="30%" align="right" style="border-left:1pt solid #cbd5e1;vertical-align:middle;">
+              ${logoTag(ccaSrc, 'CCA ALMAZA')}<br><b style="font-size:9pt;">City Centre Almaza</b>
+            </td>
+            <td width="40%" align="center" style="vertical-align:middle;">
+              <b style="font-size:13pt;text-decoration:underline;color:${isDmg ? '#9f1239' : '#0f172a'};">${isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة'}</b><br>
+              <span style="font-size:9pt;color:#475569;">التاريخ: ${today}</span>
+            </td>
+            <td width="30%" align="left" style="border-right:1pt solid #cbd5e1;vertical-align:middle;">
+              ${logoTag(g4sSrc, 'G4S')}<br><b style="font-size:9pt;color:#e11d48;">G4S Security</b><br><span style="font-size:8pt;color:#64748b;">غرفة التحكم</span>
+            </td>
+          </tr>
+        </table>`;
+
+      const sigTable = `
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;margin-top:8pt;font-size:8.5pt;">
+          <tr>
+            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مسؤول المعدات الأمنية</b><br><br>التوقيع: ...............</td>
+            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مشرف القطاع</b><br><br>التوقيع: ...............</td>
+            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير / مشرف غرفة التحكم</b><br><br>التوقيع: ...............</td>
+            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير الموقع / العمليات</b><br><br>التوقيع: ...............</td>
+          </tr>
+        </table>
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8pt;border-top:1pt solid #94a3b8;">
+          <tr><td align="center" style="font-size:8pt;color:#475569;font-weight:bold;">جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia</td></tr>
+        </table>`;
+
+      let bodyHTML = '';
+      let fileName = '';
+      if (!isDmg) {
+        const name = document.getElementById('dec-name').value.trim() || '........................';
+        const idNum = document.getElementById('dec-id').value.trim() || '........................';
+        const phone = document.getElementById('dec-phone').value.trim() || '........................';
+        const job = document.getElementById('dec-job').value.trim() || '........................';
+        const sector = document.getElementById('dec-sector').value;
+        const reason = document.getElementById('dec-reason').value;
+        const hireDate = document.getElementById('dec-hire-date').value || '----/--/--';
+        const empShift = document.getElementById('dec-emp-shift').value;
+        const hireRow = reason === 'تعيين جديد' ? `<tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">تاريخ التعيين</td><td style="border:1pt solid #334155;padding:4pt;">${hireDate}</td></tr>` : '';
+        bodyHTML = `
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
+            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${idNum}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${phone}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${job}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${sector}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${reason}</td></tr>
+            ${hireRow}
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${empShift}</td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:8pt;font-size:9pt;line-height:1.5;">
+            <tr><td>
+              <p style="margin:0 0 4pt 0;">أقرّ أنا الموقع أدناه / <b><u>${name}</u></b>، بأنني قد استلمت من <b>غرفة التحكم</b> سماعة لاسلكية (عهدة شخصية) سليمة وصالحة للاستخدام، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية.</p>
+              <p style="margin:0 0 4pt 0;">وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها؛ وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام، فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.</p>
+              <p style="margin:0;"><b>وهذا إقرار وتعهد مني بذلك أمام الإدارة.</b></p>
+            </td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:9pt;text-align:center;">
+            <tr style="background:#f1f5f9;"><th width="40%" style="border:1pt solid #334155;">الاسم (تلقائي)</th><th width="40%" style="border:1pt solid #334155;">التوقيع</th><th width="20%" style="border:1pt solid #334155;">التاريخ</th></tr>
+            <tr><td style="border:1pt solid #334155;padding:7pt;font-weight:bold;">${name}</td><td style="border:1pt solid #334155;padding:7pt;color:#64748b;">........................</td><td style="border:1pt solid #334155;padding:7pt;font-weight:bold;">${today}</td></tr>
+          </table>`;
+        fileName = 'إقرار_تسليم_سماعة.doc';
+      } else {
+        const name = document.getElementById('dmg-name').value.trim() || '........................';
+        const idNum = document.getElementById('dmg-id').value.trim() || '........................';
+        const phone = document.getElementById('dmg-phone').value.trim() || '........................';
+        const job = document.getElementById('dmg-job').value.trim() || '........................';
+        const sector = document.getElementById('dmg-sector').value;
+        const serial = document.getElementById('dmg-serial').value.trim() || '........................';
+        const empShift = document.getElementById('dmg-emp-shift').value;
+        bodyHTML = `
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt solid #fda4af;background:#fff1f2;margin-bottom:8pt;font-size:9pt;">
+            <tr><td>بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.</td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
+            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${idNum}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${phone}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${job}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${sector}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt;">${serial}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${empShift}</td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;margin-bottom:8pt;">
+            <tr><td><b style="color:#9f1239;font-size:9.5pt;">سبب التلف (يُكتب يدوياً):</b><br><br>__________________________________________________________________<br><br>__________________________________________________________________<br><br>__________________________________________________________________</td></tr>
+          </table>`;
+        fileName = 'تقرير_تلفيات_سماعة.doc';
+      }
+
+      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+        <head><meta charset="utf-8"><style>
+          @page { size: A4 portrait; margin: 1.1cm; }
+          body { font-family: 'Cairo', Tahoma, Arial, sans-serif; direction: rtl; color: #0f172a; }
+          table { table-layout: fixed; }
+        </style></head>
+        <body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
+
+      const blob = new Blob(['\ufeff', fullHTML], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`تم تحميل ملف Word (${fileName})`, 'success');
+    }
+
+    // ==================== PROFESSIONAL MONTHLY EXCEL EXPORT (ExcelJS + Live Formulas) ====================
+    async function exportMonthlyExcel() {
+      if (!isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
+      try {
+        showToast('جاري إنشاء ملف Excel الاحترافي...', 'info');
+        const c = getCounts();
+        const today = getTodayAR();
+        const monthName = new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Mr. Abanoub Elia';
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+
+        const styleHeaderBanner = (ws, colCount, title, subtitle, meta) => {
+          ws.views = [{ rightToLeft: true }];
+          ws.mergeCells(1, 1, 1, colCount);
+          const r1 = ws.getCell(1, 1);
+          r1.value = title;
+          r1.font = { name: 'Cairo', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+          r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          r1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          ws.getRow(1).height = 34;
+
+          ws.mergeCells(2, 1, 2, colCount);
+          const r2 = ws.getCell(2, 1);
+          r2.value = subtitle;
+          r2.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF1E293B' } };
+          r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+          r2.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          ws.getRow(2).height = 24;
+
+          ws.mergeCells(3, 1, 3, colCount);
+          const r3 = ws.getCell(3, 1);
+          r3.value = meta;
+          r3.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF334155' } };
+          r3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          r3.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          ws.getRow(3).height = 22;
+        };
+
+        // Sheet 1: Executive Summary
+        const ws1 = wb.addWorksheet('الملخص الشهري');
+        ws1.columns = [{ width: 38 }, { width: 22 }, { width: 24 }, { width: 32 }];
+        styleHeaderBanner(ws1, 4, 'التقرير الشهري لحالة السماعات اللاسلكية — يوم (1) من كل شهر', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `City Centre Almaza & G4S Security Operations   |   عن شهر: ${monthName}   |   تاريخ الإصدار: ${today}`);
+
+        const hRow = ws1.getRow(5);
+        hRow.values = ['البيان', 'العدد', 'النسبة %', 'ملاحظات وحالة التشغيل'];
+        hRow.height = 26;
+        hRow.eachCell(cell => {
+          cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        const summaryRows = [
+          { label: 'إجمالي السماعات بالموقع', val: c.total, pct: { formula: '1' }, note: 'الرصيد الكلي المعتمد', bg: 'FFE2E8F0', fg: 'FF0F172A' },
+          { label: 'المتاح للتسليم', val: { formula: 'B6-SUM(B8:B11)' }, pct: { formula: 'IF(B6>0,B7/B6,0)' }, note: 'جاهز للعمل فوراً', bg: 'FFD1FAE5', fg: 'FF065F46' },
+          { label: 'مُسلَّم لقطاع الأكسس (بدون مايك)', val: { formula: "COUNTIF('سجل التسليمات'!F6:F500,\"*الأكسس*\")" }, pct: { formula: 'IF(B6>0,B8/B6,0)' }, note: 'عهدة أفراد قطاع الأكسس', bg: 'FFDBEAFE', fg: 'FF1E40AF' },
+          { label: 'مُسلَّم لقطاع ERT (بالمايك)', val: { formula: "COUNTIF('سجل التسليمات'!F6:F500,\"*ERT*\")" }, pct: { formula: 'IF(B6>0,B9/B6,0)' }, note: 'عهدة فريق الاستجابة للطوارئ', bg: 'FFE0E7FF', fg: 'FF3730A3' },
+          { label: 'السماعات المعطلة', val: c.broken, pct: { formula: 'IF(B6>0,B10/B6,0)' }, note: 'خارج الخدمة / تحت الصيانة', bg: 'FFFEF3C7', fg: 'FF92400E' },
+          { label: 'السماعات المفقودة', val: c.lost, pct: { formula: 'IF(B6>0,B11/B6,0)' }, note: 'مبلغ عنها وجاري المتابعة', bg: 'FFFFE4E6', fg: 'FF9F1239' }
+        ];
+
+        summaryRows.forEach((sr, idx) => {
+          const row = ws1.getRow(6 + idx);
+          row.values = [sr.label, sr.val, sr.pct, sr.note];
+          row.height = 24;
+          row.eachCell((cell, colNum) => {
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: sr.fg } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sr.bg } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+            if (colNum === 3) cell.numFmt = '0.0%';
+          });
+        });
+
+        const checkRow = ws1.getRow(12);
+        checkRow.values = ['إجمالي التحقق (المتاح + المسلّم + المعطل + المفقود)', { formula: 'SUM(B7:B11)' }, { formula: 'IF(B6>0,B12/B6,0)' }, { formula: 'IF(B12=B6,"تطابق الرصيد تلقائي ✓","يوجد فرق يحتاج مراجعة")' }];
+        checkRow.height = 28;
+        checkRow.eachCell((cell, colNum) => {
+          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+          if (colNum === 3) cell.numFmt = '0.0%';
+        });
+
+        // Signatures
+        ws1.mergeCells(14, 1, 14, 4);
+        const sHdr = ws1.getCell(14, 1);
+        sHdr.value = 'اعتمادات وتوقيعات التقرير الشهري';
+        sHdr.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        sHdr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+        sHdr.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws1.getRow(14).height = 24;
+
+        const sigLabels = ['مسؤول المعدات الأمنية', 'مشرف القطاع', 'مدير / مشرف غرفة التحكم', 'مدير الموقع / العمليات'];
+        ws1.getRow(15).values = sigLabels;
+        ws1.getRow(15).height = 26;
+        ws1.getRow(15).eachCell(cell => {
+          cell.font = { name: 'Cairo', size: 10, bold: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        ws1.getRow(16).values = ['التوقيع: ...............', 'التوقيع: ...............', 'التوقيع: ...............', 'التوقيع: ...............'];
+        ws1.getRow(16).height = 38;
+        ws1.getRow(16).eachCell(cell => {
+          cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+          cell.alignment = { horizontal: 'center', vertical: 'bottom', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        ws1.mergeCells(18, 1, 18, 4);
+        const fCell = ws1.getCell(18, 1);
+        fCell.value = 'جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia';
+        fCell.font = { name: 'Cairo', size: 9, bold: true, color: { argb: 'FF475569' } };
+        fCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+        // Sheet 2: Handover Records
+        const ws2 = wb.addWorksheet('سجل التسليمات');
+        ws2.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 22 }, { width: 16 }, { width: 28 }, { width: 13 }, { width: 14 }];
+        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${state.records.length}   |   تاريخ الإصدار: ${today}`);
+
+        const r2h = ws2.getRow(5);
+        r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم'];
+        r2h.height = 26;
+        r2h.eachCell(cell => {
+          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        state.records.forEach((r, i) => {
+          const row = ws2.getRow(6 + i);
+          row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date];
+          row.height = 22;
+          row.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 10 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+          });
+        });
+
+        // Sheet 3: Damage & Lost Log
+        const ws3 = wb.addWorksheet('سجل التلفيات والمفقودات');
+        ws3.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 22 }, { width: 14 }, { width: 28 }, { width: 14 }];
+        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${state.damages.length}`);
+
+        const r3h = ws3.getRow(5);
+        r3h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'الوظيفة', 'القطاع', 'السيريال', 'وردية عمل الموظف', 'التاريخ'];
+        r3h.height = 26;
+        r3h.eachCell(cell => {
+          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9F1239' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        state.damages.forEach((d, i) => {
+          const row = ws3.getRow(6 + i);
+          row.values = [i + 1, d.name, d.idNum, d.job, d.sector, d.serial, d.empShift, d.date];
+          row.height = 22;
+          row.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 10 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+          });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `التقرير_الشهري_للسماعات_${getTodayISO()}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل التقرير الشهري Excel بنجاح', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error');
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyLogos();
+      updateAdminUI();
+      updateDashboard();
+      updatePreview();
+      updateDamagePreview();
+    });
+  </script>
+</body>
+</html>
