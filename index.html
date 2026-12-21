@@ -1164,29 +1164,27 @@
         return;
       }
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-      const msg = `OTP Code for Almaza Headsets: ${generatedOTP}`;
+      const msg = `Almaza Headsets OTP Code: ${generatedOTP}`;
       const baseUrl = `https://ntfy.sh/${encodeURIComponent(topic)}`;
-      const publishUrl = `${baseUrl}/publish?message=${encodeURIComponent(msg)}&title=${encodeURIComponent('Almaza Headsets OTP')}`;
       try {
-        const res = await fetch(publishUrl, { method: 'GET', cache: 'no-store' });
+        // Official ntfy.sh simple CORS POST (no custom headers, no cache header)
+        const res = await fetch(baseUrl, {
+          method: 'POST',
+          body: msg
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         document.getElementById('otp-row').classList.remove('hidden');
-        showToast(`تم إرسال رمز OTP إلى: ${topic}`, 'success');
+        showToast(`تم إرسال رمز OTP بنجاح إلى: ${topic}`, 'success');
       } catch (e) {
-        console.warn('ntfy direct GET failed, trying Image/no-cors fallback...', e);
+        console.warn('ntfy POST failed, trying simple GET fallback...', e);
         try {
-          // Fallback: direct image ping bypasses fetch CORS restrictions
-          await new Promise((resolve) => {
-            const img = new Image();
-            img.onload = img.onerror = () => resolve();
-            img.src = `${publishUrl}&_t=${Date.now()}`;
-            setTimeout(resolve, 2500);
-          });
+          const publishUrl = `${baseUrl}/publish?message=${encodeURIComponent(msg)}`;
+          await fetch(publishUrl, { method: 'GET', mode: 'no-cors' });
           document.getElementById('otp-row').classList.remove('hidden');
-          showToast(`تمت محاولة إرسال OTP إلى: ${topic}`, 'info');
+          showToast(`أُرسل الطلب إلى ${topic} (افتح نافذة عادية إن لم يصل)`, 'warn');
         } catch (e2) {
           console.error('ntfy OTP error:', e2);
-          showToast('تعذّر إرسال OTP — تحقق من الاتصال أو مانع الإعلانات', 'error');
+          showToast(`تعذّر الإرسال (${e2.message || 'محجوب من المتصفح'})`, 'error');
         }
       }
     }
