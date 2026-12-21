@@ -865,23 +865,17 @@
           <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
         </div>
 
-        <!-- Admin PIN & OTP Settings -->
+        <!-- Admin PIN Settings -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
             <i class="fa-solid fa-shield-halved text-amber-600"></i>
-            حماية الأدمن (PIN + OTP عبر ntfy.sh)
+            حماية الأدمن (رمز PIN)
           </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد</label>
-              <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Topic في ntfy.sh للـ OTP</label>
-              <input id="cfg-ntfy" type="text" placeholder="مثال: almaza-headsets-otp" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-            </div>
+          <div class="text-xs">
+            <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد للأدمن</label>
+            <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
-          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ إعدادات الحماية</button>
+          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رمز الـ PIN</button>
         </div>
 
         <!-- Firebase Sync Info -->
@@ -923,12 +917,7 @@
           <label class="block font-bold text-slate-700 mb-1">رمز PIN (الافتراضي: 1234)</label>
           <input id="login-pin" type="password" placeholder="أدخل رمز الـ PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
         </div>
-        <div id="otp-row" class="hidden">
-          <label class="block font-bold text-slate-700 mb-1">رمز التحقق OTP (تم إرساله عبر ntfy)</label>
-          <input id="login-otp" type="text" placeholder="6 أرقام" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
-        </div>
-        <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">تحقق ودخول</button>
-        <button type="button" onclick="sendOTP()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl transition">إرسال رمز OTP عبر ntfy</button>
+        <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">دخول</button>
       </div>
     </div>
   </div>
@@ -967,7 +956,6 @@
       broken: 10,
       lost: 6,
       pin: '1234',
-      ntfyTopic: '',
       firebaseUrl: '',
       logos: { cca: '', g4s: '' },
       records: [],
@@ -975,7 +963,6 @@
     };
 
     window.isAdmin = false;
-    let generatedOTP = null;
     let chartInstance = null;
     let cairoFontCache = null;
 
@@ -1046,27 +1033,6 @@
           if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
         }
       });
-    }
-
-    function uploadOfficialLogo(event, type) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        window.state.logos = window.state.logos || { cca: '', g4s: '' };
-        window.state.logos[type] = e.target.result;
-        saveState();
-        applyLogos();
-        showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetLogos() {
-      window.state.logos = { cca: '', g4s: '' };
-      saveState();
-      applyLogos();
-      showToast('تمت إعادة تعيين الشعارات للافتراضي', 'info');
     }
 
     function updateAdminUI() {
@@ -1149,7 +1115,7 @@
       } else {
         document.getElementById('admin-modal').classList.remove('hidden');
         document.getElementById('login-pin').value = '';
-        document.getElementById('login-otp').value = '';
+        setTimeout(() => document.getElementById('login-pin')?.focus(), 50);
       }
     }
 
@@ -1157,41 +1123,13 @@
       document.getElementById('admin-modal').classList.add('hidden');
     }
 
-    function sendOTP() {
-      const topic = (window.state.ntfyTopic || 'Almaza-Headsets-1994').trim();
-      if (!topic) {
-        showToast('لم يتم ضبط Topic في ntfy.sh — يمكنك الدخول بالـ PIN فقط', 'warn');
-        return;
-      }
-      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-      const msg = `Almaza Headsets OTP Code: ${generatedOTP}`;
-      const publishUrl = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?message=${encodeURIComponent(msg)}`;
-
-      // Direct browser GET via hidden image (no CORS block) + backup popup if needed
-      const beacon = new Image();
-      beacon.src = publishUrl;
-
-      document.getElementById('otp-row').classList.remove('hidden');
-      const win = window.open(publishUrl, 'ntfy_otp_win', 'width=320,height=160');
-      if (win) {
-        setTimeout(() => { try { win.close(); } catch (e) {} }, 1500);
-      }
-      showToast(`تم إرسال رمز OTP إلى: ${topic} ✓`, 'success');
-    }
-
     function verifyAdminLogin() {
       const pinVal = document.getElementById('login-pin').value.trim();
-      const otpVal = document.getElementById('login-otp').value.trim();
       if (pinVal !== window.state.pin) {
         showToast('رمز PIN غير صحيح', 'error');
         return;
       }
-      if (generatedOTP && otpVal !== generatedOTP) {
-        showToast('رمز OTP غير صحيح', 'error');
-        return;
-      }
       window.isAdmin = true;
-      generatedOTP = null;
       closeAdminModal();
       updateAdminUI();
       showToast('مرحباً بك في وضع الأدمن', 'success');
@@ -1217,7 +1155,6 @@
         document.getElementById('cfg-broken').value = window.state.broken;
         document.getElementById('cfg-lost').value = window.state.lost;
         document.getElementById('cfg-pin').value = window.state.pin;
-        document.getElementById('cfg-ntfy').value = window.state.ntfyTopic || '';
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
       }
     }
@@ -1452,7 +1389,7 @@
       saveState();
       renderRecords();
       updateDashboard();
-      showToast('تم حذف السجل', 'info');
+      showToast('تم حذف سجل التسليم', 'info');
     }
 
     function deleteDamage(id) {
@@ -1463,13 +1400,23 @@
       showToast('تم حذف تقرير التلفيات', 'info');
     }
 
-    function buildReportText() {
+    function buildReportText(recipient = null) {
       const c = getCounts();
       const today = getTodayAR();
+
+      let addresseeLine = 'مقدم إلى : إدارة العمليات والرقابة';
+      if (recipient) {
+        if (recipient.role === 'غرفة التحكم') {
+          addresseeLine = 'مقدم إلى : غرفة التحكم (Control Room)';
+        } else {
+          addresseeLine = `مقدم إلى السيد ${recipient.role} : ${recipient.name}`;
+        }
+      }
+
       return [
         `*تقرير حالة السماعات اللاسلكية — City Centre Almaza & G4S*`,
         `التاريخ: ${today}`,
-        `مقدم إلى السيد مدير الموقع : أحمد حسن`,
+        addresseeLine,
         `———————————————`,
         `• إجمالي السماعات: ${c.total}`,
         `• المتاح للتسليم: ${c.available}`,
@@ -1485,7 +1432,8 @@
     function sendWA(phone) {
       const clean = phone.replace(/\D/g, '');
       const intl = clean.startsWith('0') ? '2' + clean : clean;
-      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText())}`;
+      const recipient = OFFICIAL_CONTACTS.find(c => c.phone.replace(/\D/g, '') === clean) || null;
+      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText(recipient))}`;
       window.open(url, '_blank');
     }
 
@@ -1533,10 +1481,13 @@
 
     function saveSecurityConfig() {
       const p = document.getElementById('cfg-pin').value.trim();
-      if (p) window.state.pin = p;
-      window.state.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
-      saveState();
-      showToast('تم حفظ إعدادات الحماية', 'success');
+      if (p) {
+        window.state.pin = p;
+        saveState();
+        showToast('تم حفظ رمز الـ PIN الجديد', 'success');
+      } else {
+        showToast('يرجى إدخال رمز PIN صالح', 'warn');
+      }
     }
 
     function saveFirebaseURL() {
@@ -2085,98 +2036,91 @@
       badge.textContent = text;
       badge.className = isOnline
         ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full'
-        : 'text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full';
+        : 'text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
     }
 
     async function initFirebase() {
-      if (!rawConfig) {
-        setFbStatus('غير مفعّل محلياً', false);
-        return;
-      }
-
       try {
-        const firebaseConfig = JSON.parse(rawConfig);
-        const app = initializeApp(firebaseConfig);
+        const parsedConfig = JSON.parse(rawConfig);
+        const app = initializeApp(parsedConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          fbUser = cred.user;
+          await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          const cred = await signInAnonymously(auth);
-          fbUser = cred.user;
+          await signInAnonymously(auth);
         }
 
-        if (!fbUser) {
-          setFbStatus('فشل التوثيق', false);
-          return;
-        }
-
+        fbUser = auth.currentUser;
         stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
-        setFbStatus('متصل بالسحابة ✓', true);
 
-        onSnapshot(
-          stateDocRef,
-          (snap) => {
-            if (!snap.exists()) return;
-            const cloudData = snap.data();
-            isRemoteUpdate = true;
-            window.state = { ...window.state, ...cloudData };
-            if (typeof window.applyLogos === 'function') window.applyLogos();
-            if (typeof window.updateDashboard === 'function') window.updateDashboard();
-            if (window.isAdmin) {
-              const recTab = document.getElementById('tab-records');
-              if (recTab && !recTab.classList.contains('hidden') && typeof window.renderRecords === 'function') {
-                window.renderRecords();
-              }
-            }
-            isRemoteUpdate = false;
-          },
-          (error) => {
-            console.error('Firestore onSnapshot error:', error);
-            setFbStatus('تعذّر الاستماع للسحابة', false);
-          }
-        );
-
-        window.fbSaveState = async (currentState) => {
-          if (!fbUser || !stateDocRef || isRemoteUpdate) return;
-          try {
-            await setDoc(stateDocRef, {
-              total: Number(currentState.total) || 0,
-              broken: Number(currentState.broken) || 0,
-              lost: Number(currentState.lost) || 0,
-              pin: currentState.pin || '1234',
-              ntfyTopic: currentState.ntfyTopic || '',
-              firebaseUrl: currentState.firebaseUrl || '',
-              logos: currentState.logos || { cca: '', g4s: '' },
-              records: Array.isArray(currentState.records) ? currentState.records : [],
-              damages: Array.isArray(currentState.damages) ? currentState.damages : [],
-              updatedAt: new Date().toISOString()
-            });
-          } catch (err) {
-            console.error('Firestore save error:', err);
-          }
-        };
-
-        window.fbSyncNow = async (currentState) => {
-          if (!fbUser || !stateDocRef) {
-            if (typeof window.showToast === 'function') window.showToast('السحابة غير متاحة حالياً', 'warn');
+        onSnapshot(stateDocRef, (snap) => {
+          if (!snap.exists()) {
+            setFbStatus('متصل بالسحابة ✓', true);
             return;
           }
+          const remoteData = snap.data();
+          if (!remoteData) return;
+          isRemoteUpdate = true;
+          window.state = {
+            ...window.state,
+            ...remoteData,
+            logos: { ...window.state.logos, ...(remoteData.logos || {}) },
+            records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
+            damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages
+          };
           try {
-            await window.fbSaveState(currentState);
-            if (typeof window.showToast === 'function') window.showToast('تمت المزامنة السحابية عبر Firebase Firestore بنجاح', 'success');
-          } catch (err) {
-            console.error('Firestore manual sync error:', err);
-            if (typeof window.showToast === 'function') window.showToast('فشلت المزامنة السحابية', 'error');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
+          } catch (e) {}
+          applyLogos();
+          updateDashboard();
+          if (window.isAdmin) {
+            renderRecords();
           }
-        };
+          setFbStatus('متصل بالسحابة ✓', true);
+          isRemoteUpdate = false;
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          setFbStatus('غير متصل بالسحابة', false);
+        });
       } catch (err) {
         console.error('Firebase init error:', err);
-        setFbStatus('وضع غير متصل', false);
+        setFbStatus('غير متصل بالسحابة', false);
       }
     }
+
+    window.fbSaveState = async function(stateObj) {
+      if (isRemoteUpdate || !stateDocRef || !fbUser) return;
+      try {
+        await setDoc(stateDocRef, {
+          ...stateObj,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setFbStatus('متصل بالسحابة ✓', true);
+      } catch (err) {
+        console.error('Firestore save error:', err);
+        setFbStatus('خطأ في المزامنة', false);
+      }
+    };
+
+    window.fbSyncNow = async function(stateObj) {
+      if (!stateDocRef || !fbUser) {
+        showToast('السحابة غير متصلة حالياً — تم الحفظ محلياً', 'warn');
+        return;
+      }
+      try {
+        await setDoc(stateDocRef, {
+          ...stateObj,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setFbStatus('متصل بالسحابة ✓', true);
+        showToast('تمت المزامنة الفورية مع Firestore بنجاح', 'success');
+      } catch (err) {
+        console.error('Manual Firestore sync error:', err);
+        showToast('فشلت المزامنة الفورية مع Firestore', 'error');
+      }
+    };
 
     initFirebase();
   </script>
