@@ -138,6 +138,20 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-5">
+      <!-- Low Stock / Threshold Alert Banner (Proposal 3) -->
+      <div id="low-stock-alert" class="hidden bg-amber-50 border-r-4 border-amber-500 text-amber-950 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black">تنبيه انخفاض رصيد السماعات المتاحة</div>
+            <p id="low-stock-alert-text" class="text-xs text-amber-900 mt-0.5"></p>
+          </div>
+        </div>
+        <span id="low-stock-threshold-badge" class="text-[11px] font-bold bg-amber-200/80 text-amber-950 px-3 py-1 rounded-full shrink-0"></span>
+      </div>
+
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
@@ -781,6 +795,30 @@
             <i class="fa-solid fa-file-excel"></i> تصدير Excel احترافي
           </button>
         </div>
+
+        <!-- Quick Search & Filters (Proposal 1) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <div class="lg:col-span-2 relative">
+            <input id="rec-search" type="text" oninput="renderRecords()" placeholder="ابحث بالاسم، الهوية، الهاتف، أو السيريال..."
+                   class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <select id="rec-filter-sector" onchange="renderRecords()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+              <option value="">كل القطاعات</option>
+              <option value="الأكسس">قطاع الأكسس</option>
+              <option value="ERT">قطاع ERT</option>
+            </select>
+          </div>
+          <div>
+            <select id="rec-filter-shift" onchange="renderRecords()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+              <option value="">كل الورديات</option>
+              <option value="الصباحية">الوردية الصباحية</option>
+              <option value="المسائية">الوردية المسائية</option>
+              <option value="الليلية">الوردية الليلية</option>
+            </select>
+          </div>
+        </div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-right border-collapse">
             <thead>
@@ -862,6 +900,11 @@
               <input id="cfg-lost" type="number" min="0" class="w-full border border-rose-300 rounded-xl px-3 py-2" />
             </div>
           </div>
+          <!-- Low Stock Alert Threshold Input (Proposal 3) -->
+          <div class="text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+            <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
+            <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
+          </div>
           <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
         </div>
 
@@ -876,6 +919,26 @@
             <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
           </div>
           <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رمز الـ PIN</button>
+        </div>
+
+        <!-- Full JSON Backup & Restore Card (Proposal 4) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-database text-indigo-600"></i>
+            نسخة احتياطية كاملة (JSON) واستعادتها
+          </h2>
+          <p class="text-xs text-slate-500">
+            احفظ نسخة احتياطية شاملة من جميع السجلات والتلفيات والأرصدة والإعدادات على جهازك، أو استعد أي نسخة سابقة بنقرة واحدة.
+          </p>
+          <div class="flex flex-wrap gap-2.5 text-xs">
+            <button onclick="exportFullBackupJSON()" class="flex-1 min-w-[180px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
+            </button>
+            <label class="flex-1 min-w-[180px] bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> استعادة نسخة احتياطية (JSON)
+              <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="importFullBackupJSON(event)" />
+            </label>
+          </div>
         </div>
 
         <!-- Firebase Sync Info -->
@@ -955,6 +1018,7 @@
       total: 70,
       broken: 10,
       lost: 6,
+      lowStockThreshold: 10,
       pin: '1234',
       firebaseUrl: '',
       logos: { cca: '', g4s: '' },
@@ -1154,6 +1218,7 @@
         document.getElementById('cfg-total').value = window.state.total;
         document.getElementById('cfg-broken').value = window.state.broken;
         document.getElementById('cfg-lost').value = window.state.lost;
+        document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 10;
         document.getElementById('cfg-pin').value = window.state.pin;
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
       }
@@ -1169,6 +1234,23 @@
       return { total, available, access, ert, broken, lost };
     }
 
+    function updateLowStockAlert(counts) {
+      const alertBox = document.getElementById('low-stock-alert');
+      const alertText = document.getElementById('low-stock-alert-text');
+      const badge = document.getElementById('low-stock-threshold-badge');
+      if (!alertBox || !alertText || !badge) return;
+      const threshold = Math.max(0, Number(window.state.lowStockThreshold ?? 10));
+      if (counts.available <= threshold) {
+        alertBox.classList.remove('hidden');
+        alertBox.classList.add('flex');
+        badge.textContent = `حد التنبيه: ${threshold} أو أقل`;
+        alertText.textContent = `الرصيد المتاح للتسليم حالياً (${counts.available}) سماعة من أصل (${counts.total}) — يُنصح بمراجعة العهد أو رفع تقرير للإدارة.`;
+      } else {
+        alertBox.classList.add('hidden');
+        alertBox.classList.remove('flex');
+      }
+    }
+
     function updateDashboard() {
       const c = getCounts();
       document.getElementById('kpi-total').textContent = c.total;
@@ -1179,6 +1261,7 @@
       document.getElementById('kpi-lost').textContent = c.lost;
       document.getElementById('chart-badge').textContent = `الإجمالي: ${c.total}`;
       document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('ar-EG');
+      updateLowStockAlert(c);
 
       const ctx = document.getElementById('headsetsChart');
       if (!ctx) return;
@@ -1348,11 +1431,26 @@
     }
 
     function renderRecords() {
-      document.getElementById('rec-count').textContent = window.state.records.length;
+      const searchQ = (document.getElementById('rec-search')?.value || '').trim().toLowerCase();
+      const sectorFilter = document.getElementById('rec-filter-sector')?.value || '';
+      const shiftFilter = document.getElementById('rec-filter-shift')?.value || '';
+
+      const filteredRecords = window.state.records.filter(r => {
+        const matchesSector = !sectorFilter || (r.sector && r.sector.includes(sectorFilter));
+        const matchesShift = !shiftFilter || (r.empShift && r.empShift.includes(shiftFilter));
+        const matchesSearch = !searchQ || [r.name, r.idNum, r.phone, r.job, r.serial, r.sector, r.reason]
+          .some(v => String(v || '').toLowerCase().includes(searchQ));
+        return matchesSector && matchesShift && matchesSearch;
+      });
+
+      document.getElementById('rec-count').textContent = filteredRecords.length === window.state.records.length
+        ? `${window.state.records.length}`
+        : `${filteredRecords.length} من ${window.state.records.length}`;
       document.getElementById('dmg-count').textContent = window.state.damages.length;
+
       const rt = document.getElementById('records-tbody');
-      rt.innerHTML = window.state.records.length
-        ? window.state.records.map((r, i) => `
+      rt.innerHTML = filteredRecords.length
+        ? filteredRecords.map((r, i) => `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${r.name}</td>
@@ -1363,9 +1461,19 @@
             <td class="p-2.5">${r.reason}</td>
             <td class="p-2.5">${r.empShift}</td>
             <td class="p-2.5">${r.date}</td>
-            <td class="p-2.5 text-center"><button onclick="deleteRecord(${r.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
+                <i class="fa-solid fa-rotate-left"></i> إرجاع
+              </button>
+              <button onclick="returnHandoverRecord(${r.id}, 'broken')" title="إرجاع كمعطلة" class="text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
+                <i class="fa-solid fa-screwdriver-wrench"></i> معطلة
+              </button>
+              <button onclick="deleteRecord(${r.id})" title="حذف السجل" class="text-rose-600 hover:text-rose-800 px-1.5 py-1 transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
           </tr>`).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد تسليمات مسجلة بعد</td></tr>`;
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد سجلات مطابقة للبحث أو الفلترة</td></tr>`;
 
       const dt = document.getElementById('damages-tbody');
       dt.innerHTML = window.state.damages.length
@@ -1390,6 +1498,35 @@
       renderRecords();
       updateDashboard();
       showToast('تم حذف سجل التسليم', 'info');
+    }
+
+    // Proposal 2: Return handover record & update balance/damage log automatically
+    function returnHandoverRecord(id, returnType = 'available') {
+      const target = window.state.records.find(r => r.id === id);
+      if (!target) return;
+      window.state.records = window.state.records.filter(r => r.id !== id);
+
+      if (returnType === 'broken') {
+        window.state.broken = (Number(window.state.broken) || 0) + 1;
+        window.state.damages.unshift({
+          id: Date.now(),
+          name: target.name,
+          idNum: target.idNum,
+          phone: target.phone,
+          job: target.job,
+          sector: target.sector,
+          serial: target.serial || '-',
+          empShift: target.empShift,
+          date: getTodayISO()
+        });
+        showToast(`تم تسجيل إرجاع عهدة (${target.name}) كسماعة معطلة وتحديث الرصيد`, 'warn');
+      } else {
+        showToast(`تم تسجيل إرجاع عهدة (${target.name}) وإعادة السماعة للمتاح`, 'success');
+      }
+
+      saveState();
+      renderRecords();
+      updateDashboard();
     }
 
     function deleteDamage(id) {
@@ -1474,9 +1611,66 @@
       window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
       window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
       window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
+      window.state.lowStockThreshold = Math.max(0, Number(document.getElementById('cfg-low-threshold')?.value) || 0);
       saveState();
       updateDashboard();
       showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
+    }
+
+    // Proposal 4: Full JSON Backup Export & Import
+    function exportFullBackupJSON() {
+      try {
+        const payload = {
+          app: 'almaza-headsets',
+          exportedAt: new Date().toISOString(),
+          state: window.state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('تعذّر تصدير النسخة الاحتياطية', 'error');
+      }
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || '{}'));
+          const restored = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+          if (!restored || typeof restored !== 'object' || (!Array.isArray(restored.records) && typeof restored.total === 'undefined')) {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+            return;
+          }
+          window.state = {
+            ...window.state,
+            ...restored,
+            logos: { ...window.state.logos, ...(restored.logos || {}) },
+            records: Array.isArray(restored.records) ? restored.records : [],
+            damages: Array.isArray(restored.damages) ? restored.damages : []
+          };
+          saveState();
+          applyLogos();
+          updateDashboard();
+          renderRecords();
+          showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('تعذّر قراءة ملف JSON', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function saveSecurityConfig() {
