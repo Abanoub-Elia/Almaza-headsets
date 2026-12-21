@@ -467,7 +467,7 @@
                 </tbody>
               </table>
 
-              <!-- Strong Legal Declaration Box (NO inline hiring date, NO fingerprint) -->
+              <!-- Strong Legal Declaration Box -->
               <div class="border border-slate-700 rounded-xl p-3.5 bg-slate-50/70 mb-4 text-xs sm:text-[13px] leading-relaxed">
                 <p class="mb-2">
                   أقرّ أنا الموقع أدناه /
@@ -984,7 +984,7 @@
       { role: 'مسؤول المعدات الأمنية', name: 'أ. أبانوب إيليا', phone: '01112647503' }
     ];
 
-    let state = {
+    window.state = {
       total: 70,
       broken: 10,
       lost: 6,
@@ -996,7 +996,7 @@
       damages: []
     };
 
-    let isAdmin = false;
+    window.isAdmin = false;
     let generatedOTP = null;
     let chartInstance = null;
     let cairoFontCache = null;
@@ -1050,8 +1050,8 @@
     }
 
     function applyLogos() {
-      const ccaSrc = state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = state.logos?.g4s || DEFAULT_G4S_LOGO;
+      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
+      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
       ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
         const img = document.getElementById(id);
         if (img) {
@@ -1075,8 +1075,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        state.logos = state.logos || { cca: '', g4s: '' };
-        state.logos[type] = e.target.result;
+        window.state.logos = window.state.logos || { cca: '', g4s: '' };
+        window.state.logos[type] = e.target.result;
         saveState();
         applyLogos();
         showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
@@ -1085,7 +1085,7 @@
     }
 
     function resetLogos() {
-      state.logos = { cca: '', g4s: '' };
+      window.state.logos = { cca: '', g4s: '' };
       saveState();
       applyLogos();
       showToast('تمت إعادة تعيين الشعارات للافتراضي', 'info');
@@ -1096,36 +1096,36 @@
       adminTabs.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-          el.classList.toggle('hidden', !isAdmin);
-          el.classList.toggle('flex', isAdmin);
+          el.classList.toggle('hidden', !window.isAdmin);
+          el.classList.toggle('flex', window.isAdmin);
         }
       });
 
       const quickWaBtn = document.getElementById('btn-header-quick-wa');
       if (quickWaBtn) {
-        quickWaBtn.classList.toggle('hidden', !isAdmin);
-        quickWaBtn.classList.toggle('flex', isAdmin);
+        quickWaBtn.classList.toggle('hidden', !window.isAdmin);
+        quickWaBtn.classList.toggle('flex', window.isAdmin);
       }
 
       const monthlyBanner = document.getElementById('admin-monthly-banner');
       if (monthlyBanner) {
-        monthlyBanner.classList.toggle('hidden', !isAdmin);
-        monthlyBanner.classList.toggle('flex', isAdmin);
+        monthlyBanner.classList.toggle('hidden', !window.isAdmin);
+        monthlyBanner.classList.toggle('flex', window.isAdmin);
       }
 
       const quickReportsCard = document.getElementById('admin-quick-reports-card');
       const chartCard = document.getElementById('dashboard-chart-card');
       if (quickReportsCard && chartCard) {
-        quickReportsCard.classList.toggle('hidden', !isAdmin);
-        quickReportsCard.classList.toggle('flex', isAdmin);
-        chartCard.classList.toggle('lg:col-span-2', isAdmin);
-        chartCard.classList.toggle('lg:col-span-3', !isAdmin);
+        quickReportsCard.classList.toggle('hidden', !window.isAdmin);
+        quickReportsCard.classList.toggle('flex', window.isAdmin);
+        chartCard.classList.toggle('lg:col-span-2', window.isAdmin);
+        chartCard.classList.toggle('lg:col-span-3', !window.isAdmin);
       }
 
       const icon = document.getElementById('admin-icon');
       const label = document.getElementById('admin-label');
       if (icon && label) {
-        if (isAdmin) {
+        if (window.isAdmin) {
           icon.className = 'fa-solid fa-lock-open text-emerald-400';
           label.textContent = 'خروج الأدمن';
         } else {
@@ -1147,25 +1147,24 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (raw) window.state = { ...window.state, ...JSON.parse(raw) };
       } catch (e) { console.warn('Failed to load state', e); }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
       } catch (e) {
         showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error');
       }
-      // المزامنة التلقائية مع Firebase Firestore إن كان متصلاً
       if (typeof window.fbSaveState === 'function') {
-        window.fbSaveState(state);
+        window.fbSaveState(window.state);
       }
     }
 
     function handleAdminButtonClick() {
-      if (isAdmin) {
-        isAdmin = false;
+      if (window.isAdmin) {
+        window.isAdmin = false;
         updateAdminUI();
         switchTab('dashboard');
         showToast('تم تسجيل خروج الأدمن', 'info');
@@ -1181,13 +1180,13 @@
     }
 
     async function sendOTP() {
-      if (!state.ntfyTopic) {
+      if (!window.state.ntfyTopic) {
         showToast('لم يتم ضبط Topic في ntfy.sh — يمكنك الدخول بالـ PIN فقط', 'warn');
         return;
       }
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
       try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(state.ntfyTopic)}`, {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(window.state.ntfyTopic)}`, {
           method: 'POST',
           body: `رمز التحقق OTP لنظام السماعات: ${generatedOTP}`
         });
@@ -1201,7 +1200,7 @@
     function verifyAdminLogin() {
       const pinVal = document.getElementById('login-pin').value.trim();
       const otpVal = document.getElementById('login-otp').value.trim();
-      if (pinVal !== state.pin) {
+      if (pinVal !== window.state.pin) {
         showToast('رمز PIN غير صحيح', 'error');
         return;
       }
@@ -1209,7 +1208,7 @@
         showToast('رمز OTP غير صحيح', 'error');
         return;
       }
-      isAdmin = true;
+      window.isAdmin = true;
       generatedOTP = null;
       closeAdminModal();
       updateAdminUI();
@@ -1217,7 +1216,7 @@
     }
 
     function switchTab(tabName) {
-      if (!isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
+      if (!window.isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
         showToast('هذا القسم متاح للأدمن فقط', 'warn');
         return;
       }
@@ -1232,21 +1231,21 @@
       if (tabName === 'records') renderRecords();
       if (tabName === 'whatsapp') renderWhatsAppContacts();
       if (tabName === 'settings') {
-        document.getElementById('cfg-total').value = state.total;
-        document.getElementById('cfg-broken').value = state.broken;
-        document.getElementById('cfg-lost').value = state.lost;
-        document.getElementById('cfg-pin').value = state.pin;
-        document.getElementById('cfg-ntfy').value = state.ntfyTopic || '';
-        document.getElementById('cfg-fb-url').value = state.firebaseUrl || '';
+        document.getElementById('cfg-total').value = window.state.total;
+        document.getElementById('cfg-broken').value = window.state.broken;
+        document.getElementById('cfg-lost').value = window.state.lost;
+        document.getElementById('cfg-pin').value = window.state.pin;
+        document.getElementById('cfg-ntfy').value = window.state.ntfyTopic || '';
+        document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
       }
     }
 
     function getCounts() {
-      const access = state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
-      const ert = state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
-      const total = Number(state.total) || 0;
-      const broken = Number(state.broken) || 0;
-      const lost = Number(state.lost) || 0;
+      const access = window.state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
+      const ert = window.state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
+      const total = Number(window.state.total) || 0;
+      const broken = Number(window.state.broken) || 0;
+      const lost = Number(window.state.lost) || 0;
       const available = Math.max(0, total - access - ert - broken - lost);
       return { total, available, access, ert, broken, lost };
     }
@@ -1359,7 +1358,7 @@
         showToast('يرجى استكمال الحقول المطلوبة (الاسم، الهوية، الهاتف، الوظيفة)', 'error');
         return;
       }
-      state.records.unshift({
+      window.state.records.unshift({
         id: Date.now(),
         name,
         idNum,
@@ -1413,7 +1412,7 @@
         showToast('يرجى استكمال الحقول المطلوبة', 'error');
         return;
       }
-      state.damages.unshift({
+      window.state.damages.unshift({
         id: Date.now(),
         name,
         idNum,
@@ -1430,11 +1429,11 @@
     }
 
     function renderRecords() {
-      document.getElementById('rec-count').textContent = state.records.length;
-      document.getElementById('dmg-count').textContent = state.damages.length;
+      document.getElementById('rec-count').textContent = window.state.records.length;
+      document.getElementById('dmg-count').textContent = window.state.damages.length;
       const rt = document.getElementById('records-tbody');
-      rt.innerHTML = state.records.length
-        ? state.records.map((r, i) => `
+      rt.innerHTML = window.state.records.length
+        ? window.state.records.map((r, i) => `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${r.name}</td>
@@ -1450,8 +1449,8 @@
         : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد تسليمات مسجلة بعد</td></tr>`;
 
       const dt = document.getElementById('damages-tbody');
-      dt.innerHTML = state.damages.length
-        ? state.damages.map((d, i) => `
+      dt.innerHTML = window.state.damages.length
+        ? window.state.damages.map((d, i) => `
           <tr class="hover:bg-rose-50/40">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${d.name}</td>
@@ -1467,7 +1466,7 @@
     }
 
     function deleteRecord(id) {
-      state.records = state.records.filter(r => r.id !== id);
+      window.state.records = window.state.records.filter(r => r.id !== id);
       saveState();
       renderRecords();
       updateDashboard();
@@ -1475,7 +1474,7 @@
     }
 
     function deleteDamage(id) {
-      state.damages = state.damages.filter(d => d.id !== id);
+      window.state.damages = window.state.damages.filter(d => d.id !== id);
       saveState();
       renderRecords();
       updateDashboard();
@@ -1524,7 +1523,7 @@
     }
 
     function openQuickWAModal() {
-      if (!isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
+      if (!window.isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
       const list = document.getElementById('wa-modal-list');
       list.innerHTML = OFFICIAL_CONTACTS.map(c => `
         <button onclick="sendWA('${c.phone}')" class="w-full flex items-center justify-between border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 rounded-xl p-3 text-right transition">
@@ -1542,9 +1541,9 @@
     }
 
     function saveInventoryConfig() {
-      state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
-      state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
-      state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
+      window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
+      window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
+      window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
       saveState();
       updateDashboard();
       showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
@@ -1552,30 +1551,28 @@
 
     function saveSecurityConfig() {
       const p = document.getElementById('cfg-pin').value.trim();
-      if (p) state.pin = p;
-      state.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
+      if (p) window.state.pin = p;
+      window.state.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
       saveState();
       showToast('تم حفظ إعدادات الحماية', 'success');
     }
 
     function saveFirebaseURL() {
-      state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
+      window.state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
       saveState();
       showToast('تم حفظ رابط Firebase الإضافي', 'success');
     }
 
     async function syncWithFirebase() {
-      // الأولوية للمزامنة عبر Firebase Firestore SDK
       if (typeof window.fbSyncNow === 'function') {
-        await window.fbSyncNow(state);
+        await window.fbSyncNow(window.state);
       }
-      // مزامنة احتياطية مع رابط Realtime Database إن تم إدخاله
-      if (state.firebaseUrl) {
+      if (window.state.firebaseUrl) {
         try {
-          await fetch(`${state.firebaseUrl}/headsets_state.json`, {
+          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state)
+            body: JSON.stringify(window.state)
           });
           showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح', 'success');
         } catch (e) {
@@ -1635,7 +1632,6 @@
       const pdfW = pdf.internal.pageSize.getWidth();
       const pdfH = pdf.internal.pageSize.getHeight();
 
-      // Clone element cleanly and drop hidden/unloaded local images that taint canvas on file://
       const clone = element.cloneNode(true);
       clone.style.margin = '0';
       clone.style.boxShadow = 'none';
@@ -1661,7 +1657,6 @@
 
       let dataUrl;
       try {
-        // First attempt with Cairo font CSS (if cached/available online)
         const baseOpts = {
           pixelRatio: 2,
           backgroundColor: '#ffffff',
@@ -1750,8 +1745,8 @@
     function downloadWord(type) {
       const isDmg = type === 'damage';
       const today = getTodayAR();
-      const ccaSrc = state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = state.logos?.g4s || DEFAULT_G4S_LOGO;
+      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
+      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
       const headerBannerBg = isDmg ? '#fff1f2' : '#f1f5f9';
       const headerBannerBorder = isDmg ? '#fda4af' : '#cbd5e1';
       const headerBannerColor = isDmg ? '#9f1239' : '#1e293b';
@@ -1878,7 +1873,7 @@
 
     // ==================== PROFESSIONAL MONTHLY EXCEL EXPORT (ExcelJS + Live Formulas) ====================
     async function exportMonthlyExcel() {
-      if (!isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
+      if (!window.isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
       try {
         showToast('جاري إنشاء ملف Excel الاحترافي...', 'info');
         const c = getCounts();
@@ -2005,7 +2000,7 @@
         // Sheet 2: Handover Records
         const ws2 = wb.addWorksheet('سجل التسليمات');
         ws2.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 22 }, { width: 16 }, { width: 28 }, { width: 13 }, { width: 14 }];
-        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${state.records.length}   |   تاريخ الإصدار: ${today}`);
+        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${window.state.records.length}   |   تاريخ الإصدار: ${today}`);
 
         const r2h = ws2.getRow(5);
         r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم'];
@@ -2017,7 +2012,7 @@
           cell.border = thinBorder;
         });
 
-        state.records.forEach((r, i) => {
+        window.state.records.forEach((r, i) => {
           const row = ws2.getRow(6 + i);
           row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date];
           row.height = 22;
@@ -2031,7 +2026,7 @@
         // Sheet 3: Damage & Lost Log
         const ws3 = wb.addWorksheet('سجل التلفيات والمفقودات');
         ws3.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 22 }, { width: 14 }, { width: 28 }, { width: 14 }];
-        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${state.damages.length}`);
+        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${window.state.damages.length}`);
 
         const r3h = ws3.getRow(5);
         r3h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'الوظيفة', 'القطاع', 'السيريال', 'وردية عمل الموظف', 'التاريخ'];
@@ -2043,7 +2038,7 @@
           cell.border = thinBorder;
         });
 
-        state.damages.forEach((d, i) => {
+        window.state.damages.forEach((d, i) => {
           const row = ws3.getRow(6 + i);
           row.values = [i + 1, d.name, d.idNum, d.job, d.sector, d.serial, d.empShift, d.date];
           row.height = 22;
@@ -2080,14 +2075,23 @@
     });
   </script>
 
-  <!-- ==================== FIREBASE FIRESTORE & AUTH MODULE ==================== -->
+  <!-- ==================== FIREBASE FIRESTORE REALTIME SYNC ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'almaza-headsets';
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyCQq8F_fbCvYlC91bAV_-Iv7Mm0WDepg9w",
+      authDomain: "almaza-headsets.firebaseapp.com",
+      projectId: "almaza-headsets",
+      storageBucket: "almaza-headsets.firebasestorage.app",
+      messagingSenderId: "527473123205",
+      appId: "1:527473123205:web:c38923cfd5891ca7656eec",
+      measurementId: "G-9NCPSDVRVJ"
+    };
+    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : JSON.stringify(defaultFirebaseConfig);
 
     let fbUser = null;
     let stateDocRef = null;
@@ -2114,7 +2118,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // تسجيل الدخول أولاً قبل أي عملية على قاعدة البيانات
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           fbUser = cred.user;
@@ -2128,24 +2131,22 @@
           return;
         }
 
-        // مسار بيانات عامة قياسي مشترك بين أجهزة البرنامج
         stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
         setFbStatus('متصل بالسحابة ✓', true);
 
-        // الاستماع للتحديثات اللحظية من الأجهزة الأخرى
         onSnapshot(
           stateDocRef,
           (snap) => {
             if (!snap.exists()) return;
             const cloudData = snap.data();
             isRemoteUpdate = true;
-            state = { ...state, ...cloudData };
-            applyLogos();
-            updateDashboard();
-            if (isAdmin) {
+            window.state = { ...window.state, ...cloudData };
+            if (typeof window.applyLogos === 'function') window.applyLogos();
+            if (typeof window.updateDashboard === 'function') window.updateDashboard();
+            if (window.isAdmin) {
               const recTab = document.getElementById('tab-records');
-              if (recTab && !recTab.classList.contains('hidden')) {
-                renderRecords();
+              if (recTab && !recTab.classList.contains('hidden') && typeof window.renderRecords === 'function') {
+                window.renderRecords();
               }
             }
             isRemoteUpdate = false;
@@ -2156,7 +2157,6 @@
           }
         );
 
-        // دالة الحفظ التلقائي
         window.fbSaveState = async (currentState) => {
           if (!fbUser || !stateDocRef || isRemoteUpdate) return;
           try {
@@ -2177,18 +2177,17 @@
           }
         };
 
-        // دالة المزامنة اليدوية الفورية
         window.fbSyncNow = async (currentState) => {
           if (!fbUser || !stateDocRef) {
-            showToast('السحابة غير متاحة حالياً', 'warn');
+            if (typeof window.showToast === 'function') window.showToast('السحابة غير متاحة حالياً', 'warn');
             return;
           }
           try {
             await window.fbSaveState(currentState);
-            showToast('تمت المزامنة السحابية عبر Firebase Firestore بنجاح', 'success');
+            if (typeof window.showToast === 'function') window.showToast('تمت المزامنة السحابية عبر Firebase Firestore بنجاح', 'success');
           } catch (err) {
             console.error('Firestore manual sync error:', err);
-            showToast('فشلت المزامنة السحابية', 'error');
+            if (typeof window.showToast === 'function') window.showToast('فشلت المزامنة السحابية', 'error');
           }
         };
       } catch (err) {
