@@ -1165,25 +1165,22 @@
       }
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
       const msg = `OTP Code for Almaza Headsets: ${generatedOTP}`;
-      const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+      const baseUrl = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+      const publishUrl = `${baseUrl}/publish?message=${encodeURIComponent(msg)}&title=${encodeURIComponent('Almaza Headsets OTP')}`;
       try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain' },
-          body: msg
-        });
+        // Primary: GET /publish (proven working directly in browser)
+        await fetch(publishUrl, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
         document.getElementById('otp-row').classList.remove('hidden');
         showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
       } catch (e) {
-        console.warn('ntfy POST failed, trying GET publish fallback...', e);
+        console.warn('ntfy GET publish failed, trying POST fallback...', e);
         try {
-          await fetch(`${url}/publish?message=${encodeURIComponent(msg)}`, { mode: 'no-cors' });
+          await fetch(baseUrl, { method: 'POST', mode: 'no-cors', body: msg });
           document.getElementById('otp-row').classList.remove('hidden');
           showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
         } catch (e2) {
           console.error('ntfy OTP error:', e2);
-          showToast('تعذّر إرسال OTP — المتصفح أو مانع الإعلانات يحجب ntfy.sh', 'error');
+          showToast('تعذّر إرسال OTP — تحقق من الاتصال أو مانع الإعلانات', 'error');
         }
       }
     }
