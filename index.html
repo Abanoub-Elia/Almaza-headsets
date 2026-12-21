@@ -908,14 +908,22 @@
 
         <!-- Firebase Sync Info -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-            <i class="fa-solid fa-cloud text-blue-600"></i>
-            التزامن السحابي (Firebase) والنسخ الاحتياطي
-          </h2>
-          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-cloud text-blue-600"></i>
+              التزامن السحابي (Firebase Firestore)
+            </h2>
+            <span id="fb-status-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+              جاري الاتصال...
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            يتم حفظ السجلات والأرصدة وتقارير التلفيات ومزامنتها لحظياً عبر السحابة. يمكنك أيضاً لصق رابط Realtime Database احتياطي إن وجد.
+          </p>
+          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
           <div class="flex gap-2">
-            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رابط Firebase</button>
-            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة الآن</button>
+            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الرابط الإضافي</button>
+            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة فورية الآن</button>
           </div>
         </div>
       </div>
@@ -1015,6 +1023,118 @@
       </svg>`
     );
 
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warn: 'bg-amber-500 text-slate-950',
+        info: 'bg-slate-900 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warn: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function applyLogos() {
+      const ccaSrc = state.logos?.cca || DEFAULT_CCA_LOGO;
+      const g4sSrc = state.logos?.g4s || DEFAULT_G4S_LOGO;
+      ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.src = ccaSrc;
+          img.style.display = '';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        }
+      });
+      ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.src = g4sSrc;
+          img.style.display = '';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        }
+      });
+    }
+
+    function uploadOfficialLogo(event, type) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.logos = state.logos || { cca: '', g4s: '' };
+        state.logos[type] = e.target.result;
+        saveState();
+        applyLogos();
+        showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogos() {
+      state.logos = { cca: '', g4s: '' };
+      saveState();
+      applyLogos();
+      showToast('تمت إعادة تعيين الشعارات للافتراضي', 'info');
+    }
+
+    function updateAdminUI() {
+      const adminTabs = ['nav-records', 'nav-whatsapp', 'nav-settings'];
+      adminTabs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('hidden', !isAdmin);
+          el.classList.toggle('flex', isAdmin);
+        }
+      });
+
+      const quickWaBtn = document.getElementById('btn-header-quick-wa');
+      if (quickWaBtn) {
+        quickWaBtn.classList.toggle('hidden', !isAdmin);
+        quickWaBtn.classList.toggle('flex', isAdmin);
+      }
+
+      const monthlyBanner = document.getElementById('admin-monthly-banner');
+      if (monthlyBanner) {
+        monthlyBanner.classList.toggle('hidden', !isAdmin);
+        monthlyBanner.classList.toggle('flex', isAdmin);
+      }
+
+      const quickReportsCard = document.getElementById('admin-quick-reports-card');
+      const chartCard = document.getElementById('dashboard-chart-card');
+      if (quickReportsCard && chartCard) {
+        quickReportsCard.classList.toggle('hidden', !isAdmin);
+        quickReportsCard.classList.toggle('flex', isAdmin);
+        chartCard.classList.toggle('lg:col-span-2', isAdmin);
+        chartCard.classList.toggle('lg:col-span-3', !isAdmin);
+      }
+
+      const icon = document.getElementById('admin-icon');
+      const label = document.getElementById('admin-label');
+      if (icon && label) {
+        if (isAdmin) {
+          icon.className = 'fa-solid fa-lock-open text-emerald-400';
+          label.textContent = 'خروج الأدمن';
+        } else {
+          icon.className = 'fa-solid fa-lock text-amber-400';
+          label.textContent = 'دخول الأدمن';
+        }
+      }
+    }
+
     function getTodayAR() {
       const d = new Date();
       return d.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -1037,106 +1157,9 @@
       } catch (e) {
         showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error');
       }
-    }
-
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const div = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-900 text-white',
-        warn: 'bg-amber-500 text-slate-950'
-      };
-      div.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition`;
-      div.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
-      container.appendChild(div);
-      setTimeout(() => div.remove(), 3500);
-    }
-
-    function applyLogos() {
-      const ccaSrc = state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = state.logos?.g4s || DEFAULT_G4S_LOGO;
-      ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.src = ccaSrc;
-          el.style.display = 'block';
-          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
-        }
-      });
-      ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.src = g4sSrc;
-          el.style.display = 'block';
-          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
-        }
-      });
-    }
-
-    function uploadOfficialLogo(event, key) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        state.logos = state.logos || { cca: '', g4s: '' };
-        state.logos[key] = e.target.result;
-        saveState();
-        applyLogos();
-        showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetLogos() {
-      state.logos = { cca: '', g4s: '' };
-      saveState();
-      applyLogos();
-      showToast('تمت إعادة تعيين الشعارات للمسارات الافتراضية', 'info');
-    }
-
-    function updateAdminUI() {
-      const adminLabel = document.getElementById('admin-label');
-      const adminIcon = document.getElementById('admin-icon');
-      const navIds = ['nav-records', 'nav-whatsapp', 'nav-settings'];
-      const quickWA = document.getElementById('btn-header-quick-wa');
-      const monthlyBanner = document.getElementById('admin-monthly-banner');
-      const quickCard = document.getElementById('admin-quick-reports-card');
-      const chartCard = document.getElementById('dashboard-chart-card');
-
-      if (isAdmin) {
-        adminLabel.textContent = 'خروج الأدمن';
-        adminIcon.className = 'fa-solid fa-lock-open text-emerald-400';
-        navIds.forEach(id => {
-          const el = document.getElementById(id);
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-        });
-        quickWA.classList.remove('hidden');
-        quickWA.classList.add('flex');
-        monthlyBanner.classList.remove('hidden');
-        monthlyBanner.classList.add('flex');
-        quickCard.classList.remove('hidden');
-        quickCard.classList.add('flex');
-        chartCard.classList.remove('lg:col-span-3');
-        chartCard.classList.add('lg:col-span-2');
-      } else {
-        adminLabel.textContent = 'دخول الأدمن';
-        adminIcon.className = 'fa-solid fa-lock text-amber-400';
-        navIds.forEach(id => {
-          const el = document.getElementById(id);
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        });
-        quickWA.classList.add('hidden');
-        quickWA.classList.remove('flex');
-        monthlyBanner.classList.add('hidden');
-        monthlyBanner.classList.remove('flex');
-        quickCard.classList.add('hidden');
-        quickCard.classList.remove('flex');
-        chartCard.classList.remove('lg:col-span-2');
-        chartCard.classList.add('lg:col-span-3');
+      // المزامنة التلقائية مع Firebase Firestore إن كان متصلاً
+      if (typeof window.fbSaveState === 'function') {
+        window.fbSaveState(state);
       }
     }
 
@@ -1538,20 +1561,26 @@
     function saveFirebaseURL() {
       state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
       saveState();
-      showToast('تم حفظ رابط Firebase', 'success');
+      showToast('تم حفظ رابط Firebase الإضافي', 'success');
     }
 
     async function syncWithFirebase() {
-      if (!state.firebaseUrl) { showToast('يرجى إدخال رابط Firebase أولاً', 'warn'); return; }
-      try {
-        await fetch(`${state.firebaseUrl}/headsets_state.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-        showToast('تمت المزامنة السحابية مع Firebase بنجاح', 'success');
-      } catch (e) {
-        showToast('فشلت المزامنة مع Firebase', 'error');
+      // الأولوية للمزامنة عبر Firebase Firestore SDK
+      if (typeof window.fbSyncNow === 'function') {
+        await window.fbSyncNow(state);
+      }
+      // مزامنة احتياطية مع رابط Realtime Database إن تم إدخاله
+      if (state.firebaseUrl) {
+        try {
+          await fetch(`${state.firebaseUrl}/headsets_state.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح', 'success');
+        } catch (e) {
+          showToast('فشلت المزامنة مع رابط Firebase الإضافي', 'error');
+        }
       }
     }
 
@@ -2049,6 +2078,126 @@
       updatePreview();
       updateDamagePreview();
     });
+  </script>
+
+  <!-- ==================== FIREBASE FIRESTORE & AUTH MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+
+    let fbUser = null;
+    let stateDocRef = null;
+    let isRemoteUpdate = false;
+
+    function setFbStatus(text, isOnline) {
+      const badge = document.getElementById('fb-status-badge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isOnline
+        ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full'
+        : 'text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full';
+    }
+
+    async function initFirebase() {
+      if (!rawConfig) {
+        setFbStatus('غير مفعّل محلياً', false);
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(rawConfig);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // تسجيل الدخول أولاً قبل أي عملية على قاعدة البيانات
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          fbUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          fbUser = cred.user;
+        }
+
+        if (!fbUser) {
+          setFbStatus('فشل التوثيق', false);
+          return;
+        }
+
+        // مسار بيانات عامة قياسي مشترك بين أجهزة البرنامج
+        stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
+        setFbStatus('متصل بالسحابة ✓', true);
+
+        // الاستماع للتحديثات اللحظية من الأجهزة الأخرى
+        onSnapshot(
+          stateDocRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const cloudData = snap.data();
+            isRemoteUpdate = true;
+            state = { ...state, ...cloudData };
+            applyLogos();
+            updateDashboard();
+            if (isAdmin) {
+              const recTab = document.getElementById('tab-records');
+              if (recTab && !recTab.classList.contains('hidden')) {
+                renderRecords();
+              }
+            }
+            isRemoteUpdate = false;
+          },
+          (error) => {
+            console.error('Firestore onSnapshot error:', error);
+            setFbStatus('تعذّر الاستماع للسحابة', false);
+          }
+        );
+
+        // دالة الحفظ التلقائي
+        window.fbSaveState = async (currentState) => {
+          if (!fbUser || !stateDocRef || isRemoteUpdate) return;
+          try {
+            await setDoc(stateDocRef, {
+              total: Number(currentState.total) || 0,
+              broken: Number(currentState.broken) || 0,
+              lost: Number(currentState.lost) || 0,
+              pin: currentState.pin || '1234',
+              ntfyTopic: currentState.ntfyTopic || '',
+              firebaseUrl: currentState.firebaseUrl || '',
+              logos: currentState.logos || { cca: '', g4s: '' },
+              records: Array.isArray(currentState.records) ? currentState.records : [],
+              damages: Array.isArray(currentState.damages) ? currentState.damages : [],
+              updatedAt: new Date().toISOString()
+            });
+          } catch (err) {
+            console.error('Firestore save error:', err);
+          }
+        };
+
+        // دالة المزامنة اليدوية الفورية
+        window.fbSyncNow = async (currentState) => {
+          if (!fbUser || !stateDocRef) {
+            showToast('السحابة غير متاحة حالياً', 'warn');
+            return;
+          }
+          try {
+            await window.fbSaveState(currentState);
+            showToast('تمت المزامنة السحابية عبر Firebase Firestore بنجاح', 'success');
+          } catch (err) {
+            console.error('Firestore manual sync error:', err);
+            showToast('فشلت المزامنة السحابية', 'error');
+          }
+        };
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setFbStatus('وضع غير متصل', false);
+      }
+    }
+
+    initFirebase();
   </script>
 </body>
 </html>
