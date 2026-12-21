@@ -366,21 +366,21 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
                   <i class="fa-solid fa-id-card text-slate-500 text-lg mb-1"></i>
-                  <div class="text-[11px] font-bold text-slate-700">صورة بطاقة الهوية</div>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'id')" />
+                  <div class="text-[11px] font-bold text-slate-700">تصوير / رفع بطاقة الهوية</div>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'id')" />
                 </label>
 
                 <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
                   <i class="fa-solid fa-headphones text-slate-500 text-lg mb-1"></i>
-                  <div class="text-[11px] font-bold text-slate-700">صورة السماعة المُسلَّمة</div>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'delivered')" />
+                  <div class="text-[11px] font-bold text-slate-700">تصوير / رفع السماعة المُسلَّمة</div>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'delivered')" />
                 </label>
               </div>
 
               <label id="replaced-upload-wrapper" class="hidden border-2 border-dashed border-amber-300 hover:border-amber-600 rounded-xl p-2.5 text-center cursor-pointer transition bg-amber-50">
                 <i class="fa-solid fa-rotate text-amber-600 text-lg mb-1"></i>
-                <div class="text-[11px] font-bold text-amber-900">صورة السماعة المُستلَمة (في حالة الاستبدال)</div>
-                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'replaced')" />
+                <div class="text-[11px] font-bold text-amber-900">تصوير / رفع السماعة المُستلَمة (في حالة الاستبدال)</div>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'replaced')" />
               </label>
             </div>
 
@@ -638,8 +638,8 @@
 
             <label class="block border-2 border-dashed border-rose-300 hover:border-rose-600 rounded-xl p-3 text-center cursor-pointer transition bg-rose-50/60">
               <i class="fa-solid fa-camera text-rose-600 text-lg mb-1"></i>
-              <div class="text-xs font-bold text-rose-900">صورة السماعة التالفة (اختياري)</div>
-              <input type="file" accept="image/*" class="hidden" onchange="handleDamageImageUpload(event)" />
+              <div class="text-xs font-bold text-rose-900">تصوير / رفع السماعة التالفة (اختياري)</div>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDamageImageUpload(event)" />
             </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
@@ -1006,6 +1006,8 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     const STORAGE_KEY = 'almaza_headsets_state_v2';
+    const DEFAULT_CCA_LOGO = '';
+    const DEFAULT_G4S_LOGO = '';
     const OFFICIAL_CONTACTS = [
       { role: 'غرفة التحكم', name: 'Control Room', phone: '01062974869' },
       { role: 'مدير الموقع', name: 'أ. أحمد حسن', phone: '01064624600' },
@@ -1031,35 +1033,16 @@
     let cairoFontCache = null;
 
     let currentImages = { id: '', delivered: '', replaced: '', damage: '' };
+    let originalImages = { id: '', delivered: '', replaced: '', damage: '' };
 
-    // Permanent built-in vector logos (work on any device, offline, PDF, Word & Print)
-    const DEFAULT_CCA_LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        <rect width="120" height="120" rx="18" fill="#ffffff"/>
-        <path d="M26 68 V54 A34 34 0 0 1 94 54 V68 H80 V54 A20 20 0 0 0 40 54 V68 Z" fill="#0066a1"/>
-        <path d="M47 68 V55 A13 13 0 0 1 73 55 V68 H64 V55 A4 4 0 0 0 56 55 V68 Z" fill="#0090da"/>
-        <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="900" fill="#0066a1">CITYCENTRE</text>
-        <text x="60" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#0066a1">ALMAZA</text>
-      </svg>`
-    );
-
-    const DEFAULT_G4S_LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 90">
-        <rect width="140" height="90" rx="14" fill="#ffffff"/>
-        <text x="70" y="61" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="-2">
-          <tspan fill="#000000">G</tspan><tspan fill="#e11d48">4</tspan><tspan fill="#000000">S</tspan>
-        </text>
-      </svg>`
-    );
-
-    function showToast(msg, type = 'info') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const styles = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warn: 'bg-amber-500 text-slate-950',
-        info: 'bg-slate-900 text-white'
+      const palette = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warn: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700'
       };
       const icons = {
         success: 'fa-circle-check',
@@ -1067,35 +1050,159 @@
         warn: 'fa-triangle-exclamation',
         info: 'fa-circle-info'
       };
-      const el = document.createElement('div');
-      el.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300`;
-      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
-      container.appendChild(el);
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-bold transition-all ${palette[type] || palette.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
       }, 3200);
     }
 
     function applyLogos() {
-      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
+      const ccaSrc = window.state.logos?.cca || '';
+      const g4sSrc = window.state.logos?.g4s || '';
       ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
-        const img = document.getElementById(id);
-        if (img) {
-          img.src = ccaSrc;
-          img.style.display = '';
-          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        const el = document.getElementById(id);
+        if (el && ccaSrc) {
+          el.src = ccaSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
         }
       });
       ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
-        const img = document.getElementById(id);
-        if (img) {
-          img.src = g4sSrc;
-          img.style.display = '';
-          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+        const el = document.getElementById(id);
+        if (el && g4sSrc) {
+          el.src = g4sSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
         }
+      });
+    }
+
+    // Real pixel-level enhancement for phone camera captures (brightness/contrast stretch + unsharp mask)
+    function enhanceCameraDataUrl(dataUrl, mode = 'photo') {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = mode === 'scan' ? 2000 : 1600;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) return resolve(dataUrl);
+
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) return resolve(dataUrl);
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const pixelCount = w * h;
+
+            // Compute luminance histogram to stretch shadows/highlights safely
+            const hist = new Uint32Array(256);
+            const lum = new Float32Array(pixelCount);
+            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+              const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              lum[p] = y;
+              const bin = Math.max(0, Math.min(255, Math.round(y)));
+              hist[bin]++;
+            }
+
+            const lowClip = Math.floor(pixelCount * (mode === 'scan' ? 0.02 : 0.01));
+            const highClip = Math.floor(pixelCount * (mode === 'scan' ? 0.985 : 0.99));
+
+            let acc = 0;
+            let minY = 0;
+            for (let b = 0; b < 256; b++) {
+              acc += hist[b];
+              if (acc >= lowClip) { minY = b; break; }
+            }
+
+            acc = 0;
+            let maxY = 255;
+            for (let b = 255; b >= 0; b--) {
+              acc += hist[b];
+              if (acc >= pixelCount - highClip) { maxY = b; break; }
+            }
+
+            const span = Math.max(24, maxY - minY);
+            const contrastGain = mode === 'scan' ? 1.22 : 1.12;
+            const brightnessLift = mode === 'scan' ? 10 : 6;
+
+            const stretched = new Uint8ClampedArray(data.length);
+            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+              const origY = lum[p] || 1;
+              let normY = ((origY - minY) / span) * 255;
+              normY = (normY - 128) * contrastGain + 128 + brightnessLift;
+              normY = Math.max(0, Math.min(255, normY));
+
+              const ratio = normY / origY;
+              let r = data[i] * ratio;
+              let g = data[i + 1] * ratio;
+              let b = data[i + 2] * ratio;
+
+              if (mode === 'scan') {
+                const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+                r = avg * 0.72 + r * 0.28;
+                g = avg * 0.72 + g * 0.28;
+                b = avg * 0.72 + b * 0.28;
+              }
+
+              stretched[i] = Math.max(0, Math.min(255, r));
+              stretched[i + 1] = Math.max(0, Math.min(255, g));
+              stretched[i + 2] = Math.max(0, Math.min(255, b));
+              stretched[i + 3] = data[i + 3];
+            }
+
+            // Apply Unsharp Mask sharpening
+            const sharpAmount = mode === 'scan' ? 1.35 : 0.75;
+            const outData = new Uint8ClampedArray(stretched);
+
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = (y * w + x) * 4;
+                const up = ((y - 1) * w + x) * 4;
+                const dn = ((y + 1) * w + x) * 4;
+                const lf = (y * w + (x - 1)) * 4;
+                const rt = (y * w + (x + 1)) * 4;
+
+                for (let cIdx = 0; cIdx < 3; cIdx++) {
+                  const center = stretched[idx + cIdx];
+                  const blur = (
+                    stretched[up + cIdx] +
+                    stretched[dn + cIdx] +
+                    stretched[lf + cIdx] +
+                    stretched[rt + cIdx]
+                  ) * 0.25;
+                  const sharpened = center + sharpAmount * (center - blur);
+                  outData[idx + cIdx] = Math.max(0, Math.min(255, sharpened));
+                }
+              }
+            }
+
+            ctx.putImageData(new ImageData(outData, w, h), 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.92));
+          } catch (err) {
+            console.warn('Camera enhancement fallback:', err);
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
       });
     }
 
@@ -1326,29 +1433,47 @@
     function handleImageUpload(event, type) {
       const file = event.target.files?.[0];
       if (!file) return;
+      showToast('جاري معالجة وتحسين جودة الصورة...', 'info');
       const reader = new FileReader();
-      reader.onload = e => {
-        currentImages[type] = e.target.result;
+      reader.onload = async e => {
+        const rawSrc = e.target.result;
+        originalImages[type] = rawSrc;
+        const mode = type === 'id' ? 'scan' : 'photo';
+        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, mode);
+        currentImages[type] = enhancedSrc;
+
         const img = document.getElementById(`prev-img-${type}`);
         const empty = document.getElementById(`prev-img-${type}-empty`);
         if (img && empty) {
-          img.src = e.target.result;
+          img.style.filter = '';
+          img.src = enhancedSrc;
           img.classList.remove('hidden');
           empty.classList.add('hidden');
         }
-        showToast('تم إرفاق الصورة بنجاح', 'success');
+        showToast(type === 'id' ? 'تم تحسين وضوح بطاقة الهوية وإدراجها بالتقرير' : 'تم تحسين جودة الصورة وإرفاقها بنجاح', 'success');
       };
       reader.readAsDataURL(file);
     }
 
-    function applyAIScanToID() {
-      const img = document.getElementById('prev-img-id');
-      if (!currentImages.id) {
-        showToast('يرجى رفع صورة بطاقة الهوية أولاً', 'warn');
+    async function applyAIScanToID() {
+      const targetSrc = originalImages.id || currentImages.id;
+      if (!targetSrc) {
+        showToast('يرجى تصوير أو رفع صورة بطاقة الهوية أولاً', 'warn');
         return;
       }
-      img.style.filter = 'contrast(1.35) grayscale(1) brightness(1.08)';
-      showToast('تم تطبيق فلتر المسح الضوئي (AI Scan) على البطاقة', 'success');
+      showToast('جاري تطبيق تحسين AI Scan عالي الوضوح على البطاقة...', 'info');
+      const scannedSrc = await enhanceCameraDataUrl(targetSrc, 'scan');
+      currentImages.id = scannedSrc;
+
+      const img = document.getElementById('prev-img-id');
+      const empty = document.getElementById('prev-img-id-empty');
+      if (img && empty) {
+        img.style.filter = '';
+        img.src = scannedSrc;
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+      }
+      showToast('تم تحسين وضوح بطاقة الهوية (AI Scan) بنجاح', 'success');
     }
 
     function saveDeclaration() {
@@ -1392,15 +1517,21 @@
     function handleDamageImageUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
+      showToast('جاري تحسين جودة صورة السماعة التالفة...', 'info');
       const reader = new FileReader();
-      reader.onload = e => {
-        currentImages.damage = e.target.result;
+      reader.onload = async e => {
+        const rawSrc = e.target.result;
+        originalImages.damage = rawSrc;
+        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, 'photo');
+        currentImages.damage = enhancedSrc;
+
         const img = document.getElementById('dmg-prev-img');
         const empty = document.getElementById('dmg-prev-img-empty');
-        img.src = e.target.result;
+        img.style.filter = '';
+        img.src = enhancedSrc;
         img.classList.remove('hidden');
         empty.classList.add('hidden');
-        showToast('تم إرفاق صورة السماعة التالفة', 'success');
+        showToast('تم تحسين جودة صورة السماعة التالفة وإرفاقها', 'success');
       };
       reader.readAsDataURL(file);
     }
