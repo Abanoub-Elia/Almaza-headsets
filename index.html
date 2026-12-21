@@ -1158,20 +1158,33 @@
     }
 
     async function sendOTP() {
-      if (!window.state.ntfyTopic) {
+      const topic = (window.state.ntfyTopic || '').trim();
+      if (!topic) {
         showToast('لم يتم ضبط Topic في ntfy.sh — يمكنك الدخول بالـ PIN فقط', 'warn');
         return;
       }
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      const msg = `OTP Code for Almaza Headsets: ${generatedOTP}`;
+      const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
       try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(window.state.ntfyTopic)}`, {
+        await fetch(url, {
           method: 'POST',
-          body: `رمز التحقق OTP لنظام السماعات: ${generatedOTP}`
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: msg
         });
         document.getElementById('otp-row').classList.remove('hidden');
         showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
       } catch (e) {
-        showToast('تعذّر إرسال OTP — تحقق من الإنترنت', 'error');
+        console.warn('ntfy POST failed, trying GET publish fallback...', e);
+        try {
+          await fetch(`${url}/publish?message=${encodeURIComponent(msg)}`, { mode: 'no-cors' });
+          document.getElementById('otp-row').classList.remove('hidden');
+          showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
+        } catch (e2) {
+          console.error('ntfy OTP error:', e2);
+          showToast('تعذّر إرسال OTP — المتصفح أو مانع الإعلانات يحجب ntfy.sh', 'error');
+        }
       }
     }
 
