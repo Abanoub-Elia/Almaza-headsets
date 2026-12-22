@@ -138,20 +138,6 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-5">
-      <!-- Low Stock / Threshold Alert Banner (Proposal 3) -->
-      <div id="low-stock-alert" class="hidden bg-amber-50 border-r-4 border-amber-500 text-amber-950 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-bell"></i>
-          </div>
-          <div>
-            <div class="text-xs sm:text-sm font-black">تنبيه انخفاض رصيد السماعات المتاحة</div>
-            <p id="low-stock-alert-text" class="text-xs text-amber-900 mt-0.5"></p>
-          </div>
-        </div>
-        <span id="low-stock-threshold-badge" class="text-[11px] font-bold bg-amber-200/80 text-amber-950 px-3 py-1 rounded-full shrink-0"></span>
-      </div>
-
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
@@ -366,21 +352,21 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
                   <i class="fa-solid fa-id-card text-slate-500 text-lg mb-1"></i>
-                  <div class="text-[11px] font-bold text-slate-700">تصوير / رفع بطاقة الهوية</div>
-                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'id')" />
+                  <div class="text-[11px] font-bold text-slate-700">صورة بطاقة الهوية</div>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'id')" />
                 </label>
 
                 <label class="border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-2.5 text-center cursor-pointer transition bg-slate-50">
                   <i class="fa-solid fa-headphones text-slate-500 text-lg mb-1"></i>
-                  <div class="text-[11px] font-bold text-slate-700">تصوير / رفع السماعة المُسلَّمة</div>
-                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'delivered')" />
+                  <div class="text-[11px] font-bold text-slate-700">صورة السماعة المُسلَّمة</div>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'delivered')" />
                 </label>
               </div>
 
               <label id="replaced-upload-wrapper" class="hidden border-2 border-dashed border-amber-300 hover:border-amber-600 rounded-xl p-2.5 text-center cursor-pointer transition bg-amber-50">
                 <i class="fa-solid fa-rotate text-amber-600 text-lg mb-1"></i>
-                <div class="text-[11px] font-bold text-amber-900">تصوير / رفع السماعة المُستلَمة (في حالة الاستبدال)</div>
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'replaced')" />
+                <div class="text-[11px] font-bold text-amber-900">صورة السماعة المُستلَمة (في حالة الاستبدال)</div>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'replaced')" />
               </label>
             </div>
 
@@ -412,30 +398,30 @@
               </div>
 
               <!-- Document Header -->
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b-2 border-slate-900 pb-3 mb-4 gap-3">
+              <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 gap-2">
                 <!-- Right: City Centre Almaza -->
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                <div class="flex items-center gap-2">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
                     <img id="doc-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
                          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
                     <div style="display:none;" class="w-full h-full items-center justify-center text-[9px] font-black text-slate-900 text-center leading-tight">CCA<br>ALMAZA</div>
                   </div>
-                  <div class="font-black text-xs sm:text-sm text-slate-900 whitespace-nowrap leading-snug">City Centre Almaza</div>
+                  <div class="font-black text-sm text-slate-900">City Centre Almaza</div>
                 </div>
 
                 <!-- Center Title -->
-                <div class="text-center px-2">
-                  <h2 class="text-base sm:text-lg font-black underline underline-offset-4 whitespace-nowrap leading-snug">إقرار استلام سماعة</h2>
-                  <div class="text-xs text-slate-600 mt-1.5 whitespace-nowrap leading-snug">التاريخ: <span id="prev-date" class="font-bold"></span></div>
+                <div class="text-center">
+                  <h2 class="text-lg font-black underline underline-offset-4">إقرار استلام سماعة</h2>
+                  <div class="text-xs text-slate-600 mt-1">التاريخ: <span id="prev-date" class="font-bold"></span></div>
                 </div>
 
                 <!-- Left: G4S -->
-                <div class="flex items-center justify-end gap-2.5 min-w-0">
-                  <div class="text-left leading-snug">
-                    <div class="font-black text-xs sm:text-sm text-rose-600 whitespace-nowrap">G4S Security</div>
-                    <div class="text-[11px] text-slate-500 whitespace-nowrap mt-0.5">غرفة التحكم</div>
+                <div class="flex items-center gap-2">
+                  <div class="text-left">
+                    <div class="font-black text-sm text-rose-600">G4S Security</div>
+                    <div class="text-[11px] text-slate-500">غرفة التحكم</div>
                   </div>
-                  <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
                     <img id="doc-logo-g4s" src="G4S_logotyp.jpg" alt="G4S" class="w-full h-full object-contain"
                          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
                     <div style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-rose-600">G4S</div>
@@ -481,7 +467,7 @@
                 </tbody>
               </table>
 
-              <!-- Strong Legal Declaration Box -->
+              <!-- Strong Legal Declaration Box (NO inline hiring date, NO fingerprint) -->
               <div class="border border-slate-700 rounded-xl p-3.5 bg-slate-50/70 mb-4 text-xs sm:text-[13px] leading-relaxed">
                 <p class="mb-2">
                   أقرّ أنا الموقع أدناه /
@@ -638,8 +624,8 @@
 
             <label class="block border-2 border-dashed border-rose-300 hover:border-rose-600 rounded-xl p-3 text-center cursor-pointer transition bg-rose-50/60">
               <i class="fa-solid fa-camera text-rose-600 text-lg mb-1"></i>
-              <div class="text-xs font-bold text-rose-900">تصوير / رفع السماعة التالفة (اختياري)</div>
-              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDamageImageUpload(event)" />
+              <div class="text-xs font-bold text-rose-900">صورة السماعة التالفة (اختياري)</div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleDamageImageUpload(event)" />
             </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
@@ -669,27 +655,27 @@
               </div>
 
               <!-- Header -->
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b-2 border-rose-800 pb-3 mb-4 gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+              <div class="flex items-center justify-between border-b-2 border-rose-800 pb-3 mb-4 gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
                     <img id="dmg-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
                          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
                     <div style="display:none;" class="w-full h-full items-center justify-center text-[9px] font-black text-slate-900 text-center leading-tight">CCA<br>ALMAZA</div>
                   </div>
-                  <div class="font-black text-xs sm:text-sm text-slate-900 whitespace-nowrap leading-snug">City Centre Almaza</div>
+                  <div class="font-black text-sm text-slate-900">City Centre Almaza</div>
                 </div>
 
-                <div class="text-center px-2">
-                  <h2 class="text-base sm:text-lg font-black text-rose-800 underline underline-offset-4 whitespace-nowrap leading-snug">تقرير تلفيات سماعة</h2>
-                  <div class="text-xs text-slate-600 mt-1.5 whitespace-nowrap leading-snug">التاريخ: <span id="dmg-prev-date" class="font-bold"></span></div>
+                <div class="text-center">
+                  <h2 class="text-lg font-black text-rose-800 underline underline-offset-4">تقرير تلفيات سماعة</h2>
+                  <div class="text-xs text-slate-600 mt-1">التاريخ: <span id="dmg-prev-date" class="font-bold"></span></div>
                 </div>
 
-                <div class="flex items-center justify-end gap-2.5 min-w-0">
-                  <div class="text-left leading-snug">
-                    <div class="font-black text-xs sm:text-sm text-rose-600 whitespace-nowrap">G4S Security</div>
-                    <div class="text-[11px] text-slate-500 whitespace-nowrap mt-0.5">غرفة التحكم</div>
+                <div class="flex items-center gap-2">
+                  <div class="text-left">
+                    <div class="font-black text-sm text-rose-600">G4S Security</div>
+                    <div class="text-[11px] text-slate-500">غرفة التحكم</div>
                   </div>
-                  <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
+                  <div class="w-14 h-14 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
                     <img id="dmg-logo-g4s" src="G4S_logotyp.jpg" alt="G4S" class="w-full h-full object-contain"
                          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
                     <div style="display:none;" class="w-full h-full items-center justify-center text-xs font-black text-rose-600">G4S</div>
@@ -795,30 +781,6 @@
             <i class="fa-solid fa-file-excel"></i> تصدير Excel احترافي
           </button>
         </div>
-
-        <!-- Quick Search & Filters (Proposal 1) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-          <div class="lg:col-span-2 relative">
-            <input id="rec-search" type="text" oninput="renderRecords()" placeholder="ابحث بالاسم، الهوية، الهاتف، أو السيريال..."
-                   class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-          </div>
-          <div>
-            <select id="rec-filter-sector" onchange="renderRecords()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
-              <option value="">كل القطاعات</option>
-              <option value="الأكسس">قطاع الأكسس</option>
-              <option value="ERT">قطاع ERT</option>
-            </select>
-          </div>
-          <div>
-            <select id="rec-filter-shift" onchange="renderRecords()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
-              <option value="">كل الورديات</option>
-              <option value="الصباحية">الوردية الصباحية</option>
-              <option value="المسائية">الوردية المسائية</option>
-              <option value="الليلية">الوردية الليلية</option>
-            </select>
-          </div>
-        </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-right border-collapse">
             <thead>
@@ -880,6 +842,28 @@
     <!-- ==================== TAB 6: SETTINGS & CLOUD (ADMIN ONLY) ==================== -->
     <section id="tab-settings" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Logo Management -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-image text-indigo-600"></i>
+            إدارة الشعارات الرسمية (تظهر في كل التقارير)
+          </h2>
+          <p class="text-xs text-slate-500">ارفع شعار المول وشعار G4S مرة واحدة ليتم حفظهما محلياً وظهورهما تلقائياً في الترويسة وإقرار الاستلام وتقرير التلفيات وملفات PDF وWord.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="border-2 border-dashed border-slate-300 hover:border-indigo-600 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50">
+              <i class="fa-solid fa-upload text-indigo-600 text-xl mb-1"></i>
+              <div class="text-xs font-bold text-slate-800">رفع لوجو City Centre Almaza</div>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadOfficialLogo(event, 'cca')" />
+            </label>
+            <label class="border-2 border-dashed border-slate-300 hover:border-rose-600 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50">
+              <i class="fa-solid fa-upload text-rose-600 text-xl mb-1"></i>
+              <div class="text-xs font-bold text-slate-800">رفع لوجو G4S</div>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadOfficialLogo(event, 'g4s')" />
+            </label>
+          </div>
+          <button onclick="resetLogos()" class="text-xs font-bold text-slate-600 hover:text-rose-600 underline">إعادة تعيين الشعارات للافتراضي</button>
+        </div>
+
         <!-- Inventory Config -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
@@ -900,65 +884,38 @@
               <input id="cfg-lost" type="number" min="0" class="w-full border border-rose-300 rounded-xl px-3 py-2" />
             </div>
           </div>
-          <!-- Low Stock Alert Threshold Input (Proposal 3) -->
-          <div class="text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
-            <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
-          </div>
           <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
         </div>
 
-        <!-- Admin PIN Settings -->
+        <!-- Admin PIN & OTP Settings -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
             <i class="fa-solid fa-shield-halved text-amber-600"></i>
-            حماية الأدمن (رمز PIN)
+            حماية الأدمن (PIN + OTP عبر ntfy.sh)
           </h2>
-          <div class="text-xs">
-            <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد للأدمن</label>
-            <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد</label>
+              <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Topic في ntfy.sh للـ OTP</label>
+              <input id="cfg-ntfy" type="text" placeholder="مثال: almaza-headsets-otp" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
           </div>
-          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رمز الـ PIN</button>
-        </div>
-
-        <!-- Full JSON Backup & Restore Card (Proposal 4) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-            <i class="fa-solid fa-database text-indigo-600"></i>
-            نسخة احتياطية كاملة (JSON) واستعادتها
-          </h2>
-          <p class="text-xs text-slate-500">
-            احفظ نسخة احتياطية شاملة من جميع السجلات والتلفيات والأرصدة والإعدادات على جهازك، أو استعد أي نسخة سابقة بنقرة واحدة.
-          </p>
-          <div class="flex flex-wrap gap-2.5 text-xs">
-            <button onclick="exportFullBackupJSON()" class="flex-1 min-w-[180px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
-            </button>
-            <label class="flex-1 min-w-[180px] bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-upload"></i> استعادة نسخة احتياطية (JSON)
-              <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="importFullBackupJSON(event)" />
-            </label>
-          </div>
+          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ إعدادات الحماية</button>
         </div>
 
         <!-- Firebase Sync Info -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-              <i class="fa-solid fa-cloud text-blue-600"></i>
-              التزامن السحابي (Firebase Firestore)
-            </h2>
-            <span id="fb-status-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
-              جاري الاتصال...
-            </span>
-          </div>
-          <p class="text-xs text-slate-500">
-            يتم حفظ السجلات والأرصدة وتقارير التلفيات ومزامنتها لحظياً عبر السحابة. يمكنك أيضاً لصق رابط Realtime Database احتياطي إن وجد.
-          </p>
-          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-cloud text-blue-600"></i>
+            التزامن السحابي (Firebase) والنسخ الاحتياطي
+          </h2>
+          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
           <div class="flex gap-2">
-            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الرابط الإضافي</button>
-            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة فورية الآن</button>
+            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رابط Firebase</button>
+            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة الآن</button>
           </div>
         </div>
       </div>
@@ -980,7 +937,12 @@
           <label class="block font-bold text-slate-700 mb-1">رمز PIN (الافتراضي: 1234)</label>
           <input id="login-pin" type="password" placeholder="أدخل رمز الـ PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
         </div>
-        <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">دخول</button>
+        <div id="otp-row" class="hidden">
+          <label class="block font-bold text-slate-700 mb-1">رمز التحقق OTP (تم إرساله عبر ntfy)</label>
+          <input id="login-otp" type="text" placeholder="6 أرقام" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
+        </div>
+        <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">تحقق ودخول</button>
+        <button type="button" onclick="sendOTP()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl transition">إرسال رمز OTP عبر ntfy</button>
       </div>
     </div>
   </div>
@@ -1006,8 +968,6 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     const STORAGE_KEY = 'almaza_headsets_state_v2';
-    const DEFAULT_CCA_LOGO = '';
-    const DEFAULT_G4S_LOGO = '';
     const OFFICIAL_CONTACTS = [
       { role: 'غرفة التحكم', name: 'Control Room', phone: '01062974869' },
       { role: 'مدير الموقع', name: 'أ. أحمد حسن', phone: '01064624600' },
@@ -1016,239 +976,24 @@
       { role: 'مسؤول المعدات الأمنية', name: 'أ. أبانوب إيليا', phone: '01112647503' }
     ];
 
-    window.state = {
+    let state = {
       total: 70,
       broken: 10,
       lost: 6,
-      lowStockThreshold: 10,
       pin: '1234',
+      ntfyTopic: '',
       firebaseUrl: '',
       logos: { cca: '', g4s: '' },
       records: [],
       damages: []
     };
 
-    window.isAdmin = false;
+    let isAdmin = false;
+    let generatedOTP = null;
     let chartInstance = null;
     let cairoFontCache = null;
 
     let currentImages = { id: '', delivered: '', replaced: '', damage: '' };
-    let originalImages = { id: '', delivered: '', replaced: '', damage: '' };
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const palette = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        warn: 'bg-amber-500 text-slate-950 border-amber-400',
-        info: 'bg-slate-900 text-white border-slate-700'
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-xmark',
-        warn: 'fa-triangle-exclamation',
-        info: 'fa-circle-info'
-      };
-      const toast = document.createElement('div');
-      toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-bold transition-all ${palette[type] || palette.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
-    }
-
-    function applyLogos() {
-      const ccaSrc = window.state.logos?.cca || '';
-      const g4sSrc = window.state.logos?.g4s || '';
-      ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && ccaSrc) {
-          el.src = ccaSrc;
-          el.style.display = 'block';
-          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
-        }
-      });
-      ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && g4sSrc) {
-          el.src = g4sSrc;
-          el.style.display = 'block';
-          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
-        }
-      });
-    }
-
-    // Real pixel-level enhancement for phone camera captures (brightness/contrast stretch + unsharp mask)
-    function enhanceCameraDataUrl(dataUrl, mode = 'photo') {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxDim = mode === 'scan' ? 2000 : 1600;
-            let w = img.naturalWidth || img.width;
-            let h = img.naturalHeight || img.height;
-            if (!w || !h) return resolve(dataUrl);
-
-            if (w > maxDim || h > maxDim) {
-              const scale = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * scale);
-              h = Math.round(h * scale);
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            if (!ctx) return resolve(dataUrl);
-
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, 0, 0, w, h);
-
-            const imgData = ctx.getImageData(0, 0, w, h);
-            const data = imgData.data;
-            const pixelCount = w * h;
-
-            // Compute luminance histogram to stretch shadows/highlights safely
-            const hist = new Uint32Array(256);
-            const lum = new Float32Array(pixelCount);
-            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-              const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-              lum[p] = y;
-              const bin = Math.max(0, Math.min(255, Math.round(y)));
-              hist[bin]++;
-            }
-
-            const lowClip = Math.floor(pixelCount * (mode === 'scan' ? 0.02 : 0.01));
-            const highClip = Math.floor(pixelCount * (mode === 'scan' ? 0.985 : 0.99));
-
-            let acc = 0;
-            let minY = 0;
-            for (let b = 0; b < 256; b++) {
-              acc += hist[b];
-              if (acc >= lowClip) { minY = b; break; }
-            }
-
-            acc = 0;
-            let maxY = 255;
-            for (let b = 255; b >= 0; b--) {
-              acc += hist[b];
-              if (acc >= pixelCount - highClip) { maxY = b; break; }
-            }
-
-            const span = Math.max(24, maxY - minY);
-            const contrastGain = mode === 'scan' ? 1.22 : 1.12;
-            const brightnessLift = mode === 'scan' ? 10 : 6;
-
-            const stretched = new Uint8ClampedArray(data.length);
-            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-              const origY = lum[p] || 1;
-              let normY = ((origY - minY) / span) * 255;
-              normY = (normY - 128) * contrastGain + 128 + brightnessLift;
-              normY = Math.max(0, Math.min(255, normY));
-
-              const ratio = normY / origY;
-              let r = data[i] * ratio;
-              let g = data[i + 1] * ratio;
-              let b = data[i + 2] * ratio;
-
-              if (mode === 'scan') {
-                const avg = 0.299 * r + 0.587 * g + 0.114 * b;
-                r = avg * 0.72 + r * 0.28;
-                g = avg * 0.72 + g * 0.28;
-                b = avg * 0.72 + b * 0.28;
-              }
-
-              stretched[i] = Math.max(0, Math.min(255, r));
-              stretched[i + 1] = Math.max(0, Math.min(255, g));
-              stretched[i + 2] = Math.max(0, Math.min(255, b));
-              stretched[i + 3] = data[i + 3];
-            }
-
-            // Apply Unsharp Mask sharpening
-            const sharpAmount = mode === 'scan' ? 1.35 : 0.75;
-            const outData = new Uint8ClampedArray(stretched);
-
-            for (let y = 1; y < h - 1; y++) {
-              for (let x = 1; x < w - 1; x++) {
-                const idx = (y * w + x) * 4;
-                const up = ((y - 1) * w + x) * 4;
-                const dn = ((y + 1) * w + x) * 4;
-                const lf = (y * w + (x - 1)) * 4;
-                const rt = (y * w + (x + 1)) * 4;
-
-                for (let cIdx = 0; cIdx < 3; cIdx++) {
-                  const center = stretched[idx + cIdx];
-                  const blur = (
-                    stretched[up + cIdx] +
-                    stretched[dn + cIdx] +
-                    stretched[lf + cIdx] +
-                    stretched[rt + cIdx]
-                  ) * 0.25;
-                  const sharpened = center + sharpAmount * (center - blur);
-                  outData[idx + cIdx] = Math.max(0, Math.min(255, sharpened));
-                }
-              }
-            }
-
-            ctx.putImageData(new ImageData(outData, w, h), 0, 0);
-            resolve(canvas.toDataURL('image/jpeg', 0.92));
-          } catch (err) {
-            console.warn('Camera enhancement fallback:', err);
-            resolve(dataUrl);
-          }
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    function updateAdminUI() {
-      const adminTabs = ['nav-records', 'nav-whatsapp', 'nav-settings'];
-      adminTabs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.toggle('hidden', !window.isAdmin);
-          el.classList.toggle('flex', window.isAdmin);
-        }
-      });
-
-      const quickWaBtn = document.getElementById('btn-header-quick-wa');
-      if (quickWaBtn) {
-        quickWaBtn.classList.toggle('hidden', !window.isAdmin);
-        quickWaBtn.classList.toggle('flex', window.isAdmin);
-      }
-
-      const monthlyBanner = document.getElementById('admin-monthly-banner');
-      if (monthlyBanner) {
-        monthlyBanner.classList.toggle('hidden', !window.isAdmin);
-        monthlyBanner.classList.toggle('flex', window.isAdmin);
-      }
-
-      const quickReportsCard = document.getElementById('admin-quick-reports-card');
-      const chartCard = document.getElementById('dashboard-chart-card');
-      if (quickReportsCard && chartCard) {
-        quickReportsCard.classList.toggle('hidden', !window.isAdmin);
-        quickReportsCard.classList.toggle('flex', window.isAdmin);
-        chartCard.classList.toggle('lg:col-span-2', window.isAdmin);
-        chartCard.classList.toggle('lg:col-span-3', !window.isAdmin);
-      }
-
-      const icon = document.getElementById('admin-icon');
-      const label = document.getElementById('admin-label');
-      if (icon && label) {
-        if (window.isAdmin) {
-          icon.className = 'fa-solid fa-lock-open text-emerald-400';
-          label.textContent = 'خروج الأدمن';
-        } else {
-          icon.className = 'fa-solid fa-lock text-amber-400';
-          label.textContent = 'دخول الأدمن';
-        }
-      }
-    }
 
     function getTodayAR() {
       const d = new Date();
@@ -1262,31 +1007,129 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) window.state = { ...window.state, ...JSON.parse(raw) };
+        if (raw) state = { ...state, ...JSON.parse(raw) };
       } catch (e) { console.warn('Failed to load state', e); }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error');
       }
-      if (typeof window.fbSaveState === 'function') {
-        window.fbSaveState(window.state);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warn: 'bg-amber-500 text-slate-950'
+      };
+      div.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition`;
+      div.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function applyLogos() {
+      const ccaSrc = state.logos?.cca || 'city centar.png';
+      const g4sSrc = state.logos?.g4s || 'G4S_logotyp.jpg';
+      ['header-logo-cca', 'doc-logo-cca', 'dmg-logo-cca'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = ccaSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
+        }
+      });
+      ['header-logo-g4s', 'doc-logo-g4s', 'dmg-logo-g4s'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = g4sSrc;
+          el.style.display = 'block';
+          if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
+        }
+      });
+    }
+
+    function uploadOfficialLogo(event, key) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.logos = state.logos || { cca: '', g4s: '' };
+        state.logos[key] = e.target.result;
+        saveState();
+        applyLogos();
+        showToast('تم حفظ الشعار الرسمي وتطبيقه على كافة التقارير', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogos() {
+      state.logos = { cca: '', g4s: '' };
+      saveState();
+      applyLogos();
+      showToast('تمت إعادة تعيين الشعارات للمسارات الافتراضية', 'info');
+    }
+
+    function updateAdminUI() {
+      const adminLabel = document.getElementById('admin-label');
+      const adminIcon = document.getElementById('admin-icon');
+      const navIds = ['nav-records', 'nav-whatsapp', 'nav-settings'];
+      const quickWA = document.getElementById('btn-header-quick-wa');
+      const monthlyBanner = document.getElementById('admin-monthly-banner');
+      const quickCard = document.getElementById('admin-quick-reports-card');
+      const chartCard = document.getElementById('dashboard-chart-card');
+
+      if (isAdmin) {
+        adminLabel.textContent = 'خروج الأدمن';
+        adminIcon.className = 'fa-solid fa-lock-open text-emerald-400';
+        navIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        });
+        quickWA.classList.remove('hidden');
+        quickWA.classList.add('flex');
+        monthlyBanner.classList.remove('hidden');
+        monthlyBanner.classList.add('flex');
+        quickCard.classList.remove('hidden');
+        quickCard.classList.add('flex');
+        chartCard.classList.remove('lg:col-span-3');
+        chartCard.classList.add('lg:col-span-2');
+      } else {
+        adminLabel.textContent = 'دخول الأدمن';
+        adminIcon.className = 'fa-solid fa-lock text-amber-400';
+        navIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+        quickWA.classList.add('hidden');
+        quickWA.classList.remove('flex');
+        monthlyBanner.classList.add('hidden');
+        monthlyBanner.classList.remove('flex');
+        quickCard.classList.add('hidden');
+        quickCard.classList.remove('flex');
+        chartCard.classList.remove('lg:col-span-2');
+        chartCard.classList.add('lg:col-span-3');
       }
     }
 
     function handleAdminButtonClick() {
-      if (window.isAdmin) {
-        window.isAdmin = false;
+      if (isAdmin) {
+        isAdmin = false;
         updateAdminUI();
         switchTab('dashboard');
         showToast('تم تسجيل خروج الأدمن', 'info');
       } else {
         document.getElementById('admin-modal').classList.remove('hidden');
         document.getElementById('login-pin').value = '';
-        setTimeout(() => document.getElementById('login-pin')?.focus(), 50);
+        document.getElementById('login-otp').value = '';
       }
     }
 
@@ -1294,20 +1137,44 @@
       document.getElementById('admin-modal').classList.add('hidden');
     }
 
+    async function sendOTP() {
+      if (!state.ntfyTopic) {
+        showToast('لم يتم ضبط Topic في ntfy.sh — يمكنك الدخول بالـ PIN فقط', 'warn');
+        return;
+      }
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(state.ntfyTopic)}`, {
+          method: 'POST',
+          body: `رمز التحقق OTP لنظام السماعات: ${generatedOTP}`
+        });
+        document.getElementById('otp-row').classList.remove('hidden');
+        showToast('تم إرسال رمز OTP عبر ntfy.sh', 'success');
+      } catch (e) {
+        showToast('تعذّر إرسال OTP — تحقق من الإنترنت', 'error');
+      }
+    }
+
     function verifyAdminLogin() {
       const pinVal = document.getElementById('login-pin').value.trim();
-      if (pinVal !== window.state.pin) {
+      const otpVal = document.getElementById('login-otp').value.trim();
+      if (pinVal !== state.pin) {
         showToast('رمز PIN غير صحيح', 'error');
         return;
       }
-      window.isAdmin = true;
+      if (generatedOTP && otpVal !== generatedOTP) {
+        showToast('رمز OTP غير صحيح', 'error');
+        return;
+      }
+      isAdmin = true;
+      generatedOTP = null;
       closeAdminModal();
       updateAdminUI();
       showToast('مرحباً بك في وضع الأدمن', 'success');
     }
 
     function switchTab(tabName) {
-      if (!window.isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
+      if (!isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
         showToast('هذا القسم متاح للأدمن فقط', 'warn');
         return;
       }
@@ -1322,40 +1189,23 @@
       if (tabName === 'records') renderRecords();
       if (tabName === 'whatsapp') renderWhatsAppContacts();
       if (tabName === 'settings') {
-        document.getElementById('cfg-total').value = window.state.total;
-        document.getElementById('cfg-broken').value = window.state.broken;
-        document.getElementById('cfg-lost').value = window.state.lost;
-        document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 10;
-        document.getElementById('cfg-pin').value = window.state.pin;
-        document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
+        document.getElementById('cfg-total').value = state.total;
+        document.getElementById('cfg-broken').value = state.broken;
+        document.getElementById('cfg-lost').value = state.lost;
+        document.getElementById('cfg-pin').value = state.pin;
+        document.getElementById('cfg-ntfy').value = state.ntfyTopic || '';
+        document.getElementById('cfg-fb-url').value = state.firebaseUrl || '';
       }
     }
 
     function getCounts() {
-      const access = window.state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
-      const ert = window.state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
-      const total = Number(window.state.total) || 0;
-      const broken = Number(window.state.broken) || 0;
-      const lost = Number(window.state.lost) || 0;
+      const access = state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
+      const ert = state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
+      const total = Number(state.total) || 0;
+      const broken = Number(state.broken) || 0;
+      const lost = Number(state.lost) || 0;
       const available = Math.max(0, total - access - ert - broken - lost);
       return { total, available, access, ert, broken, lost };
-    }
-
-    function updateLowStockAlert(counts) {
-      const alertBox = document.getElementById('low-stock-alert');
-      const alertText = document.getElementById('low-stock-alert-text');
-      const badge = document.getElementById('low-stock-threshold-badge');
-      if (!alertBox || !alertText || !badge) return;
-      const threshold = Math.max(0, Number(window.state.lowStockThreshold ?? 10));
-      if (counts.available <= threshold) {
-        alertBox.classList.remove('hidden');
-        alertBox.classList.add('flex');
-        badge.textContent = `حد التنبيه: ${threshold} أو أقل`;
-        alertText.textContent = `الرصيد المتاح للتسليم حالياً (${counts.available}) سماعة من أصل (${counts.total}) — يُنصح بمراجعة العهد أو رفع تقرير للإدارة.`;
-      } else {
-        alertBox.classList.add('hidden');
-        alertBox.classList.remove('flex');
-      }
     }
 
     function updateDashboard() {
@@ -1368,7 +1218,6 @@
       document.getElementById('kpi-lost').textContent = c.lost;
       document.getElementById('chart-badge').textContent = `الإجمالي: ${c.total}`;
       document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('ar-EG');
-      updateLowStockAlert(c);
 
       const ctx = document.getElementById('headsetsChart');
       if (!ctx) return;
@@ -1433,47 +1282,29 @@
     function handleImageUpload(event, type) {
       const file = event.target.files?.[0];
       if (!file) return;
-      showToast('جاري معالجة وتحسين جودة الصورة...', 'info');
       const reader = new FileReader();
-      reader.onload = async e => {
-        const rawSrc = e.target.result;
-        originalImages[type] = rawSrc;
-        const mode = type === 'id' ? 'scan' : 'photo';
-        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, mode);
-        currentImages[type] = enhancedSrc;
-
+      reader.onload = e => {
+        currentImages[type] = e.target.result;
         const img = document.getElementById(`prev-img-${type}`);
         const empty = document.getElementById(`prev-img-${type}-empty`);
         if (img && empty) {
-          img.style.filter = '';
-          img.src = enhancedSrc;
+          img.src = e.target.result;
           img.classList.remove('hidden');
           empty.classList.add('hidden');
         }
-        showToast(type === 'id' ? 'تم تحسين وضوح بطاقة الهوية وإدراجها بالتقرير' : 'تم تحسين جودة الصورة وإرفاقها بنجاح', 'success');
+        showToast('تم إرفاق الصورة بنجاح', 'success');
       };
       reader.readAsDataURL(file);
     }
 
-    async function applyAIScanToID() {
-      const targetSrc = originalImages.id || currentImages.id;
-      if (!targetSrc) {
-        showToast('يرجى تصوير أو رفع صورة بطاقة الهوية أولاً', 'warn');
+    function applyAIScanToID() {
+      const img = document.getElementById('prev-img-id');
+      if (!currentImages.id) {
+        showToast('يرجى رفع صورة بطاقة الهوية أولاً', 'warn');
         return;
       }
-      showToast('جاري تطبيق تحسين AI Scan عالي الوضوح على البطاقة...', 'info');
-      const scannedSrc = await enhanceCameraDataUrl(targetSrc, 'scan');
-      currentImages.id = scannedSrc;
-
-      const img = document.getElementById('prev-img-id');
-      const empty = document.getElementById('prev-img-id-empty');
-      if (img && empty) {
-        img.style.filter = '';
-        img.src = scannedSrc;
-        img.classList.remove('hidden');
-        empty.classList.add('hidden');
-      }
-      showToast('تم تحسين وضوح بطاقة الهوية (AI Scan) بنجاح', 'success');
+      img.style.filter = 'contrast(1.35) grayscale(1) brightness(1.08)';
+      showToast('تم تطبيق فلتر المسح الضوئي (AI Scan) على البطاقة', 'success');
     }
 
     function saveDeclaration() {
@@ -1485,7 +1316,7 @@
         showToast('يرجى استكمال الحقول المطلوبة (الاسم، الهوية، الهاتف، الوظيفة)', 'error');
         return;
       }
-      window.state.records.unshift({
+      state.records.unshift({
         id: Date.now(),
         name,
         idNum,
@@ -1517,21 +1348,15 @@
     function handleDamageImageUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      showToast('جاري تحسين جودة صورة السماعة التالفة...', 'info');
       const reader = new FileReader();
-      reader.onload = async e => {
-        const rawSrc = e.target.result;
-        originalImages.damage = rawSrc;
-        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, 'photo');
-        currentImages.damage = enhancedSrc;
-
+      reader.onload = e => {
+        currentImages.damage = e.target.result;
         const img = document.getElementById('dmg-prev-img');
         const empty = document.getElementById('dmg-prev-img-empty');
-        img.style.filter = '';
-        img.src = enhancedSrc;
+        img.src = e.target.result;
         img.classList.remove('hidden');
         empty.classList.add('hidden');
-        showToast('تم تحسين جودة صورة السماعة التالفة وإرفاقها', 'success');
+        showToast('تم إرفاق صورة السماعة التالفة', 'success');
       };
       reader.readAsDataURL(file);
     }
@@ -1545,7 +1370,7 @@
         showToast('يرجى استكمال الحقول المطلوبة', 'error');
         return;
       }
-      window.state.damages.unshift({
+      state.damages.unshift({
         id: Date.now(),
         name,
         idNum,
@@ -1562,26 +1387,11 @@
     }
 
     function renderRecords() {
-      const searchQ = (document.getElementById('rec-search')?.value || '').trim().toLowerCase();
-      const sectorFilter = document.getElementById('rec-filter-sector')?.value || '';
-      const shiftFilter = document.getElementById('rec-filter-shift')?.value || '';
-
-      const filteredRecords = window.state.records.filter(r => {
-        const matchesSector = !sectorFilter || (r.sector && r.sector.includes(sectorFilter));
-        const matchesShift = !shiftFilter || (r.empShift && r.empShift.includes(shiftFilter));
-        const matchesSearch = !searchQ || [r.name, r.idNum, r.phone, r.job, r.serial, r.sector, r.reason]
-          .some(v => String(v || '').toLowerCase().includes(searchQ));
-        return matchesSector && matchesShift && matchesSearch;
-      });
-
-      document.getElementById('rec-count').textContent = filteredRecords.length === window.state.records.length
-        ? `${window.state.records.length}`
-        : `${filteredRecords.length} من ${window.state.records.length}`;
-      document.getElementById('dmg-count').textContent = window.state.damages.length;
-
+      document.getElementById('rec-count').textContent = state.records.length;
+      document.getElementById('dmg-count').textContent = state.damages.length;
       const rt = document.getElementById('records-tbody');
-      rt.innerHTML = filteredRecords.length
-        ? filteredRecords.map((r, i) => `
+      rt.innerHTML = state.records.length
+        ? state.records.map((r, i) => `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${r.name}</td>
@@ -1592,23 +1402,13 @@
             <td class="p-2.5">${r.reason}</td>
             <td class="p-2.5">${r.empShift}</td>
             <td class="p-2.5">${r.date}</td>
-            <td class="p-2.5 text-center whitespace-nowrap">
-              <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
-                <i class="fa-solid fa-rotate-left"></i> إرجاع
-              </button>
-              <button onclick="returnHandoverRecord(${r.id}, 'broken')" title="إرجاع كمعطلة" class="text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
-                <i class="fa-solid fa-screwdriver-wrench"></i> معطلة
-              </button>
-              <button onclick="deleteRecord(${r.id})" title="حذف السجل" class="text-rose-600 hover:text-rose-800 px-1.5 py-1 transition">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </td>
+            <td class="p-2.5 text-center"><button onclick="deleteRecord(${r.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
           </tr>`).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد سجلات مطابقة للبحث أو الفلترة</td></tr>`;
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد تسليمات مسجلة بعد</td></tr>`;
 
       const dt = document.getElementById('damages-tbody');
-      dt.innerHTML = window.state.damages.length
-        ? window.state.damages.map((d, i) => `
+      dt.innerHTML = state.damages.length
+        ? state.damages.map((d, i) => `
           <tr class="hover:bg-rose-50/40">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${d.name}</td>
@@ -1624,67 +1424,28 @@
     }
 
     function deleteRecord(id) {
-      window.state.records = window.state.records.filter(r => r.id !== id);
+      state.records = state.records.filter(r => r.id !== id);
       saveState();
       renderRecords();
       updateDashboard();
-      showToast('تم حذف سجل التسليم', 'info');
-    }
-
-    // Proposal 2: Return handover record & update balance/damage log automatically
-    function returnHandoverRecord(id, returnType = 'available') {
-      const target = window.state.records.find(r => r.id === id);
-      if (!target) return;
-      window.state.records = window.state.records.filter(r => r.id !== id);
-
-      if (returnType === 'broken') {
-        window.state.broken = (Number(window.state.broken) || 0) + 1;
-        window.state.damages.unshift({
-          id: Date.now(),
-          name: target.name,
-          idNum: target.idNum,
-          phone: target.phone,
-          job: target.job,
-          sector: target.sector,
-          serial: target.serial || '-',
-          empShift: target.empShift,
-          date: getTodayISO()
-        });
-        showToast(`تم تسجيل إرجاع عهدة (${target.name}) كسماعة معطلة وتحديث الرصيد`, 'warn');
-      } else {
-        showToast(`تم تسجيل إرجاع عهدة (${target.name}) وإعادة السماعة للمتاح`, 'success');
-      }
-
-      saveState();
-      renderRecords();
-      updateDashboard();
+      showToast('تم حذف السجل', 'info');
     }
 
     function deleteDamage(id) {
-      window.state.damages = window.state.damages.filter(d => d.id !== id);
+      state.damages = state.damages.filter(d => d.id !== id);
       saveState();
       renderRecords();
       updateDashboard();
       showToast('تم حذف تقرير التلفيات', 'info');
     }
 
-    function buildReportText(recipient = null) {
+    function buildReportText() {
       const c = getCounts();
       const today = getTodayAR();
-
-      let addresseeLine = 'مقدم إلى : إدارة العمليات والرقابة';
-      if (recipient) {
-        if (recipient.role === 'غرفة التحكم') {
-          addresseeLine = 'مقدم إلى : غرفة التحكم (Control Room)';
-        } else {
-          addresseeLine = `مقدم إلى السيد ${recipient.role} : ${recipient.name}`;
-        }
-      }
-
       return [
         `*تقرير حالة السماعات اللاسلكية — City Centre Almaza & G4S*`,
         `التاريخ: ${today}`,
-        addresseeLine,
+        `مقدم إلى السيد مدير الموقع : أحمد حسن`,
         `———————————————`,
         `• إجمالي السماعات: ${c.total}`,
         `• المتاح للتسليم: ${c.available}`,
@@ -1700,8 +1461,7 @@
     function sendWA(phone) {
       const clean = phone.replace(/\D/g, '');
       const intl = clean.startsWith('0') ? '2' + clean : clean;
-      const recipient = OFFICIAL_CONTACTS.find(c => c.phone.replace(/\D/g, '') === clean) || null;
-      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText(recipient))}`;
+      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText())}`;
       window.open(url, '_blank');
     }
 
@@ -1721,7 +1481,7 @@
     }
 
     function openQuickWAModal() {
-      if (!window.isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
+      if (!isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
       const list = document.getElementById('wa-modal-list');
       list.innerHTML = OFFICIAL_CONTACTS.map(c => `
         <button onclick="sendWA('${c.phone}')" class="w-full flex items-center justify-between border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 rounded-xl p-3 text-right transition">
@@ -1739,103 +1499,39 @@
     }
 
     function saveInventoryConfig() {
-      window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
-      window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
-      window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
-      window.state.lowStockThreshold = Math.max(0, Number(document.getElementById('cfg-low-threshold')?.value) || 0);
+      state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
+      state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
+      state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
       saveState();
       updateDashboard();
       showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
     }
 
-    // Proposal 4: Full JSON Backup Export & Import
-    function exportFullBackupJSON() {
-      try {
-        const payload = {
-          app: 'almaza-headsets',
-          exportedAt: new Date().toISOString(),
-          state: window.state
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('تعذّر تصدير النسخة الاحتياطية', 'error');
-      }
-    }
-
-    function importFullBackupJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(String(e.target.result || '{}'));
-          const restored = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
-          if (!restored || typeof restored !== 'object' || (!Array.isArray(restored.records) && typeof restored.total === 'undefined')) {
-            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
-            return;
-          }
-          window.state = {
-            ...window.state,
-            ...restored,
-            logos: { ...window.state.logos, ...(restored.logos || {}) },
-            records: Array.isArray(restored.records) ? restored.records : [],
-            damages: Array.isArray(restored.damages) ? restored.damages : []
-          };
-          saveState();
-          applyLogos();
-          updateDashboard();
-          renderRecords();
-          showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('تعذّر قراءة ملف JSON', 'error');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
     function saveSecurityConfig() {
       const p = document.getElementById('cfg-pin').value.trim();
-      if (p) {
-        window.state.pin = p;
-        saveState();
-        showToast('تم حفظ رمز الـ PIN الجديد', 'success');
-      } else {
-        showToast('يرجى إدخال رمز PIN صالح', 'warn');
-      }
+      if (p) state.pin = p;
+      state.ntfyTopic = document.getElementById('cfg-ntfy').value.trim();
+      saveState();
+      showToast('تم حفظ إعدادات الحماية', 'success');
     }
 
     function saveFirebaseURL() {
-      window.state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
+      state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
       saveState();
-      showToast('تم حفظ رابط Firebase الإضافي', 'success');
+      showToast('تم حفظ رابط Firebase', 'success');
     }
 
     async function syncWithFirebase() {
-      if (typeof window.fbSyncNow === 'function') {
-        await window.fbSyncNow(window.state);
-      }
-      if (window.state.firebaseUrl) {
-        try {
-          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(window.state)
-          });
-          showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح', 'success');
-        } catch (e) {
-          showToast('فشلت المزامنة مع رابط Firebase الإضافي', 'error');
-        }
+      if (!state.firebaseUrl) { showToast('يرجى إدخال رابط Firebase أولاً', 'warn'); return; }
+      try {
+        await fetch(`${state.firebaseUrl}/headsets_state.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        showToast('تمت المزامنة السحابية مع Firebase بنجاح', 'success');
+      } catch (e) {
+        showToast('فشلت المزامنة مع Firebase', 'error');
       }
     }
 
@@ -1890,6 +1586,7 @@
       const pdfW = pdf.internal.pageSize.getWidth();
       const pdfH = pdf.internal.pageSize.getHeight();
 
+      // Clone element cleanly and drop hidden/unloaded local images that taint canvas on file://
       const clone = element.cloneNode(true);
       clone.style.margin = '0';
       clone.style.boxShadow = 'none';
@@ -1901,10 +1598,6 @@
         if (isHidden || isLocalBroken || img.naturalWidth === 0) {
           img.removeAttribute('src');
           img.style.display = 'none';
-          if (img.nextElementSibling) {
-            img.nextElementSibling.style.display = 'flex';
-            img.nextElementSibling.classList.remove('hidden');
-          }
         }
       });
 
@@ -1915,6 +1608,7 @@
 
       let dataUrl;
       try {
+        // First attempt with Cairo font CSS (if cached/available online)
         const baseOpts = {
           pixelRatio: 2,
           backgroundColor: '#ffffff',
@@ -2003,8 +1697,8 @@
     function downloadWord(type) {
       const isDmg = type === 'damage';
       const today = getTodayAR();
-      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
+      const ccaSrc = state.logos?.cca || 'city centar.png';
+      const g4sSrc = state.logos?.g4s || 'G4S_logotyp.jpg';
       const headerBannerBg = isDmg ? '#fff1f2' : '#f1f5f9';
       const headerBannerBorder = isDmg ? '#fda4af' : '#cbd5e1';
       const headerBannerColor = isDmg ? '#9f1239' : '#1e293b';
@@ -2131,7 +1825,7 @@
 
     // ==================== PROFESSIONAL MONTHLY EXCEL EXPORT (ExcelJS + Live Formulas) ====================
     async function exportMonthlyExcel() {
-      if (!window.isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
+      if (!isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
       try {
         showToast('جاري إنشاء ملف Excel الاحترافي...', 'info');
         const c = getCounts();
@@ -2258,7 +1952,7 @@
         // Sheet 2: Handover Records
         const ws2 = wb.addWorksheet('سجل التسليمات');
         ws2.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 22 }, { width: 16 }, { width: 28 }, { width: 13 }, { width: 14 }];
-        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${window.state.records.length}   |   تاريخ الإصدار: ${today}`);
+        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${state.records.length}   |   تاريخ الإصدار: ${today}`);
 
         const r2h = ws2.getRow(5);
         r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم'];
@@ -2270,7 +1964,7 @@
           cell.border = thinBorder;
         });
 
-        window.state.records.forEach((r, i) => {
+        state.records.forEach((r, i) => {
           const row = ws2.getRow(6 + i);
           row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date];
           row.height = 22;
@@ -2284,7 +1978,7 @@
         // Sheet 3: Damage & Lost Log
         const ws3 = wb.addWorksheet('سجل التلفيات والمفقودات');
         ws3.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 22 }, { width: 14 }, { width: 28 }, { width: 14 }];
-        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${window.state.damages.length}`);
+        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${state.damages.length}`);
 
         const r3h = ws3.getRow(5);
         r3h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'الوظيفة', 'القطاع', 'السيريال', 'وردية عمل الموظف', 'التاريخ'];
@@ -2296,7 +1990,7 @@
           cell.border = thinBorder;
         });
 
-        window.state.damages.forEach((d, i) => {
+        state.damages.forEach((d, i) => {
           const row = ws3.getRow(6 + i);
           row.values = [i + 1, d.name, d.idNum, d.job, d.sector, d.serial, d.empShift, d.date];
           row.height = 22;
@@ -2331,123 +2025,6 @@
       updatePreview();
       updateDamagePreview();
     });
-  </script>
-
-  <!-- ==================== FIREBASE FIRESTORE REALTIME SYNC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'almaza-headsets';
-    const defaultFirebaseConfig = {
-      apiKey: "AIzaSyCQq8F_fbCvYlC91bAV_-Iv7Mm0WDepg9w",
-      authDomain: "almaza-headsets.firebaseapp.com",
-      projectId: "almaza-headsets",
-      storageBucket: "almaza-headsets.firebasestorage.app",
-      messagingSenderId: "527473123205",
-      appId: "1:527473123205:web:c38923cfd5891ca7656eec",
-      measurementId: "G-9NCPSDVRVJ"
-    };
-    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : JSON.stringify(defaultFirebaseConfig);
-
-    let fbUser = null;
-    let stateDocRef = null;
-    let isRemoteUpdate = false;
-
-    function setFbStatus(text, isOnline) {
-      const badge = document.getElementById('fb-status-badge');
-      if (!badge) return;
-      badge.textContent = text;
-      badge.className = isOnline
-        ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full'
-        : 'text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
-    }
-
-    async function initFirebase() {
-      try {
-        const parsedConfig = JSON.parse(rawConfig);
-        const app = initializeApp(parsedConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        fbUser = auth.currentUser;
-        stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
-
-        onSnapshot(stateDocRef, (snap) => {
-          if (!snap.exists()) {
-            setFbStatus('متصل بالسحابة ✓', true);
-            return;
-          }
-          const remoteData = snap.data();
-          if (!remoteData) return;
-          isRemoteUpdate = true;
-          window.state = {
-            ...window.state,
-            ...remoteData,
-            logos: { ...window.state.logos, ...(remoteData.logos || {}) },
-            records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
-            damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages
-          };
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
-          } catch (e) {}
-          applyLogos();
-          updateDashboard();
-          if (window.isAdmin) {
-            renderRecords();
-          }
-          setFbStatus('متصل بالسحابة ✓', true);
-          isRemoteUpdate = false;
-        }, (err) => {
-          console.error('Firestore listener error:', err);
-          setFbStatus('غير متصل بالسحابة', false);
-        });
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        setFbStatus('غير متصل بالسحابة', false);
-      }
-    }
-
-    window.fbSaveState = async function(stateObj) {
-      if (isRemoteUpdate || !stateDocRef || !fbUser) return;
-      try {
-        await setDoc(stateDocRef, {
-          ...stateObj,
-          updatedAt: Date.now()
-        }, { merge: true });
-        setFbStatus('متصل بالسحابة ✓', true);
-      } catch (err) {
-        console.error('Firestore save error:', err);
-        setFbStatus('خطأ في المزامنة', false);
-      }
-    };
-
-    window.fbSyncNow = async function(stateObj) {
-      if (!stateDocRef || !fbUser) {
-        showToast('السحابة غير متصلة حالياً — تم الحفظ محلياً', 'warn');
-        return;
-      }
-      try {
-        await setDoc(stateDocRef, {
-          ...stateObj,
-          updatedAt: Date.now()
-        }, { merge: true });
-        setFbStatus('متصل بالسحابة ✓', true);
-        showToast('تمت المزامنة الفورية مع Firestore بنجاح', 'success');
-      } catch (err) {
-        console.error('Manual Firestore sync error:', err);
-        showToast('فشلت المزامنة الفورية مع Firestore', 'error');
-      }
-    };
-
-    initFirebase();
   </script>
 </body>
 </html>
