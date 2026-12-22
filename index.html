@@ -1522,6 +1522,7 @@
 
       saveState();
       updateDashboard();
+      if (typeof renderRecords === 'function') renderRecords();
     }
 
     function editRecord(id) {
@@ -1851,7 +1852,10 @@
           window.state = {
             ...window.state,
             ...restored,
-            logos: { ...window.state.logos, ...(restored.logos || {}) },
+            logos: {
+              cca: (restored.logos && restored.logos.cca) ? restored.logos.cca : (window.state.logos?.cca || ''),
+              g4s: (restored.logos && restored.logos.g4s) ? restored.logos.g4s : (window.state.logos?.g4s || '')
+            },
             records: Array.isArray(restored.records) ? restored.records : [],
             damages: Array.isArray(restored.damages) ? restored.damages : []
           };
