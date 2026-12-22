@@ -1034,6 +1034,7 @@
 
     let currentImages = { id: '', delivered: '', replaced: '', damage: '' };
     let originalImages = { id: '', delivered: '', replaced: '', damage: '' };
+    let editingRecordId = null;
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -1485,8 +1486,9 @@
         showToast('يرجى استكمال الحقول المطلوبة (الاسم، الهوية، الهاتف، الوظيفة)', 'error');
         return;
       }
-      window.state.records.unshift({
-        id: Date.now(),
+
+      const recordData = {
+        id: editingRecordId || Date.now(),
         name,
         idNum,
         phone,
@@ -1496,11 +1498,72 @@
         reason: document.getElementById('dec-reason').value,
         hireDate: document.getElementById('dec-hire-date').value || '-',
         empShift: document.getElementById('dec-emp-shift').value,
-        date: getTodayISO()
-      });
+        date: editingRecordId ? (window.state.records.find(r => r.id === editingRecordId)?.date || getTodayISO()) : getTodayISO(),
+        images: {
+          id: currentImages.id || '',
+          delivered: currentImages.delivered || '',
+          replaced: currentImages.replaced || ''
+        }
+      };
+
+      if (editingRecordId) {
+        const idx = window.state.records.findIndex(r => r.id === editingRecordId);
+        if (idx !== -1) {
+          window.state.records[idx] = recordData;
+        } else {
+          window.state.records.unshift(recordData);
+        }
+        editingRecordId = null;
+        showToast('تم تحديث الإقرار وحفظ الصور بنجاح', 'success');
+      } else {
+        window.state.records.unshift(recordData);
+        showToast('تم حفظ الإقرار كاملاً مع الصور في قاعدة البيانات بنجاح', 'success');
+      }
+
       saveState();
       updateDashboard();
-      showToast('تم حفظ إقرار التسليم في قاعدة البيانات بنجاح', 'success');
+    }
+
+    function editRecord(id) {
+      const r = window.state.records.find(rec => rec.id === id);
+      if (!r) return;
+      editingRecordId = r.id;
+
+      document.getElementById('dec-name').value = r.name || '';
+      document.getElementById('dec-id').value = r.idNum || '';
+      document.getElementById('dec-phone').value = r.phone || '';
+      document.getElementById('dec-job').value = r.job || '';
+      document.getElementById('dec-serial').value = r.serial === '-' ? '' : (r.serial || '');
+      document.getElementById('dec-sector').value = r.sector || 'قطاع الأكسس (بدون مايك)';
+      document.getElementById('dec-reason').value = r.reason || 'تعيين جديد';
+      document.getElementById('dec-hire-date').value = r.hireDate === '-' ? '' : (r.hireDate || '');
+      document.getElementById('dec-emp-shift').value = r.empShift || 'الوردية الصباحية (08:30 ص - 04:30 م)';
+
+      const imgs = r.images || {};
+      ['id', 'delivered', 'replaced'].forEach(type => {
+        const src = imgs[type] || '';
+        currentImages[type] = src;
+        originalImages[type] = src;
+        const imgEl = document.getElementById(`prev-img-${type}`);
+        const emptyEl = document.getElementById(`prev-img-${type}-empty`);
+        if (imgEl && emptyEl) {
+          if (src) {
+            imgEl.style.filter = '';
+            imgEl.src = src;
+            imgEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+          } else {
+            imgEl.removeAttribute('src');
+            imgEl.classList.add('hidden');
+            emptyEl.classList.remove('hidden');
+          }
+        }
+      });
+
+      handleReasonChange();
+      updatePreview();
+      switchTab('handover');
+      showToast(`تم فتح إقرار (${r.name}) للتعديل وإضافة/تحديث الصور`, 'info');
     }
 
     function updateDamagePreview() {
@@ -1593,6 +1656,9 @@
             <td class="p-2.5">${r.empShift}</td>
             <td class="p-2.5">${r.date}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
+              <button onclick="editRecord(${r.id})" title="تعديل / إضافة صورة" class="text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
+                <i class="fa-solid fa-pen-to-square"></i> تعديل
+              </button>
               <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
                 <i class="fa-solid fa-rotate-left"></i> إرجاع
               </button>
