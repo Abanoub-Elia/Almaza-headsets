@@ -123,6 +123,12 @@
         <button id="nav-records" data-tab="records" onclick="switchTab('records')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-solid fa-list-check text-blue-600"></i> السجلات
         </button>
+        <button id="nav-archive" data-tab="archive" onclick="switchTab('archive')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-box-archive text-emerald-600"></i> أرشيف المُرجَعات
+        </button>
+        <button id="nav-audit" data-tab="audit" onclick="switchTab('audit')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
+          <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> سجل الأحداث
+        </button>
         <button id="nav-whatsapp" data-tab="whatsapp" onclick="switchTab('whatsapp')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-brands fa-whatsapp text-emerald-600"></i> جهات الواتساب
         </button>
@@ -866,6 +872,67 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 4B: RETURNED ARCHIVE (ADMIN ONLY) ==================== -->
+    <section id="tab-archive" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-box-archive text-emerald-600"></i>
+            أرشيف السماعات المُرجَعة (<span id="archive-count">0</span>)
+          </h2>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-200">محفوظ تلقائياً عند الإرجاع</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-emerald-800 text-white">
+                <th class="p-2.5 rounded-tr-xl">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">الوظيفة / ملاحظات</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">السيريال</th>
+                <th class="p-2.5">تاريخ التسليم</th>
+                <th class="p-2.5">تاريخ الإرجاع</th>
+                <th class="p-2.5 text-center">حالة السماعة</th>
+                <th class="p-2.5 rounded-tl-xl text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4C: AUDIT LOG (ADMIN ONLY) ==================== -->
+    <section id="tab-audit" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-indigo-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+            سجل التعديلات والأحداث - Audit Log (<span id="audit-count">0</span>)
+          </h2>
+          <button onclick="clearAuditLog()" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-broom"></i> مسح السجل
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="bg-indigo-900 text-white">
+                <th class="p-2.5 rounded-tr-xl">#</th>
+                <th class="p-2.5">التاريخ والوقت</th>
+                <th class="p-2.5">نوع الحركة</th>
+                <th class="p-2.5 rounded-tl-xl">التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 5: WHATSAPP (ADMIN ONLY) ==================== -->
     <section id="tab-whatsapp" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
@@ -995,6 +1062,66 @@
         <button onclick="closeQuickWAModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div id="wa-modal-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Edit Record Modal -->
+  <div id="edit-record-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-blue-600"></i> تعديل بيانات السجل
+        </h3>
+        <button onclick="closeEditRecordModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <input type="hidden" id="edit-rec-id" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">اسم الفرد ثلاثي</label>
+          <input id="edit-rec-name" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">رقم بطاقة الهوية</label>
+          <input id="edit-rec-idnum" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">رقم الهاتف</label>
+          <input id="edit-rec-phone" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الوظيفة / ملاحظة إدارية</label>
+          <input id="edit-rec-job" type="text" placeholder="مثال: فرد أمن (مستقيل - لم يُسلّم)" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الرقم التسلسلي (Serial)</label>
+          <input id="edit-rec-serial" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">القطاع / نوع السماعة</label>
+          <select id="edit-rec-sector" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
+            <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">وردية عمل الموظف</label>
+          <select id="edit-rec-shift" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
+            <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
+            <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">سبب الاستلام</label>
+          <input id="edit-rec-reason" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveEditedRecord()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+        </button>
+        <button onclick="closeEditRecordModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs py-2.5 rounded-xl transition">إلغاء</button>
+      </div>
     </div>
   </div>
 
@@ -1264,7 +1391,9 @@
           job: "فرد أمن"
         }
       ],
-      damages: []
+      damages: [],
+      returnedArchive: [],
+      auditLog: []
     };
 
     window.isAdmin = false;
@@ -1446,7 +1575,7 @@
     }
 
     function updateAdminUI() {
-      const adminTabs = ['nav-records', 'nav-whatsapp', 'nav-settings'];
+      const adminTabs = ['nav-records', 'nav-archive', 'nav-audit', 'nav-whatsapp', 'nav-settings'];
       adminTabs.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -1507,10 +1636,27 @@
           window.state = {
             ...window.state,
             ...parsed,
-            records: hasStoredRecords ? parsed.records : window.state.records
+            records: hasStoredRecords ? parsed.records : window.state.records,
+            returnedArchive: Array.isArray(parsed.returnedArchive) ? parsed.returnedArchive : [],
+            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
           };
         }
       } catch (e) { console.warn('Failed to load state', e); }
+    }
+
+    function addAuditLog(action, details) {
+      if (!Array.isArray(window.state.auditLog)) window.state.auditLog = [];
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' - ' + now.toLocaleTimeString('ar-EG');
+      window.state.auditLog.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        timestamp,
+        action,
+        details
+      });
+      if (window.state.auditLog.length > 200) {
+        window.state.auditLog = window.state.auditLog.slice(0, 200);
+      }
     }
 
     function saveState() {
@@ -1554,11 +1700,11 @@
     }
 
     function switchTab(tabName) {
-      if (!window.isAdmin && ['records', 'whatsapp', 'settings'].includes(tabName)) {
+      if (!window.isAdmin && ['records', 'archive', 'audit', 'whatsapp', 'settings'].includes(tabName)) {
         showToast('هذا القسم متاح للأدمن فقط', 'warn');
         return;
       }
-      ['dashboard', 'handover', 'damage', 'records', 'whatsapp', 'settings'].forEach(t => {
+      ['dashboard', 'handover', 'damage', 'records', 'archive', 'audit', 'whatsapp', 'settings'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -1567,6 +1713,8 @@
       });
       if (tabName === 'dashboard') updateDashboard();
       if (tabName === 'records') renderRecords();
+      if (tabName === 'archive') renderArchive();
+      if (tabName === 'audit') renderAuditLog();
       if (tabName === 'whatsapp') renderWhatsAppContacts();
       if (tabName === 'settings') {
         document.getElementById('cfg-total').value = window.state.total;
@@ -1745,6 +1893,7 @@
         empShift: document.getElementById('dec-emp-shift').value,
         date: getTodayISO()
       });
+      addAuditLog('تسليم عهدة', `تم تسليم سماعة لـ (${name}) — ${document.getElementById('dec-sector').value}`);
       saveState();
       updateDashboard();
       showToast('تم حفظ إقرار التسليم في قاعدة البيانات بنجاح', 'success');
@@ -1803,6 +1952,7 @@
         empShift: document.getElementById('dmg-emp-shift').value,
         date: getTodayISO()
       });
+      addAuditLog('تقرير تلفيات', `تم تسجيل تقرير تلف للموظف (${name}) — السيريال: ${document.getElementById('dmg-serial').value.trim() || '-'}`);
       saveState();
       updateDashboard();
       showToast('تم حفظ تقرير التلفيات بنجاح', 'success');
@@ -1840,6 +1990,9 @@
             <td class="p-2.5">${r.empShift}</td>
             <td class="p-2.5">${r.date}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
+              <button onclick="openEditRecordModal(${r.id})" title="تعديل السجل" class="text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
+                <i class="fa-solid fa-pen"></i> تعديل
+              </button>
               <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
                 <i class="fa-solid fa-rotate-left"></i> إرجاع
               </button>
@@ -1871,23 +2024,80 @@
     }
 
     function deleteRecord(id) {
+      const target = window.state.records.find(r => r.id === id);
       window.state.records = window.state.records.filter(r => r.id !== id);
+      if (target) {
+        addAuditLog('حذف سجل', `تم حذف سجل التسليم الخاص بـ (${target.name}) — سيريال: ${target.serial || '-'}`);
+      }
       saveState();
       renderRecords();
       updateDashboard();
       showToast('تم حذف سجل التسليم', 'info');
     }
 
-    // Proposal 2: Return handover record & update balance/damage log automatically
+    function openEditRecordModal(id) {
+      const target = window.state.records.find(r => r.id === id);
+      if (!target) return;
+      document.getElementById('edit-rec-id').value = target.id;
+      document.getElementById('edit-rec-name').value = target.name || '';
+      document.getElementById('edit-rec-idnum').value = target.idNum || '';
+      document.getElementById('edit-rec-phone').value = target.phone || '';
+      document.getElementById('edit-rec-job').value = target.job || '';
+      document.getElementById('edit-rec-serial').value = target.serial || '';
+      document.getElementById('edit-rec-sector').value = target.sector || 'قطاع الأكسس (بدون مايك)';
+      document.getElementById('edit-rec-shift').value = target.empShift || 'الوردية الصباحية (08:30 ص - 04:30 م)';
+      document.getElementById('edit-rec-reason').value = target.reason || '';
+      document.getElementById('edit-record-modal').classList.remove('hidden');
+    }
+
+    function closeEditRecordModal() {
+      document.getElementById('edit-record-modal').classList.add('hidden');
+    }
+
+    function saveEditedRecord() {
+      const id = Number(document.getElementById('edit-rec-id').value);
+      const idx = window.state.records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const oldRec = window.state.records[idx];
+      const updated = {
+        ...oldRec,
+        name: document.getElementById('edit-rec-name').value.trim() || oldRec.name,
+        idNum: document.getElementById('edit-rec-idnum').value.trim() || '-',
+        phone: document.getElementById('edit-rec-phone').value.trim() || '-',
+        job: document.getElementById('edit-rec-job').value.trim() || '-',
+        serial: document.getElementById('edit-rec-serial').value.trim() || '-',
+        sector: document.getElementById('edit-rec-sector').value,
+        empShift: document.getElementById('edit-rec-shift').value,
+        reason: document.getElementById('edit-rec-reason').value.trim() || '-'
+      };
+      window.state.records[idx] = updated;
+      addAuditLog('تعديل سجل', `تم تعديل بيانات (${updated.name}) — الوظيفة/ملاحظة: ${updated.job} | السيريال: ${updated.serial}`);
+      saveState();
+      closeEditRecordModal();
+      renderRecords();
+      updateDashboard();
+      showToast('تم حفظ تعديلات السجل بنجاح', 'success');
+    }
+
+    // Proposal 2: Return handover record & move to returnedArchive automatically
     function returnHandoverRecord(id, returnType = 'available') {
       const target = window.state.records.find(r => r.id === id);
       if (!target) return;
       window.state.records = window.state.records.filter(r => r.id !== id);
+      if (!Array.isArray(window.state.returnedArchive)) window.state.returnedArchive = [];
+
+      const archivedItem = {
+        ...target,
+        archivedId: Date.now(),
+        returnDate: getTodayISO(),
+        returnStatus: returnType === 'broken' ? 'معطلة' : 'سليمة'
+      };
+      window.state.returnedArchive.unshift(archivedItem);
 
       if (returnType === 'broken') {
         window.state.broken = (Number(window.state.broken) || 0) + 1;
         window.state.damages.unshift({
-          id: Date.now(),
+          id: Date.now() + 1,
           name: target.name,
           idNum: target.idNum,
           phone: target.phone,
@@ -1897,9 +2107,11 @@
           empShift: target.empShift,
           date: getTodayISO()
         });
-        showToast(`تم تسجيل إرجاع عهدة (${target.name}) كسماعة معطلة وتحديث الرصيد`, 'warn');
+        addAuditLog('إرجاع معطل', `نقل عهدة (${target.name}) للأرشيف كمعطلة وزيادة رصيد المعطل`);
+        showToast(`تم نقل عهدة (${target.name}) إلى الأرشيف كسماعة معطلة`, 'warn');
       } else {
-        showToast(`تم تسجيل إرجاع عهدة (${target.name}) وإعادة السماعة للمتاح`, 'success');
+        addAuditLog('إرجاع سليم', `نقل عهدة (${target.name}) للأرشيف كسليمة وإعادتها للمتاح`);
+        showToast(`تم نقل عهدة (${target.name}) إلى أرشيف المُرجَعات كسليمة`, 'success');
       }
 
       saveState();
@@ -1907,8 +2119,78 @@
       updateDashboard();
     }
 
+    function renderArchive() {
+      const list = Array.isArray(window.state.returnedArchive) ? window.state.returnedArchive : [];
+      document.getElementById('archive-count').textContent = list.length;
+      const tbody = document.getElementById('archive-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.length
+        ? list.map((item, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 font-bold">${item.name}</td>
+            <td class="p-2.5">${item.job || '-'}</td>
+            <td class="p-2.5">${item.sector || '-'}</td>
+            <td class="p-2.5 font-bold">${item.serial || '-'}</td>
+            <td class="p-2.5">${item.date || '-'}</td>
+            <td class="p-2.5 font-bold text-slate-700">${item.returnDate || '-'}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${item.returnStatus || 'سليمة'}
+              </span>
+            </td>
+            <td class="p-2.5 text-center">
+              <button onclick="deleteArchivedItem(${item.archivedId || item.id})" class="text-rose-600 hover:text-rose-800" title="حذف من الأرشيف">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد سماعات مُرجَعة في الأرشيف بعد</td></tr>`;
+    }
+
+    function deleteArchivedItem(archivedId) {
+      if (!Array.isArray(window.state.returnedArchive)) return;
+      const target = window.state.returnedArchive.find(x => (x.archivedId || x.id) === archivedId);
+      window.state.returnedArchive = window.state.returnedArchive.filter(x => (x.archivedId || x.id) !== archivedId);
+      if (target) {
+        addAuditLog('حذف من الأرشيف', `تم حذف السجل المؤرشف للموظف (${target.name})`);
+      }
+      saveState();
+      renderArchive();
+      showToast('تم حذف السجل من الأرشيف', 'info');
+    }
+
+    function renderAuditLog() {
+      const list = Array.isArray(window.state.auditLog) ? window.state.auditLog : [];
+      document.getElementById('audit-count').textContent = list.length;
+      const tbody = document.getElementById('audit-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.length
+        ? list.map((log, i) => `
+          <tr class="hover:bg-indigo-50/40">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 text-slate-600 whitespace-nowrap">${log.timestamp}</td>
+            <td class="p-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${log.action}</span>
+            </td>
+            <td class="p-2.5 font-bold text-slate-800">${log.details}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="4" class="p-6 text-center text-slate-400">لا توجد أحداث مسجلة في سجل التعديلات بعد</td></tr>`;
+    }
+
+    function clearAuditLog() {
+      window.state.auditLog = [];
+      saveState();
+      renderAuditLog();
+      showToast('تم مسح سجل الأحداث', 'info');
+    }
+
     function deleteDamage(id) {
+      const target = window.state.damages.find(d => d.id === id);
       window.state.damages = window.state.damages.filter(d => d.id !== id);
+      if (target) {
+        addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف الخاص بـ (${target.name})`);
+      }
       saveState();
       renderRecords();
       updateDashboard();
@@ -1986,10 +2268,14 @@
     }
 
     function saveInventoryConfig() {
+      const oldBroken = window.state.broken;
+      const oldLost = window.state.lost;
+      const oldTotal = window.state.total;
       window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
       window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
       window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
       window.state.lowStockThreshold = Math.max(0, Number(document.getElementById('cfg-low-threshold')?.value) || 0);
+      addAuditLog('تعديل الأرصدة', `الإجمالي: ${oldTotal}→${window.state.total} | المعطل: ${oldBroken}→${window.state.broken} | المفقود: ${oldLost}→${window.state.lost}`);
       saveState();
       updateDashboard();
       showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
@@ -2034,8 +2320,11 @@
             ...restored,
             logos: { ...window.state.logos, ...(restored.logos || {}) },
             records: Array.isArray(restored.records) ? restored.records : [],
-            damages: Array.isArray(restored.damages) ? restored.damages : []
+            damages: Array.isArray(restored.damages) ? restored.damages : [],
+            returnedArchive: Array.isArray(restored.returnedArchive) ? restored.returnedArchive : [],
+            auditLog: Array.isArray(restored.auditLog) ? restored.auditLog : []
           };
+          addAuditLog('استعادة نسخة', 'تمت استعادة نسخة احتياطية كاملة (JSON)');
           saveState();
           applyLogos();
           updateDashboard();
@@ -2646,7 +2935,9 @@
             ...remoteData,
             logos: { ...window.state.logos, ...(remoteData.logos || {}) },
             records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
-            damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages
+            damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages,
+            returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
+            auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || [])
           };
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
@@ -2655,6 +2946,8 @@
           updateDashboard();
           if (window.isAdmin) {
             renderRecords();
+            renderArchive();
+            renderAuditLog();
           }
           setFbStatus('متصل بالسحابة ✓', true);
           isRemoteUpdate = false;
