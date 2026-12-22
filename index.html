@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام توزيع ومتابعة السماعات | City Centre Almaza & G4S</title>
 
+  <!-- PWA Manifest & Mobile App Meta -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="السماعات G4S" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='175' fill='%231e293b' stroke='%2310b981' stroke-width='16'/%3E%3Cpath d='M168 292v-36c0-48.6 39.4-88 88-88s88 39.4 88 88v36' fill='none' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3Crect x='144' y='268' width='48' height='84' rx='22' fill='%2310b981'/%3E%3Crect x='320' y='268' width='48' height='84' rx='22' fill='%2310b981'/%3E%3C/svg%3E" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -93,6 +102,12 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-2 flex-wrap">
+        <!-- PWA Install Button (Appears automatically on supported browsers) -->
+        <button id="btn-pwa-install" onclick="installPWA()" class="hidden items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow">
+          <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+          <span>تثبيت التطبيق</span>
+        </button>
+
         <!-- Admin-Only Quick Report Button -->
         <button id="btn-header-quick-wa" onclick="openQuickWAModal()" class="hidden items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow">
           <i class="fa-brands fa-whatsapp text-sm"></i>
@@ -2332,6 +2347,49 @@
       updatePreview();
       updateDamagePreview();
     });
+
+    // ==================== PWA REGISTRATION & INSTALL PROMPT ====================
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW register skipped:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+      showToast('تم تثبيت تطبيق السماعات بنجاح على جهازك!', 'success');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast('لتثبيت التطبيق على الآيفون: اضغط مشاركة ثم "إضافة إلى الشاشة الرئيسية"', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('btn-pwa-install');
+        if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+      }
+    }
   </script>
 
   <!-- ==================== FIREBASE FIRESTORE REALTIME SYNC ==================== -->
