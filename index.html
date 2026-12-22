@@ -102,7 +102,7 @@
         <!-- Admin Status / Login Button -->
         <button id="btn-admin-toggle" onclick="handleAdminButtonClick()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
           <i id="admin-icon" class="fa-solid fa-lock text-amber-400"></i>
-          <span id="admin-label">دخول الأدمن</span>
+          <span id="admin-label">دخول الأدمن / المشرف</span>
         </button>
       </div>
     </div>
@@ -119,13 +119,14 @@
         <button data-tab="damage" onclick="switchTab('damage')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> تقرير تلفيات
         </button>
-        <!-- Admin-Only Tabs -->
+        <!-- Logged-In Tabs -->
         <button id="nav-records" data-tab="records" onclick="switchTab('records')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-solid fa-list-check text-blue-600"></i> السجلات
         </button>
         <button id="nav-archive" data-tab="archive" onclick="switchTab('archive')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-solid fa-box-archive text-emerald-600"></i> أرشيف المُرجَعات
         </button>
+        <!-- Admin-Only Tabs -->
         <button id="nav-audit" data-tab="audit" onclick="switchTab('audit')" class="tab-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold items-center gap-2 transition hover:bg-slate-200">
           <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> سجل الأحداث
         </button>
@@ -144,7 +145,7 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-5">
-      <!-- Low Stock / Threshold Alert Banner (Proposal 3) -->
+      <!-- Low Stock / Threshold Alert Banner -->
       <div id="low-stock-alert" class="hidden bg-amber-50 border-r-4 border-amber-500 text-amber-950 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center text-lg shrink-0">
@@ -156,6 +157,22 @@
           </div>
         </div>
         <span id="low-stock-threshold-badge" class="text-[11px] font-bold bg-amber-200/80 text-amber-950 px-3 py-1 rounded-full shrink-0"></span>
+      </div>
+
+      <!-- Overdue / Resigned Unreturned Headsets Alert Banner -->
+      <div id="overdue-alert" class="hidden bg-rose-50 border-r-4 border-rose-600 text-rose-950 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-700 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-user-clock"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black">تنبيه سماعات متأخرة (مستقيل - لم يُسلّم)</div>
+            <p id="overdue-alert-text" class="text-xs text-rose-900 mt-0.5"></p>
+          </div>
+        </div>
+        <button onclick="openOverdueFilter()" class="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl shrink-0 transition">
+          عرض القائمة الآن
+        </button>
       </div>
 
       <!-- KPI Cards -->
@@ -232,7 +249,6 @@
 
       <!-- Charts & Admin Quick Actions Grid -->
       <div id="dashboard-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Chart Card (expands to full width when Quick Actions hidden) -->
         <div id="dashboard-chart-card" class="lg:col-span-3 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
@@ -271,6 +287,25 @@
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>آخر تحديث:</span>
             <span id="last-updated" class="font-bold text-slate-700">الآن</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Damages Analytics Chart Card (by Sector & Shift) -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-rose-600"></i>
+            ملخص الأعطال والتلفيات حسب القطاع والوردية
+          </h3>
+          <span id="damage-chart-badge" class="text-[11px] font-bold bg-rose-50 text-rose-700 px-3 py-1 rounded-full">إجمالي تقارير التلفيات: 0</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="h-56 relative">
+            <canvas id="damagesSectorChart"></canvas>
+          </div>
+          <div class="h-56 relative">
+            <canvas id="damagesShiftChart"></canvas>
           </div>
         </div>
       </div>
@@ -342,14 +377,12 @@
               </div>
             </div>
 
-            <!-- Hiring Date (Shown only when reason = تعيين جديد) -->
             <div id="hire-date-wrapper" class="bg-blue-50 border border-blue-200 rounded-xl p-3">
               <label class="block font-bold text-blue-900 mb-1">تاريخ التعيين (يظهر في الجدول فقط)</label>
               <input id="dec-hire-date" type="date" oninput="updatePreview()"
                      class="w-full border border-blue-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
             </div>
 
-            <!-- Employee Work Shift -->
             <div>
               <label class="block font-bold text-slate-700 mb-1">7. وردية عمل الموظف <span class="text-rose-500">*</span></label>
               <select id="dec-emp-shift" onchange="updatePreview()"
@@ -412,14 +445,11 @@
         <div class="xl:col-span-7 overflow-x-auto pb-2">
           <div id="printable-declaration" class="a4-paper text-slate-900">
             <div>
-              <!-- Addressed to Site Manager -->
               <div class="text-center text-xs font-extrabold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg py-1.5 mb-3">
                 مقدم إلى السيد مدير الموقع : أحمد حسن
               </div>
 
-              <!-- Document Header -->
               <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b-2 border-slate-900 pb-3 mb-4 gap-3">
-                <!-- Right: City Centre Almaza -->
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
                     <img id="doc-logo-cca" src="city centar.png" alt="City Centre Almaza" class="w-full h-full object-contain"
@@ -429,13 +459,11 @@
                   <div class="font-black text-xs sm:text-sm text-slate-900 whitespace-nowrap leading-snug">City Centre Almaza</div>
                 </div>
 
-                <!-- Center Title -->
                 <div class="text-center px-2">
                   <h2 class="text-base sm:text-lg font-black underline underline-offset-4 whitespace-nowrap leading-snug">إقرار استلام سماعة</h2>
                   <div class="text-xs text-slate-600 mt-1.5 whitespace-nowrap leading-snug">التاريخ: <span id="prev-date" class="font-bold"></span></div>
                 </div>
 
-                <!-- Left: G4S -->
                 <div class="flex items-center justify-end gap-2.5 min-w-0">
                   <div class="text-left leading-snug">
                     <div class="font-black text-xs sm:text-sm text-rose-600 whitespace-nowrap">G4S Security</div>
@@ -449,7 +477,6 @@
                 </div>
               </div>
 
-              <!-- Data Table -->
               <table class="w-full border-collapse border border-slate-700 text-xs sm:text-sm mb-4">
                 <tbody>
                   <tr>
@@ -487,7 +514,6 @@
                 </tbody>
               </table>
 
-              <!-- Strong Legal Declaration Box -->
               <div class="border border-slate-700 rounded-xl p-3.5 bg-slate-50/70 mb-4 text-xs sm:text-[13px] leading-relaxed">
                 <p class="mb-2">
                   أقرّ أنا الموقع أدناه /
@@ -502,7 +528,6 @@
                   * ملاحظة: يُعد هذا التسليم استلام <u>بدل تالف</u> بعد تسليم السماعة التالفة لغرفة التحكم.
                 </p>
 
-                <!-- 3-Column Employee Signature Table -->
                 <table class="w-full border-collapse border border-slate-700 text-center text-xs mt-2 bg-white">
                   <thead>
                     <tr class="bg-slate-100">
@@ -521,7 +546,6 @@
                 </table>
               </div>
 
-              <!-- Attached Images Grid -->
               <div class="grid grid-cols-2 gap-3 mb-4" id="prev-images-grid">
                 <div class="border border-dashed border-slate-400 rounded-xl p-2 text-center">
                   <div class="text-[11px] font-bold text-slate-700 mb-1">صورة بطاقة الهوية (AI Scan)</div>
@@ -547,7 +571,6 @@
               </div>
             </div>
 
-            <!-- Bottom Approval Signatures & IP Footer -->
             <div>
               <div class="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] mb-3">
                 <div class="border border-slate-400 rounded-lg p-2">
@@ -579,7 +602,6 @@
     <!-- ==================== TAB 3: DAMAGE REPORT ==================== -->
     <section id="tab-damage" class="hidden space-y-5">
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <!-- Damage Input Form -->
         <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-rose-200 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 class="font-black text-rose-800 text-base flex items-center gap-2">
@@ -665,16 +687,13 @@
           </div>
         </div>
 
-        <!-- Damage Live A4 Preview -->
         <div class="xl:col-span-7 overflow-x-auto pb-2">
           <div id="printable-damage" class="a4-paper text-slate-900">
             <div>
-              <!-- Addressed to Site Manager -->
               <div class="text-center text-xs font-extrabold text-rose-900 bg-rose-50 border border-rose-300 rounded-lg py-1.5 mb-3">
                 مقدم إلى السيد مدير الموقع : أحمد حسن
               </div>
 
-              <!-- Header -->
               <div class="grid grid-cols-[1fr_auto_1fr] items-center border-b-2 border-rose-800 pb-3 mb-4 gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-12 h-12 border border-slate-300 rounded-xl p-1 flex items-center justify-center bg-white shrink-0">
@@ -703,12 +722,10 @@
                 </div>
               </div>
 
-              <!-- AI-Generated Introduction -->
               <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-3 text-xs sm:text-[13px] leading-relaxed mb-4">
                 بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
               </div>
 
-              <!-- Table -->
               <table class="w-full border-collapse border border-slate-700 text-xs sm:text-sm mb-4">
                 <tbody>
                   <tr>
@@ -742,7 +759,6 @@
                 </tbody>
               </table>
 
-              <!-- Blank Cause of Damage Box -->
               <div class="border border-slate-700 rounded-xl p-3 mb-4">
                 <div class="text-xs font-black text-rose-800 mb-3">سبب التلف (يُكتب يدوياً):</div>
                 <div class="border-b border-dashed border-slate-400 h-7"></div>
@@ -750,7 +766,6 @@
                 <div class="border-b border-dashed border-slate-400 h-7"></div>
               </div>
 
-              <!-- Damaged Photo Box -->
               <div class="border border-dashed border-rose-400 rounded-xl p-2 text-center mb-4">
                 <div class="text-[11px] font-bold text-rose-800 mb-1">صورة السماعة التالفة</div>
                 <div class="h-28 flex items-center justify-center bg-rose-50/30 rounded-lg overflow-hidden">
@@ -760,7 +775,6 @@
               </div>
             </div>
 
-            <!-- Signatures & IP Footer -->
             <div>
               <div class="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] mb-3">
                 <div class="border border-slate-400 rounded-lg p-2">
@@ -789,7 +803,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: RECORDS (ADMIN ONLY) ==================== -->
+    <!-- ==================== TAB 4: RECORDS ==================== -->
     <section id="tab-records" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -802,8 +816,7 @@
           </button>
         </div>
 
-        <!-- Quick Search & Filters (Proposal 1) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
           <div class="lg:col-span-2 relative">
             <input id="rec-search" type="text" oninput="renderRecords()" placeholder="ابحث بالاسم، الهوية، الهاتف، أو السيريال..."
                    class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none" />
@@ -823,6 +836,12 @@
               <option value="الليلية">الوردية الليلية</option>
             </select>
           </div>
+          <div>
+            <select id="rec-filter-status" onchange="renderRecords()" class="w-full border border-rose-300 rounded-xl px-3 py-2 bg-white text-rose-900 font-bold focus:ring-2 focus:ring-rose-600 focus:outline-none">
+              <option value="">كل الحالات</option>
+              <option value="overdue">مستقيل / لم يُسلّم فقط</option>
+            </select>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -834,6 +853,7 @@
                 <th class="p-2.5">الهوية</th>
                 <th class="p-2.5">الهاتف</th>
                 <th class="p-2.5">الوظيفة</th>
+                <th class="p-2.5">السيريال</th>
                 <th class="p-2.5">القطاع</th>
                 <th class="p-2.5">السبب</th>
                 <th class="p-2.5">وردية العمل</th>
@@ -872,7 +892,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4B: RETURNED ARCHIVE (ADMIN ONLY) ==================== -->
+    <!-- ==================== TAB 4B: RETURNED ARCHIVE ==================== -->
     <section id="tab-archive" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -967,7 +987,6 @@
               <input id="cfg-lost" type="number" min="0" class="w-full border border-rose-300 rounded-xl px-3 py-2" />
             </div>
           </div>
-          <!-- Low Stock Alert Threshold Input (Proposal 3) -->
           <div class="text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3">
             <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
             <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
@@ -975,20 +994,26 @@
           <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
         </div>
 
-        <!-- Admin PIN Settings -->
+        <!-- Admin & Supervisor PIN Settings -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
             <i class="fa-solid fa-shield-halved text-amber-600"></i>
-            حماية الأدمن (رمز PIN)
+            حماية الدخول وصلاحيات المستخدمين (PIN)
           </h2>
-          <div class="text-xs">
-            <label class="block font-bold text-slate-700 mb-1">رمز PIN الجديد للأدمن</label>
-            <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رمز الأدمن (كامل الصلاحيات)</label>
+              <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-blue-700 mb-1">رمز مشرف الوردية (عرض وتسليم فقط)</label>
+              <input id="cfg-supervisor-pin" type="password" placeholder="الافتراضي: 0000" class="w-full border border-blue-300 rounded-xl px-3 py-2" />
+            </div>
           </div>
-          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رمز الـ PIN</button>
+          <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رموز الدخول</button>
         </div>
 
-        <!-- Full JSON Backup & Restore Card (Proposal 4) -->
+        <!-- Full JSON Backup & Restore Card -->
         <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
             <i class="fa-solid fa-database text-indigo-600"></i>
@@ -1012,42 +1037,62 @@
         <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-              <i class="fa-solid fa-cloud text-blue-600"></i>
-              التزامن السحابي (Firebase Firestore)
+              <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i>
+              التزامن السحابي (Firebase Firestore / Realtime DB)
             </h2>
-            <span id="fb-status-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
-              جاري الاتصال...
-            </span>
+            <span id="fb-status-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">جاري الاتصال...</span>
           </div>
-          <p class="text-xs text-slate-500">
-            يتم حفظ السجلات والأرصدة وتقارير التلفيات ومزامنتها لحظياً عبر السحابة. يمكنك أيضاً لصق رابط Realtime Database احتياطي إن وجد.
-          </p>
-          <input id="cfg-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" dir="ltr" />
-          <div class="flex gap-2">
-            <button onclick="saveFirebaseURL()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الرابط الإضافي</button>
-            <button onclick="syncWithFirebase()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition">مزامنة فورية الآن</button>
+          <div class="text-xs">
+            <label class="block font-bold text-slate-700 mb-1">رابط Realtime Database الإضافي (اختياري)</label>
+            <input id="cfg-fb-url" type="url" placeholder="https://almaza-headsets-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" dir="ltr" />
+          </div>
+          <div class="flex flex-wrap gap-2.5 text-xs">
+            <button onclick="saveFirebaseURL()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl transition">حفظ الرابط الإضافي</button>
+            <button onclick="syncWithFirebase()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate"></i> مزامنة فورية الآن
+            </button>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Admin Login Modal -->
+  <!-- Admin / Supervisor Login Modal -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-          <i class="fa-solid fa-user-shield text-amber-500"></i> تسجيل دخول الأدمن
+          <i class="fa-solid fa-user-shield text-amber-500"></i> تسجيل دخول النظام
         </h3>
         <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="space-y-3 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 leading-relaxed">
+          • <strong>الأدمن (1234):</strong> كامل الصلاحيات (حذف، تعديل أرصدة، إعدادات).<br>
+          • <strong>مشرف الوردية (0000):</strong> تسجيل تسليم ومتابعة السجلات بدون حذف أو تعديل الأرصدة.
+        </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">رمز PIN (الافتراضي: 1234)</label>
+          <label class="block font-bold text-slate-700 mb-1">أدخل رمز PIN</label>
           <input id="login-pin" type="password" placeholder="أدخل رمز الـ PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
         </div>
         <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Headset Serial History Modal (Profile Card) -->
+  <div id="serial-history-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-id-badge text-indigo-600"></i>
+          كارت تاريخ السماعة: <span id="serial-modal-title" class="text-indigo-700 font-black"></span>
+        </h3>
+        <button onclick="closeSerialHistoryModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="serial-history-body" class="space-y-2.5 max-h-96 overflow-y-auto text-xs"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button onclick="closeSerialHistoryModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs px-5 py-2 rounded-xl transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1149,247 +1194,27 @@
       lost: 6,
       lowStockThreshold: 20,
       pin: '1234',
+      supervisorPin: '0000',
       firebaseUrl: '',
       logos: { cca: '', g4s: '' },
       records: [
-        {
-          name: "أكرم محمود محمد طه",
-          sector: "قطاع ERT (بالمايك)",
-          images: { id: "", replaced: "", delivered: "" },
-          phone: "-",
-          reason: "استبدال سماعة تالفة",
-          job: "فرد أمن",
-          hireDate: "-",
-          idNum: "-",
-          serial: "HS-52",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          date: "2026-12-17",
-          id: 58
-        },
-        {
-          date: "2026-12-14",
-          reason: "استبدال سماعة تالفة",
-          images: { replaced: "", id: "", delivered: "" },
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          sector: "قطاع ERT (بالمايك)",
-          id: 57,
-          idNum: "-",
-          job: "فرد أمن",
-          hireDate: "-",
-          phone: "-",
-          name: "مصطفي محمد كمال",
-          serial: "HS-51"
-        },
-        {
-          date: "2026-12-09",
-          serial: "HS-46",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          idNum: "-",
-          reason: "تعيين جديد",
-          job: "فرد أمن",
-          name: "شادي محمد عبد المنعم",
-          phone: "-",
-          images: { delivered: "", id: "", replaced: "" },
-          id: 52,
-          hireDate: "-",
-          sector: "قطاع ERT (بالمايك)"
-        },
-        {
-          date: "2026-12-09",
-          id: 50,
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          serial: "HS-44",
-          idNum: "-",
-          job: "فرد أمن",
-          reason: "تعيين جديد",
-          phone: "-",
-          images: { replaced: "", id: "", delivered: "" },
-          hireDate: "-",
-          sector: "قطاع ERT (بالمايك)",
-          name: "مؤمن سيد عدلي"
-        },
-        {
-          images: { delivered: "", replaced: "", id: "" },
-          date: "2026-12-08",
-          idNum: "-",
-          sector: "قطاع ERT (بالمايك)",
-          phone: "-",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          reason: "استلام (ترقية)",
-          serial: "HS-19",
-          name: "علي محسن محروس",
-          job: "فرد أمن",
-          id: 49,
-          hireDate: "-"
-        },
-        {
-          id: 48,
-          images: { replaced: "", id: "", delivered: "" },
-          idNum: "-",
-          sector: "قطاع ERT (بالمايك)",
-          job: "فرد أمن",
-          hireDate: "-",
-          reason: "استبدال سماعة تالفة",
-          phone: "-",
-          date: "2026-12-06",
-          serial: "HS-9",
-          name: "جمال محمد",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)"
-        },
-        {
-          serial: "HS-87",
-          phone: "-",
-          hireDate: "-",
-          idNum: "-",
-          name: "Access",
-          date: "2026-12-02",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          sector: "قطاع الأكسس (بدون مايك)",
-          id: 47,
-          images: { replaced: "", id: "", delivered: "" },
-          reason: "قطاع Access (تسليم عام)",
-          job: "تسليم عام Access"
-        },
-        {
-          reason: "قطاع Access (تسليم عام)",
-          hireDate: "-",
-          sector: "قطاع الأكسس (بدون مايك)",
-          id: 46,
-          name: "Access",
-          images: { delivered: "", replaced: "", id: "" },
-          phone: "-",
-          job: "تسليم عام Access",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          date: "2026-12-02",
-          idNum: "-",
-          serial: "HS-86"
-        },
-        {
-          job: "تسليم عام Access",
-          reason: "قطاع Access (تسليم عام)",
-          id: 45,
-          images: { replaced: "", delivered: "", id: "" },
-          date: "2026-12-02",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          sector: "قطاع الأكسس (بدون مايك)",
-          idNum: "-",
-          name: "Access",
-          hireDate: "-",
-          phone: "-",
-          serial: "HS-85"
-        },
-        {
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          sector: "قطاع ERT (بالمايك)",
-          phone: "-",
-          id: 44,
-          images: { delivered: "", replaced: "", id: "" },
-          idNum: "-",
-          reason: "تعيين جديد",
-          name: "ابراهيم محمد ابراهيم",
-          serial: "HS-42",
-          hireDate: "-",
-          date: "2026-11-26",
-          job: "فرد أمن"
-        },
-        {
-          idNum: "-",
-          date: "2026-11-26",
-          serial: "HS-16",
-          phone: "-",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          id: 42,
-          job: "فرد أمن (مستقيل - لم يُسلّم)",
-          images: { id: "", delivered: "", replaced: "" },
-          sector: "قطاع ERT (بالمايك)",
-          name: "روماني ناجح نظير",
-          hireDate: "-",
-          reason: "تعيين جديد"
-        },
-        {
-          reason: "صرف عهدة لأول مرة",
-          name: "احمد السيد عبد الفتاح",
-          job: "فرد أمن",
-          sector: "قطاع ERT (بالمايك)",
-          images: { id: "", delivered: "", replaced: "" },
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          phone: "-",
-          id: 41,
-          serial: "HS-38",
-          date: "2026-11-21",
-          hireDate: "-",
-          idNum: "-"
-        },
-        {
-          name: "محمد علاء",
-          serial: "HS-17",
-          job: "فرد أمن",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          reason: "تعيين جديد",
-          id: 40,
-          phone: "-",
-          date: "2026-11-17",
-          sector: "قطاع ERT (بالمايك)",
-          hireDate: "-",
-          images: { id: "", delivered: "", replaced: "" },
-          idNum: "-"
-        },
-        {
-          sector: "قطاع ERT (بالمايك)",
-          phone: "-",
-          images: { delivered: "", replaced: "", id: "" },
-          name: "عصام عبده محمد",
-          idNum: "-",
-          reason: "استبدال سماعة تالفة",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          serial: "HS-37",
-          date: "2026-11-17",
-          id: 39,
-          job: "فرد أمن",
-          hireDate: "-"
-        },
-        {
-          reason: "استلام بدون بديل",
-          sector: "قطاع الأكسس (بدون مايك)",
-          name: "وائل عفيفي",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          images: { id: "", replaced: "", delivered: "" },
-          date: "2026-11-17",
-          phone: "-",
-          hireDate: "-",
-          job: "SO",
-          idNum: "-",
-          serial: "HS-36",
-          id: 38
-        },
-        {
-          id: 37,
-          serial: "HS-35",
-          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
-          name: "علي عفيفي",
-          phone: "-",
-          reason: "استبدال سماعة تالفة",
-          date: "2026-11-17",
-          job: "فرد أمن",
-          idNum: "-",
-          sector: "قطاع ERT (بالمايك)",
-          hireDate: "-",
-          images: { delivered: "", replaced: "", id: "" }
-        },
-        {
-          reason: "استبدال سماعة تالفة",
-          hireDate: "-",
-          name: "احمد عثمان محمد",
-          sector: "قطاع ERT (بالمايك)",
-          images: { delivered: "", id: "", replaced: "" },
-          date: "2026-11-17",
-          phone: "-",
-          id: 36,
-          idNum: "-",
-          empShift: "الوردية المسائية (04:30 م - 12:30 ص)",
-          serial: "HS-34",
-          job: "فرد أمن"
-        }
+        { name: "أكرم محمود محمد طه", sector: "قطاع ERT (بالمايك)", images: { id: "", replaced: "", delivered: "" }, phone: "-", reason: "استبدال سماعة تالفة", job: "فرد أمن", hireDate: "-", idNum: "-", serial: "HS-52", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", date: "2026-12-17", id: 58 },
+        { date: "2026-12-14", reason: "استبدال سماعة تالفة", images: { replaced: "", id: "", delivered: "" }, empShift: "الوردية المسائية (04:30 م - 12:30 ص)", sector: "قطاع ERT (بالمايك)", id: 57, idNum: "-", job: "فرد أمن", hireDate: "-", phone: "-", name: "مصطفي محمد كمال", serial: "HS-51" },
+        { date: "2026-12-09", serial: "HS-46", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", idNum: "-", reason: "تعيين جديد", job: "فرد أمن", name: "شادي محمد عبد المنعم", phone: "-", images: { delivered: "", id: "", replaced: "" }, id: 52, hireDate: "-", sector: "قطاع ERT (بالمايك)" },
+        { date: "2026-12-09", id: 50, empShift: "الوردية المسائية (04:30 م - 12:30 ص)", serial: "HS-44", idNum: "-", job: "فرد أمن", reason: "تعيين جديد", phone: "-", images: { replaced: "", id: "", delivered: "" }, hireDate: "-", sector: "قطاع ERT (بالمايك)", name: "مؤمن سيد عدلي" },
+        { images: { delivered: "", replaced: "", id: "" }, date: "2026-12-08", idNum: "-", sector: "قطاع ERT (بالمايك)", phone: "-", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", reason: "استلام (ترقية)", serial: "HS-19", name: "علي محسن محروس", job: "فرد أمن", id: 49, hireDate: "-" },
+        { id: 48, images: { replaced: "", id: "", delivered: "" }, idNum: "-", sector: "قطاع ERT (بالمايك)", job: "فرد أمن", hireDate: "-", reason: "استبدال سماعة تالفة", phone: "-", date: "2026-12-06", serial: "HS-9", name: "جمال محمد", empShift: "الوردية المسائية (04:30 م - 12:30 ص)" },
+        { serial: "HS-87", phone: "-", hireDate: "-", idNum: "-", name: "Access", date: "2026-12-02", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", sector: "قطاع الأكسس (بدون مايك)", id: 47, images: { replaced: "", id: "", delivered: "" }, reason: "قطاع Access (تسليم عام)", job: "تسليم عام Access" },
+        { reason: "قطاع Access (تسليم عام)", hireDate: "-", sector: "قطاع الأكسس (بدون مايك)", id: 46, name: "Access", images: { delivered: "", replaced: "", id: "" }, phone: "-", job: "تسليم عام Access", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", date: "2026-12-02", idNum: "-", serial: "HS-86" },
+        { job: "تسليم عام Access", reason: "قطاع Access (تسليم عام)", id: 45, images: { replaced: "", delivered: "", id: "" }, date: "2026-12-02", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", sector: "قطاع الأكسس (بدون مايك)", idNum: "-", name: "Access", hireDate: "-", phone: "-", serial: "HS-85" },
+        { empShift: "الوردية المسائية (04:30 م - 12:30 ص)", sector: "قطاع ERT (بالمايك)", phone: "-", id: 44, images: { delivered: "", replaced: "", id: "" }, idNum: "-", reason: "تعيين جديد", name: "ابراهيم محمد ابراهيم", serial: "HS-42", hireDate: "-", date: "2026-11-26", job: "فرد أمن" },
+        { idNum: "-", date: "2026-11-26", serial: "HS-16", phone: "-", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", id: 42, job: "فرد أمن (مستقيل - لم يُسلّم)", images: { id: "", delivered: "", replaced: "" }, sector: "قطاع ERT (بالمايك)", name: "روماني ناجح نظير", hireDate: "-", reason: "تعيين جديد" },
+        { reason: "صرف عهدة لأول مرة", name: "احمد السيد عبد الفتاح", job: "فرد أمن", sector: "قطاع ERT (بالمايك)", images: { id: "", delivered: "", replaced: "" }, empShift: "الوردية المسائية (04:30 م - 12:30 ص)", phone: "-", id: 41, serial: "HS-38", date: "2026-11-21", hireDate: "-", idNum: "-" },
+        { name: "محمد علاء", serial: "HS-17", job: "فرد أمن", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", reason: "تعيين جديد", id: 40, phone: "-", date: "2026-11-17", sector: "قطاع ERT (بالمايك)", hireDate: "-", images: { id: "", delivered: "", replaced: "" }, idNum: "-" },
+        { sector: "قطاع ERT (بالمايك)", phone: "-", images: { delivered: "", replaced: "", id: "" }, name: "عصام عبده محمد", idNum: "-", reason: "استبدال سماعة تالفة", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", serial: "HS-37", date: "2026-11-17", id: 39, job: "فرد أمن", hireDate: "-" },
+        { reason: "استلام بدون بديل", sector: "قطاع الأكسس (بدون مايك)", name: "وائل عفيفي", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", images: { id: "", replaced: "", delivered: "" }, date: "2026-11-17", phone: "-", hireDate: "-", job: "SO", idNum: "-", serial: "HS-36", id: 38 },
+        { id: 37, serial: "HS-35", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", name: "علي عفيفي", phone: "-", reason: "استبدال سماعة تالفة", date: "2026-11-17", job: "فرد أمن", idNum: "-", sector: "قطاع ERT (بالمايك)", hireDate: "-", images: { delivered: "", replaced: "", id: "" } },
+        { reason: "استبدال سماعة تالفة", hireDate: "-", name: "احمد عثمان محمد", sector: "قطاع ERT (بالمايك)", images: { delivered: "", id: "", replaced: "" }, date: "2026-11-17", phone: "-", id: 36, idNum: "-", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", serial: "HS-34", job: "فرد أمن" }
       ],
       damages: [],
       returnedArchive: [],
@@ -1397,7 +1222,10 @@
     };
 
     window.isAdmin = false;
+    window.userRole = null;
     let chartInstance = null;
+    let damagesSectorChartInstance = null;
+    let damagesShiftChartInstance = null;
     let cairoFontCache = null;
 
     let currentImages = { id: '', delivered: '', replaced: '', damage: '' };
@@ -1449,7 +1277,6 @@
       });
     }
 
-    // Real pixel-level enhancement for phone camera captures (brightness/contrast stretch + unsharp mask)
     function enhanceCameraDataUrl(dataUrl, mode = 'photo') {
       return new Promise((resolve) => {
         const img = new Image();
@@ -1480,32 +1307,21 @@
             const data = imgData.data;
             const pixelCount = w * h;
 
-            // Compute luminance histogram to stretch shadows/highlights safely
             const hist = new Uint32Array(256);
             const lum = new Float32Array(pixelCount);
             for (let i = 0, p = 0; i < data.length; i += 4, p++) {
               const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
               lum[p] = y;
-              const bin = Math.max(0, Math.min(255, Math.round(y)));
-              hist[bin]++;
+              hist[Math.max(0, Math.min(255, Math.round(y)))]++;
             }
 
             const lowClip = Math.floor(pixelCount * (mode === 'scan' ? 0.02 : 0.01));
             const highClip = Math.floor(pixelCount * (mode === 'scan' ? 0.985 : 0.99));
 
-            let acc = 0;
-            let minY = 0;
-            for (let b = 0; b < 256; b++) {
-              acc += hist[b];
-              if (acc >= lowClip) { minY = b; break; }
-            }
-
-            acc = 0;
-            let maxY = 255;
-            for (let b = 255; b >= 0; b--) {
-              acc += hist[b];
-              if (acc >= pixelCount - highClip) { maxY = b; break; }
-            }
+            let acc = 0, minY = 0;
+            for (let b = 0; b < 256; b++) { acc += hist[b]; if (acc >= lowClip) { minY = b; break; } }
+            acc = 0; let maxY = 255;
+            for (let b = 255; b >= 0; b--) { acc += hist[b]; if (acc >= pixelCount - highClip) { maxY = b; break; } }
 
             const span = Math.max(24, maxY - minY);
             const contrastGain = mode === 'scan' ? 1.22 : 1.12;
@@ -1515,57 +1331,36 @@
             for (let i = 0, p = 0; i < data.length; i += 4, p++) {
               const origY = lum[p] || 1;
               let normY = ((origY - minY) / span) * 255;
-              normY = (normY - 128) * contrastGain + 128 + brightnessLift;
-              normY = Math.max(0, Math.min(255, normY));
-
+              normY = Math.max(0, Math.min(255, (normY - 128) * contrastGain + 128 + brightnessLift));
               const ratio = normY / origY;
-              let r = data[i] * ratio;
-              let g = data[i + 1] * ratio;
-              let b = data[i + 2] * ratio;
-
+              let r = data[i] * ratio, g = data[i + 1] * ratio, b = data[i + 2] * ratio;
               if (mode === 'scan') {
                 const avg = 0.299 * r + 0.587 * g + 0.114 * b;
-                r = avg * 0.72 + r * 0.28;
-                g = avg * 0.72 + g * 0.28;
-                b = avg * 0.72 + b * 0.28;
+                r = avg * 0.72 + r * 0.28; g = avg * 0.72 + g * 0.28; b = avg * 0.72 + b * 0.28;
               }
-
               stretched[i] = Math.max(0, Math.min(255, r));
               stretched[i + 1] = Math.max(0, Math.min(255, g));
               stretched[i + 2] = Math.max(0, Math.min(255, b));
               stretched[i + 3] = data[i + 3];
             }
 
-            // Apply Unsharp Mask sharpening
             const sharpAmount = mode === 'scan' ? 1.35 : 0.75;
             const outData = new Uint8ClampedArray(stretched);
-
             for (let y = 1; y < h - 1; y++) {
               for (let x = 1; x < w - 1; x++) {
                 const idx = (y * w + x) * 4;
-                const up = ((y - 1) * w + x) * 4;
-                const dn = ((y + 1) * w + x) * 4;
-                const lf = (y * w + (x - 1)) * 4;
-                const rt = (y * w + (x + 1)) * 4;
-
+                const up = ((y - 1) * w + x) * 4, dn = ((y + 1) * w + x) * 4;
+                const lf = (y * w + (x - 1)) * 4, rt = (y * w + (x + 1)) * 4;
                 for (let cIdx = 0; cIdx < 3; cIdx++) {
                   const center = stretched[idx + cIdx];
-                  const blur = (
-                    stretched[up + cIdx] +
-                    stretched[dn + cIdx] +
-                    stretched[lf + cIdx] +
-                    stretched[rt + cIdx]
-                  ) * 0.25;
-                  const sharpened = center + sharpAmount * (center - blur);
-                  outData[idx + cIdx] = Math.max(0, Math.min(255, sharpened));
+                  const blur = (stretched[up + cIdx] + stretched[dn + cIdx] + stretched[lf + cIdx] + stretched[rt + cIdx]) * 0.25;
+                  outData[idx + cIdx] = Math.max(0, Math.min(255, center + sharpAmount * (center - blur)));
                 }
               }
             }
-
             ctx.putImageData(new ImageData(outData, w, h), 0, 0);
             resolve(canvas.toDataURL('image/jpeg', 0.92));
           } catch (err) {
-            console.warn('Camera enhancement fallback:', err);
             resolve(dataUrl);
           }
         };
@@ -1574,53 +1369,199 @@
       });
     }
 
+    function updatePreview() {
+      const today = getTodayAR();
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const name = (document.getElementById('dec-name')?.value || '').trim() || '........................';
+      setTxt('prev-date', today);
+      setTxt('prev-sig-date', today);
+      setTxt('prev-name', name);
+      setTxt('prev-inline-name', name);
+      setTxt('prev-sig-name', name);
+      setTxt('prev-id', (document.getElementById('dec-id')?.value || '').trim() || '........................');
+      setTxt('prev-phone', (document.getElementById('dec-phone')?.value || '').trim() || '........................');
+      setTxt('prev-job', (document.getElementById('dec-job')?.value || '').trim() || '........................');
+      setTxt('prev-sector', document.getElementById('dec-sector')?.value || 'قطاع الأكسس (بدون مايك)');
+      setTxt('prev-reason', document.getElementById('dec-reason')?.value || 'تعيين جديد');
+      setTxt('prev-hire-date', document.getElementById('dec-hire-date')?.value || '----/--/--');
+      setTxt('prev-emp-shift', document.getElementById('dec-emp-shift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)');
+    }
+
+    function handleReasonChange() {
+      const reason = document.getElementById('dec-reason')?.value || '';
+      const isHire = reason === 'تعيين جديد';
+      const isReplace = reason.includes('استبدال');
+      document.getElementById('hire-date-wrapper')?.classList.toggle('hidden', !isHire);
+      document.getElementById('prev-hire-row')?.classList.toggle('hidden', !isHire);
+      document.getElementById('replaced-upload-wrapper')?.classList.toggle('hidden', !isReplace);
+      document.getElementById('prev-img-replaced-box')?.classList.toggle('hidden', !isReplace);
+      document.getElementById('prev-replacement-note')?.classList.toggle('hidden', !isReplace);
+      updatePreview();
+    }
+
+    function updateDamagePreview() {
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('dmg-prev-date', getTodayAR());
+      setTxt('dmg-prev-name', (document.getElementById('dmg-name')?.value || '').trim() || '........................');
+      setTxt('dmg-prev-id', (document.getElementById('dmg-id')?.value || '').trim() || '........................');
+      setTxt('dmg-prev-phone', (document.getElementById('dmg-phone')?.value || '').trim() || '........................');
+      setTxt('dmg-prev-job', (document.getElementById('dmg-job')?.value || '').trim() || '........................');
+      setTxt('dmg-prev-sector', document.getElementById('dmg-sector')?.value || 'قطاع الأكسس (بدون مايك)');
+      setTxt('dmg-prev-serial', (document.getElementById('dmg-serial')?.value || '').trim() || '........................');
+      setTxt('dmg-prev-emp-shift', document.getElementById('dmg-emp-shift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)');
+    }
+
+    function handleImageUpload(event, key) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const raw = String(e.target.result || '');
+        originalImages[key] = raw;
+        const enhanced = await enhanceCameraDataUrl(raw, key === 'id' ? 'scan' : 'photo');
+        currentImages[key] = enhanced;
+        const imgEl = document.getElementById(`prev-img-${key}`);
+        const emptyEl = document.getElementById(`prev-img-${key}-empty`);
+        if (imgEl) { imgEl.src = enhanced; imgEl.classList.remove('hidden'); }
+        if (emptyEl) emptyEl.classList.add('hidden');
+        showToast('تم رفع وتحسين الصورة بنجاح', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function applyAIScanToID() {
+      if (!originalImages.id) { showToast('ارفع صورة البطاقة أولاً', 'warn'); return; }
+      showToast('جاري تحسين وضوح البطاقة (AI Scan)...', 'info');
+      const enhanced = await enhanceCameraDataUrl(originalImages.id, 'scan');
+      currentImages.id = enhanced;
+      const imgEl = document.getElementById('prev-img-id');
+      if (imgEl) { imgEl.src = enhanced; imgEl.classList.remove('hidden'); }
+      showToast('تم تطبيق AI Scan على صورة البطاقة', 'success');
+    }
+
+    function handleDamageImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const raw = String(e.target.result || '');
+        originalImages.damage = raw;
+        const enhanced = await enhanceCameraDataUrl(raw, 'photo');
+        currentImages.damage = enhanced;
+        const imgEl = document.getElementById('dmg-prev-img');
+        const emptyEl = document.getElementById('dmg-prev-img-empty');
+        if (imgEl) { imgEl.src = enhanced; imgEl.classList.remove('hidden'); }
+        if (emptyEl) emptyEl.classList.add('hidden');
+        showToast('تم إرفاق صورة السماعة التالفة', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDeclaration() {
+      const name = (document.getElementById('dec-name')?.value || '').trim();
+      const idNum = (document.getElementById('dec-id')?.value || '').trim();
+      const phone = (document.getElementById('dec-phone')?.value || '').trim();
+      const job = (document.getElementById('dec-job')?.value || '').trim();
+      if (!name || !idNum || !phone || !job) {
+        showToast('يرجى استكمال الحقول الإلزامية (الاسم، الهوية، الهاتف، الوظيفة)', 'warn');
+        return;
+      }
+      const record = {
+        id: Date.now(),
+        name,
+        idNum,
+        phone,
+        job,
+        serial: (document.getElementById('dec-serial')?.value || '').trim() || '-',
+        sector: document.getElementById('dec-sector')?.value || 'قطاع الأكسس (بدون مايك)',
+        reason: document.getElementById('dec-reason')?.value || 'تعيين جديد',
+        hireDate: document.getElementById('dec-hire-date')?.value || '-',
+        empShift: document.getElementById('dec-emp-shift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)',
+        date: getTodayISO(),
+        images: { id: currentImages.id || '', delivered: currentImages.delivered || '', replaced: currentImages.replaced || '' }
+      };
+      window.state.records.unshift(record);
+      addAuditLog('تسليم عهدة', `تم تسجيل إقرار تسليم لـ (${record.name}) — سيريال: ${record.serial} | القطاع: ${record.sector}`);
+      saveState();
+      updateDashboard();
+      showToast('تم حفظ إقرار التسليم في قاعدة البيانات', 'success');
+    }
+
+    function saveDamageReport() {
+      const name = (document.getElementById('dmg-name')?.value || '').trim();
+      const idNum = (document.getElementById('dmg-id')?.value || '').trim();
+      const phone = (document.getElementById('dmg-phone')?.value || '').trim();
+      const job = (document.getElementById('dmg-job')?.value || '').trim();
+      if (!name || !idNum || !phone || !job) {
+        showToast('يرجى استكمال الحقول الإلزامية لتقرير التلفيات', 'warn');
+        return;
+      }
+      const dmg = {
+        id: Date.now(),
+        name,
+        idNum,
+        phone,
+        job,
+        serial: (document.getElementById('dmg-serial')?.value || '').trim() || '-',
+        sector: document.getElementById('dmg-sector')?.value || 'قطاع الأكسس (بدون مايك)',
+        empShift: document.getElementById('dmg-emp-shift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)',
+        date: getTodayISO()
+      };
+      window.state.damages.unshift(dmg);
+      addAuditLog('تقرير تلف', `تم تسجيل تقرير تلف باسم (${dmg.name}) — سيريال: ${dmg.serial}`);
+      saveState();
+      updateDashboard();
+      showToast('تم حفظ تقرير التلفيات بنجاح', 'success');
+    }
+
     function updateAdminUI() {
-      const adminTabs = ['nav-records', 'nav-archive', 'nav-audit', 'nav-whatsapp', 'nav-settings'];
-      adminTabs.forEach(id => {
+      const isLoggedIn = window.userRole === 'admin' || window.userRole === 'supervisor';
+      const isFullAdmin = window.userRole === 'admin';
+      window.isAdmin = isFullAdmin;
+
+      ['nav-audit', 'nav-whatsapp', 'nav-settings'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) {
-          el.classList.toggle('hidden', !window.isAdmin);
-          el.classList.toggle('flex', window.isAdmin);
-        }
+        if (el) { el.classList.toggle('hidden', !isFullAdmin); el.classList.toggle('flex', isFullAdmin); }
+      });
+
+      ['nav-records', 'nav-archive'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.toggle('hidden', !isLoggedIn); el.classList.toggle('flex', isLoggedIn); }
       });
 
       const quickWaBtn = document.getElementById('btn-header-quick-wa');
-      if (quickWaBtn) {
-        quickWaBtn.classList.toggle('hidden', !window.isAdmin);
-        quickWaBtn.classList.toggle('flex', window.isAdmin);
-      }
+      if (quickWaBtn) { quickWaBtn.classList.toggle('hidden', !isFullAdmin); quickWaBtn.classList.toggle('flex', isFullAdmin); }
 
       const monthlyBanner = document.getElementById('admin-monthly-banner');
-      if (monthlyBanner) {
-        monthlyBanner.classList.toggle('hidden', !window.isAdmin);
-        monthlyBanner.classList.toggle('flex', window.isAdmin);
-      }
+      if (monthlyBanner) { monthlyBanner.classList.toggle('hidden', !isFullAdmin); monthlyBanner.classList.toggle('flex', isFullAdmin); }
 
       const quickReportsCard = document.getElementById('admin-quick-reports-card');
       const chartCard = document.getElementById('dashboard-chart-card');
       if (quickReportsCard && chartCard) {
-        quickReportsCard.classList.toggle('hidden', !window.isAdmin);
-        quickReportsCard.classList.toggle('flex', window.isAdmin);
-        chartCard.classList.toggle('lg:col-span-2', window.isAdmin);
-        chartCard.classList.toggle('lg:col-span-3', !window.isAdmin);
+        quickReportsCard.classList.toggle('hidden', !isFullAdmin);
+        quickReportsCard.classList.toggle('flex', isFullAdmin);
+        chartCard.classList.toggle('lg:col-span-2', isFullAdmin);
+        chartCard.classList.toggle('lg:col-span-3', !isFullAdmin);
       }
 
       const icon = document.getElementById('admin-icon');
       const label = document.getElementById('admin-label');
       if (icon && label) {
-        if (window.isAdmin) {
+        if (isFullAdmin) {
           icon.className = 'fa-solid fa-lock-open text-emerald-400';
-          label.textContent = 'خروج الأدمن';
+          label.textContent = 'خروج (أدمن)';
+        } else if (window.userRole === 'supervisor') {
+          icon.className = 'fa-solid fa-user-check text-blue-400';
+          label.textContent = 'خروج (مشرف)';
         } else {
           icon.className = 'fa-solid fa-lock text-amber-400';
-          label.textContent = 'دخول الأدمن';
+          label.textContent = 'دخول الأدمن / المشرف';
         }
       }
     }
 
     function getTodayAR() {
-      const d = new Date();
-      return d.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      return new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
     }
 
     function getTodayISO() {
@@ -1648,34 +1589,23 @@
       if (!Array.isArray(window.state.auditLog)) window.state.auditLog = [];
       const now = new Date();
       const timestamp = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' - ' + now.toLocaleTimeString('ar-EG');
-      window.state.auditLog.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        timestamp,
-        action,
-        details
-      });
-      if (window.state.auditLog.length > 200) {
-        window.state.auditLog = window.state.auditLog.slice(0, 200);
-      }
+      window.state.auditLog.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), timestamp, action, details });
+      if (window.state.auditLog.length > 200) window.state.auditLog = window.state.auditLog.slice(0, 200);
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
-      } catch (e) {
-        showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error');
-      }
-      if (typeof window.fbSaveState === 'function') {
-        window.fbSaveState(window.state);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) { showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error'); }
+      if (typeof window.fbSaveState === 'function') window.fbSaveState(window.state);
     }
 
     function handleAdminButtonClick() {
-      if (window.isAdmin) {
+      if (window.userRole) {
+        const prevRole = window.userRole === 'admin' ? 'الأدمن' : 'المشرف';
+        window.userRole = null;
         window.isAdmin = false;
         updateAdminUI();
         switchTab('dashboard');
-        showToast('تم تسجيل خروج الأدمن', 'info');
+        showToast(`تم تسجيل خروج ${prevRole}`, 'info');
       } else {
         document.getElementById('admin-modal').classList.remove('hidden');
         document.getElementById('login-pin').value = '';
@@ -1683,24 +1613,37 @@
       }
     }
 
-    function closeAdminModal() {
-      document.getElementById('admin-modal').classList.add('hidden');
-    }
+    function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
     function verifyAdminLogin() {
       const pinVal = document.getElementById('login-pin').value.trim();
-      if (pinVal !== window.state.pin) {
+      const adminPin = String(window.state.pin || '1234');
+      const supPin = String(window.state.supervisorPin || '0000');
+
+      if (pinVal === adminPin) {
+        window.userRole = 'admin';
+        window.isAdmin = true;
+        closeAdminModal();
+        updateAdminUI();
+        showToast('مرحباً بك في وضع الأدمن (كامل الصلاحيات)', 'success');
+      } else if (pinVal === supPin) {
+        window.userRole = 'supervisor';
+        window.isAdmin = false;
+        closeAdminModal();
+        updateAdminUI();
+        showToast('مرحباً بك في وضع مشرف الوردية (عرض وتسليم فقط)', 'info');
+      } else {
         showToast('رمز PIN غير صحيح', 'error');
-        return;
       }
-      window.isAdmin = true;
-      closeAdminModal();
-      updateAdminUI();
-      showToast('مرحباً بك في وضع الأدمن', 'success');
     }
 
     function switchTab(tabName) {
-      if (!window.isAdmin && ['records', 'archive', 'audit', 'whatsapp', 'settings'].includes(tabName)) {
+      const isLoggedIn = window.userRole === 'admin' || window.userRole === 'supervisor';
+      if (!isLoggedIn && ['records', 'archive'].includes(tabName)) {
+        showToast('يرجى تسجيل الدخول كأدمن أو مشرف أولاً', 'warn');
+        return;
+      }
+      if (!window.isAdmin && ['audit', 'whatsapp', 'settings'].includes(tabName)) {
         showToast('هذا القسم متاح للأدمن فقط', 'warn');
         return;
       }
@@ -1722,7 +1665,39 @@
         document.getElementById('cfg-lost').value = window.state.lost;
         document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 10;
         document.getElementById('cfg-pin').value = window.state.pin;
+        if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = window.state.supervisorPin || '0000';
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
+      }
+    }
+
+    function isOverdueRecord(r) {
+      const txt = `${r.job || ''} ${r.reason || ''} ${r.name || ''}`.toLowerCase();
+      return txt.includes('مستقيل') || txt.includes('لم يُسلّم') || txt.includes('لم يسلم');
+    }
+
+    function openOverdueFilter() {
+      if (!window.userRole) {
+        showToast('يرجى تسجيل الدخول أولاً لعرض السجلات المتأخرة', 'warn');
+        handleAdminButtonClick();
+        return;
+      }
+      switchTab('records');
+      const sel = document.getElementById('rec-filter-status');
+      if (sel) sel.value = 'overdue';
+      renderRecords();
+    }
+
+    function updateOverdueAlert() {
+      const overdue = window.state.records.filter(isOverdueRecord);
+      const box = document.getElementById('overdue-alert');
+      const txt = document.getElementById('overdue-alert-text');
+      if (!box || !txt) return;
+      if (overdue.length > 0) {
+        const names = overdue.map(r => `${r.name} (${r.serial || '-'})`).join(' ، ');
+        txt.textContent = `يوجد عدد (${overdue.length}) عهدة مسجّلة كمستقيل / لم يُسلّم: ${names}`;
+        box.classList.remove('hidden'); box.classList.add('flex');
+      } else {
+        box.classList.add('hidden'); box.classList.remove('flex');
       }
     }
 
@@ -1743,13 +1718,11 @@
       if (!alertBox || !alertText || !badge) return;
       const threshold = Math.max(0, Number(window.state.lowStockThreshold ?? 10));
       if (counts.available <= threshold) {
-        alertBox.classList.remove('hidden');
-        alertBox.classList.add('flex');
+        alertBox.classList.remove('hidden'); alertBox.classList.add('flex');
         badge.textContent = `حد التنبيه: ${threshold} أو أقل`;
         alertText.textContent = `الرصيد المتاح للتسليم حالياً (${counts.available}) سماعة من أصل (${counts.total}) — يُنصح بمراجعة العهد أو رفع تقرير للإدارة.`;
       } else {
-        alertBox.classList.add('hidden');
-        alertBox.classList.remove('flex');
+        alertBox.classList.add('hidden'); alertBox.classList.remove('flex');
       }
     }
 
@@ -1764,247 +1737,132 @@
       document.getElementById('chart-badge').textContent = `الإجمالي: ${c.total}`;
       document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('ar-EG');
       updateLowStockAlert(c);
+      updateOverdueAlert();
 
       const ctx = document.getElementById('headsetsChart');
-      if (!ctx) return;
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['المتاح', 'قطاع الأكسس', 'قطاع ERT', 'معطلة', 'مفقودة'],
-          datasets: [{
-            label: 'عدد السماعات',
-            data: [c.available, c.access, c.ert, c.broken, c.lost],
-            backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#f59e0b', '#e11d48'],
-            borderRadius: 10
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      if (ctx) {
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['المتاح', 'قطاع الأكسس', 'قطاع ERT', 'معطلة', 'مفقودة'],
+            datasets: [{ label: 'عدد السماعات', data: [c.available, c.access, c.ert, c.broken, c.lost], backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#f59e0b', '#e11d48'], borderRadius: 10 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      }
+
+      const damages = Array.isArray(window.state.damages) ? window.state.damages : [];
+      const dmgBadge = document.getElementById('damage-chart-badge');
+      if (dmgBadge) dmgBadge.textContent = `إجمالي تقارير التلفيات: ${damages.length}`;
+
+      const dmgAccess = damages.filter(d => (d.sector || '').includes('الأكسس')).length;
+      const dmgErt = damages.filter(d => (d.sector || '').includes('ERT')).length;
+      const dmgMorning = damages.filter(d => (d.empShift || '').includes('الصباحية')).length;
+      const dmgEvening = damages.filter(d => (d.empShift || '').includes('المسائية')).length;
+      const dmgNight = damages.filter(d => (d.empShift || '').includes('الليلية')).length;
+
+      const ctxSec = document.getElementById('damagesSectorChart');
+      if (ctxSec) {
+        if (damagesSectorChartInstance) damagesSectorChartInstance.destroy();
+        damagesSectorChartInstance = new Chart(ctxSec, {
+          type: 'doughnut',
+          data: { labels: ['أعطال الأكسس', 'أعطال ERT'], datasets: [{ data: [dmgAccess, dmgErt], backgroundColor: ['#3b82f6', '#6366f1'] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'الأعطال حسب القطاع' } } }
+        });
+      }
+
+      const ctxShift = document.getElementById('damagesShiftChart');
+      if (ctxShift) {
+        if (damagesShiftChartInstance) damagesShiftChartInstance.destroy();
+        damagesShiftChartInstance = new Chart(ctxShift, {
+          type: 'bar',
+          data: { labels: ['الصباحية', 'المسائية', 'الليلية'], datasets: [{ label: 'عدد الأعطال', data: [dmgMorning, dmgEvening, dmgNight], backgroundColor: ['#f59e0b', '#e11d48', '#475569'], borderRadius: 8 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'الأعطال حسب الوردية' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      }
+    }
+
+    function openSerialHistoryModal(serial) {
+      const clean = String(serial || '').trim();
+      if (!clean || clean === '-') { showToast('لا يوجد رقم تسلسلي مسجّل لعرض تاريخه', 'warn'); return; }
+      document.getElementById('serial-modal-title').textContent = clean;
+      const events = [];
+
+      window.state.records.forEach(r => {
+        if (String(r.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
+          events.push({ type: 'عهدة حالية', badge: 'bg-blue-100 text-blue-800', date: r.date || '-', title: `مستلمة حالياً مع: ${r.name}`, details: `${r.job || '-'} | ${r.sector || '-'} | ${r.empShift || '-'} | السبب: ${r.reason || '-'}` });
         }
       });
-    }
 
-    function handleReasonChange() {
-      const reason = document.getElementById('dec-reason').value;
-      const isNew = reason === 'تعيين جديد';
-      const isReplace = reason.includes('استبدال');
-      document.getElementById('hire-date-wrapper').classList.toggle('hidden', !isNew);
-      document.getElementById('prev-hire-row').classList.toggle('hidden', !isNew);
-      document.getElementById('replaced-upload-wrapper').classList.toggle('hidden', !isReplace);
-      document.getElementById('prev-img-replaced-box').classList.toggle('hidden', !isReplace);
-      document.getElementById('prev-replacement-note').classList.toggle('hidden', !isReplace);
-      updatePreview();
-    }
-
-    function updatePreview() {
-      const name = document.getElementById('dec-name').value.trim() || '........................';
-      const idNum = document.getElementById('dec-id').value.trim() || '........................';
-      const phone = document.getElementById('dec-phone').value.trim() || '........................';
-      const job = document.getElementById('dec-job').value.trim() || '........................';
-      const sector = document.getElementById('dec-sector').value;
-      const reason = document.getElementById('dec-reason').value;
-      const hireDate = document.getElementById('dec-hire-date').value || '----/--/--';
-      const empShift = document.getElementById('dec-emp-shift').value;
-      const today = getTodayAR();
-
-      document.getElementById('prev-date').textContent = today;
-      document.getElementById('prev-sig-date').textContent = today;
-      document.getElementById('prev-name').textContent = name;
-      document.getElementById('prev-inline-name').textContent = name;
-      document.getElementById('prev-sig-name').textContent = name;
-      document.getElementById('prev-id').textContent = idNum;
-      document.getElementById('prev-phone').textContent = phone;
-      document.getElementById('prev-job').textContent = job;
-      document.getElementById('prev-sector').textContent = sector;
-      document.getElementById('prev-reason').textContent = reason;
-      document.getElementById('prev-hire-date').textContent = hireDate;
-      document.getElementById('prev-emp-shift').textContent = empShift;
-    }
-
-    function handleImageUpload(event, type) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      showToast('جاري معالجة وتحسين جودة الصورة...', 'info');
-      const reader = new FileReader();
-      reader.onload = async e => {
-        const rawSrc = e.target.result;
-        originalImages[type] = rawSrc;
-        const mode = type === 'id' ? 'scan' : 'photo';
-        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, mode);
-        currentImages[type] = enhancedSrc;
-
-        const img = document.getElementById(`prev-img-${type}`);
-        const empty = document.getElementById(`prev-img-${type}-empty`);
-        if (img && empty) {
-          img.style.filter = '';
-          img.src = enhancedSrc;
-          img.classList.remove('hidden');
-          empty.classList.add('hidden');
+      (window.state.returnedArchive || []).forEach(a => {
+        if (String(a.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
+          events.push({ type: `مُرجَعة (${a.returnStatus || 'سليمة'})`, badge: a.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800', date: a.returnDate || a.date || '-', title: `كانت مع: ${a.name} وتم إرجاعها`, details: `تاريخ التسليم: ${a.date || '-'} | تاريخ الإرجاع: ${a.returnDate || '-'} | ${a.sector || '-'}` });
         }
-        showToast(type === 'id' ? 'تم تحسين وضوح بطاقة الهوية وإدراجها بالتقرير' : 'تم تحسين جودة الصورة وإرفاقها بنجاح', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function applyAIScanToID() {
-      const targetSrc = originalImages.id || currentImages.id;
-      if (!targetSrc) {
-        showToast('يرجى تصوير أو رفع صورة بطاقة الهوية أولاً', 'warn');
-        return;
-      }
-      showToast('جاري تطبيق تحسين AI Scan عالي الوضوح على البطاقة...', 'info');
-      const scannedSrc = await enhanceCameraDataUrl(targetSrc, 'scan');
-      currentImages.id = scannedSrc;
-
-      const img = document.getElementById('prev-img-id');
-      const empty = document.getElementById('prev-img-id-empty');
-      if (img && empty) {
-        img.style.filter = '';
-        img.src = scannedSrc;
-        img.classList.remove('hidden');
-        empty.classList.add('hidden');
-      }
-      showToast('تم تحسين وضوح بطاقة الهوية (AI Scan) بنجاح', 'success');
-    }
-
-    function saveDeclaration() {
-      const name = document.getElementById('dec-name').value.trim();
-      const idNum = document.getElementById('dec-id').value.trim();
-      const phone = document.getElementById('dec-phone').value.trim();
-      const job = document.getElementById('dec-job').value.trim();
-      if (!name || !idNum || !phone || !job) {
-        showToast('يرجى استكمال الحقول المطلوبة (الاسم، الهوية، الهاتف، الوظيفة)', 'error');
-        return;
-      }
-      window.state.records.unshift({
-        id: Date.now(),
-        name,
-        idNum,
-        phone,
-        job,
-        serial: document.getElementById('dec-serial').value.trim() || '-',
-        sector: document.getElementById('dec-sector').value,
-        reason: document.getElementById('dec-reason').value,
-        hireDate: document.getElementById('dec-hire-date').value || '-',
-        empShift: document.getElementById('dec-emp-shift').value,
-        date: getTodayISO()
       });
-      addAuditLog('تسليم عهدة', `تم تسليم سماعة لـ (${name}) — ${document.getElementById('dec-sector').value}`);
-      saveState();
-      updateDashboard();
-      showToast('تم حفظ إقرار التسليم في قاعدة البيانات بنجاح', 'success');
-    }
 
-    function updateDamagePreview() {
-      document.getElementById('dmg-prev-date').textContent = getTodayAR();
-      document.getElementById('dmg-prev-name').textContent = document.getElementById('dmg-name').value.trim() || '........................';
-      document.getElementById('dmg-prev-id').textContent = document.getElementById('dmg-id').value.trim() || '........................';
-      document.getElementById('dmg-prev-phone').textContent = document.getElementById('dmg-phone').value.trim() || '........................';
-      document.getElementById('dmg-prev-job').textContent = document.getElementById('dmg-job').value.trim() || '........................';
-      document.getElementById('dmg-prev-sector').textContent = document.getElementById('dmg-sector').value;
-      document.getElementById('dmg-prev-serial').textContent = document.getElementById('dmg-serial').value.trim() || '........................';
-      document.getElementById('dmg-prev-emp-shift').textContent = document.getElementById('dmg-emp-shift').value;
-    }
-
-    function handleDamageImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      showToast('جاري تحسين جودة صورة السماعة التالفة...', 'info');
-      const reader = new FileReader();
-      reader.onload = async e => {
-        const rawSrc = e.target.result;
-        originalImages.damage = rawSrc;
-        const enhancedSrc = await enhanceCameraDataUrl(rawSrc, 'photo');
-        currentImages.damage = enhancedSrc;
-
-        const img = document.getElementById('dmg-prev-img');
-        const empty = document.getElementById('dmg-prev-img-empty');
-        img.style.filter = '';
-        img.src = enhancedSrc;
-        img.classList.remove('hidden');
-        empty.classList.add('hidden');
-        showToast('تم تحسين جودة صورة السماعة التالفة وإرفاقها', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveDamageReport() {
-      const name = document.getElementById('dmg-name').value.trim();
-      const idNum = document.getElementById('dmg-id').value.trim();
-      const phone = document.getElementById('dmg-phone').value.trim();
-      const job = document.getElementById('dmg-job').value.trim();
-      if (!name || !idNum || !phone || !job) {
-        showToast('يرجى استكمال الحقول المطلوبة', 'error');
-        return;
-      }
-      window.state.damages.unshift({
-        id: Date.now(),
-        name,
-        idNum,
-        phone,
-        job,
-        sector: document.getElementById('dmg-sector').value,
-        serial: document.getElementById('dmg-serial').value.trim() || '-',
-        empShift: document.getElementById('dmg-emp-shift').value,
-        date: getTodayISO()
+      (window.state.damages || []).forEach(d => {
+        if (String(d.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
+          events.push({ type: 'تقرير تلف', badge: 'bg-rose-100 text-rose-800', date: d.date || '-', title: `سُجّل تقرير تلف باسم: ${d.name}`, details: `${d.sector || '-'} | ${d.empShift || '-'}` });
+        }
       });
-      addAuditLog('تقرير تلفيات', `تم تسجيل تقرير تلف للموظف (${name}) — السيريال: ${document.getElementById('dmg-serial').value.trim() || '-'}`);
-      saveState();
-      updateDashboard();
-      showToast('تم حفظ تقرير التلفيات بنجاح', 'success');
+
+      const body = document.getElementById('serial-history-body');
+      body.innerHTML = events.length === 0
+        ? `<div class="p-6 text-center text-slate-400">لا يوجد سجل تاريخي لهذه السماعة بعد.</div>`
+        : events.map(ev => `
+          <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${ev.badge}">${ev.type}</span>
+              <span class="text-[11px] text-slate-500 font-bold">${ev.date}</span>
+            </div>
+            <div class="font-black text-slate-900">${ev.title}</div>
+            <div class="text-[11px] text-slate-600">${ev.details}</div>
+          </div>`).join('');
+      document.getElementById('serial-history-modal').classList.remove('hidden');
     }
+
+    function closeSerialHistoryModal() { document.getElementById('serial-history-modal').classList.add('hidden'); }
 
     function renderRecords() {
       const searchQ = (document.getElementById('rec-search')?.value || '').trim().toLowerCase();
       const sectorFilter = document.getElementById('rec-filter-sector')?.value || '';
       const shiftFilter = document.getElementById('rec-filter-shift')?.value || '';
+      const statusFilter = document.getElementById('rec-filter-status')?.value || '';
 
       const filteredRecords = window.state.records.filter(r => {
         const matchesSector = !sectorFilter || (r.sector && r.sector.includes(sectorFilter));
         const matchesShift = !shiftFilter || (r.empShift && r.empShift.includes(shiftFilter));
-        const matchesSearch = !searchQ || [r.name, r.idNum, r.phone, r.job, r.serial, r.sector, r.reason]
-          .some(v => String(v || '').toLowerCase().includes(searchQ));
-        return matchesSector && matchesShift && matchesSearch;
+        const matchesStatus = !statusFilter || (statusFilter === 'overdue' && isOverdueRecord(r));
+        const matchesSearch = !searchQ || [r.name, r.idNum, r.phone, r.job, r.serial, r.sector, r.reason].some(v => String(v || '').toLowerCase().includes(searchQ));
+        return matchesSector && matchesShift && matchesStatus && matchesSearch;
       });
 
-      document.getElementById('rec-count').textContent = filteredRecords.length === window.state.records.length
-        ? `${window.state.records.length}`
-        : `${filteredRecords.length} من ${window.state.records.length}`;
+      document.getElementById('rec-count').textContent = filteredRecords.length === window.state.records.length ? `${window.state.records.length}` : `${filteredRecords.length} من ${window.state.records.length}`;
       document.getElementById('dmg-count').textContent = window.state.damages.length;
 
       const rt = document.getElementById('records-tbody');
       rt.innerHTML = filteredRecords.length
         ? filteredRecords.map((r, i) => `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 ${isOverdueRecord(r) ? 'bg-rose-50/50' : ''}">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${r.name}</td>
             <td class="p-2.5">${r.idNum}</td>
             <td class="p-2.5">${r.phone}</td>
-            <td class="p-2.5">${r.job}</td>
+            <td class="p-2.5 ${isOverdueRecord(r) ? 'text-rose-700 font-black' : ''}">${r.job}</td>
+            <td class="p-2.5">${r.serial && r.serial !== '-' ? `<button onclick="openSerialHistoryModal('${String(r.serial).replace(/'/g, "\\'")}')" class="font-bold text-indigo-700 hover:underline bg-indigo-50 px-2 py-0.5 rounded-lg" title="عرض تاريخ السماعة">${r.serial}</button>` : '-'}</td>
             <td class="p-2.5">${r.sector}</td>
             <td class="p-2.5">${r.reason}</td>
             <td class="p-2.5">${r.empShift}</td>
             <td class="p-2.5">${r.date}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
-              <button onclick="openEditRecordModal(${r.id})" title="تعديل السجل" class="text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
-                <i class="fa-solid fa-pen"></i> تعديل
-              </button>
-              <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
-                <i class="fa-solid fa-rotate-left"></i> إرجاع
-              </button>
-              <button onclick="returnHandoverRecord(${r.id}, 'broken')" title="إرجاع كمعطلة" class="text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded-lg font-bold ml-1 transition">
-                <i class="fa-solid fa-screwdriver-wrench"></i> معطلة
-              </button>
-              <button onclick="deleteRecord(${r.id})" title="حذف السجل" class="text-rose-600 hover:text-rose-800 px-1.5 py-1 transition">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+              <button onclick="openEditRecordModal(${r.id})" title="تعديل السجل" class="text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg font-bold ml-1 transition"><i class="fa-solid fa-pen"></i> تعديل</button>
+              <button onclick="returnHandoverRecord(${r.id}, 'available')" title="إرجاع للمتاح" class="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg font-bold ml-1 transition"><i class="fa-solid fa-rotate-left"></i> إرجاع</button>
+              <button onclick="returnHandoverRecord(${r.id}, 'broken')" title="إرجاع كمعطلة" class="text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded-lg font-bold ml-1 transition"><i class="fa-solid fa-screwdriver-wrench"></i> معطلة</button>
+              ${window.isAdmin ? `<button onclick="deleteRecord(${r.id})" title="حذف السجل" class="text-rose-600 hover:text-rose-800 px-1.5 py-1 transition"><i class="fa-solid fa-trash"></i></button>` : ''}
             </td>
           </tr>`).join('')
-        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد سجلات مطابقة للبحث أو الفلترة</td></tr>`;
+        : `<tr><td colspan="11" class="p-6 text-center text-slate-400">لا توجد سجلات مطابقة للبحث أو الفلترة</td></tr>`;
 
       const dt = document.getElementById('damages-tbody');
       dt.innerHTML = window.state.damages.length
@@ -2015,10 +1873,10 @@
             <td class="p-2.5">${d.idNum}</td>
             <td class="p-2.5">${d.job}</td>
             <td class="p-2.5">${d.sector}</td>
-            <td class="p-2.5">${d.serial}</td>
+            <td class="p-2.5">${d.serial && d.serial !== '-' ? `<button onclick="openSerialHistoryModal('${String(d.serial).replace(/'/g, "\\'")}')" class="font-bold text-rose-700 hover:underline bg-rose-50 px-2 py-0.5 rounded-lg" title="عرض تاريخ السماعة">${d.serial}</button>` : '-'}</td>
             <td class="p-2.5">${d.empShift}</td>
             <td class="p-2.5">${d.date}</td>
-            <td class="p-2.5 text-center"><button onclick="deleteDamage(${d.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+            <td class="p-2.5 text-center">${window.isAdmin ? `<button onclick="deleteDamage(${d.id})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}</td>
           </tr>`).join('')
         : `<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد تقارير تلفيات مسجلة بعد</td></tr>`;
     }
@@ -2026,13 +1884,8 @@
     function deleteRecord(id) {
       const target = window.state.records.find(r => r.id === id);
       window.state.records = window.state.records.filter(r => r.id !== id);
-      if (target) {
-        addAuditLog('حذف سجل', `تم حذف سجل التسليم الخاص بـ (${target.name}) — سيريال: ${target.serial || '-'}`);
-      }
-      saveState();
-      renderRecords();
-      updateDashboard();
-      showToast('تم حذف سجل التسليم', 'info');
+      if (target) addAuditLog('حذف سجل', `تم حذف سجل التسليم الخاص بـ (${target.name}) — سيريال: ${target.serial || '-'}`);
+      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف سجل التسليم', 'info');
     }
 
     function openEditRecordModal(id) {
@@ -2050,9 +1903,7 @@
       document.getElementById('edit-record-modal').classList.remove('hidden');
     }
 
-    function closeEditRecordModal() {
-      document.getElementById('edit-record-modal').classList.add('hidden');
-    }
+    function closeEditRecordModal() { document.getElementById('edit-record-modal').classList.add('hidden'); }
 
     function saveEditedRecord() {
       const id = Number(document.getElementById('edit-rec-id').value);
@@ -2072,51 +1923,26 @@
       };
       window.state.records[idx] = updated;
       addAuditLog('تعديل سجل', `تم تعديل بيانات (${updated.name}) — الوظيفة/ملاحظة: ${updated.job} | السيريال: ${updated.serial}`);
-      saveState();
-      closeEditRecordModal();
-      renderRecords();
-      updateDashboard();
-      showToast('تم حفظ تعديلات السجل بنجاح', 'success');
+      saveState(); closeEditRecordModal(); renderRecords(); updateDashboard(); showToast('تم حفظ تعديلات السجل بنجاح', 'success');
     }
 
-    // Proposal 2: Return handover record & move to returnedArchive automatically
     function returnHandoverRecord(id, returnType = 'available') {
       const target = window.state.records.find(r => r.id === id);
       if (!target) return;
       window.state.records = window.state.records.filter(r => r.id !== id);
       if (!Array.isArray(window.state.returnedArchive)) window.state.returnedArchive = [];
-
-      const archivedItem = {
-        ...target,
-        archivedId: Date.now(),
-        returnDate: getTodayISO(),
-        returnStatus: returnType === 'broken' ? 'معطلة' : 'سليمة'
-      };
-      window.state.returnedArchive.unshift(archivedItem);
+      window.state.returnedArchive.unshift({ ...target, archivedId: Date.now(), returnDate: getTodayISO(), returnStatus: returnType === 'broken' ? 'معطلة' : 'سليمة' });
 
       if (returnType === 'broken') {
         window.state.broken = (Number(window.state.broken) || 0) + 1;
-        window.state.damages.unshift({
-          id: Date.now() + 1,
-          name: target.name,
-          idNum: target.idNum,
-          phone: target.phone,
-          job: target.job,
-          sector: target.sector,
-          serial: target.serial || '-',
-          empShift: target.empShift,
-          date: getTodayISO()
-        });
+        window.state.damages.unshift({ id: Date.now() + 1, name: target.name, idNum: target.idNum, phone: target.phone, job: target.job, sector: target.sector, serial: target.serial || '-', empShift: target.empShift, date: getTodayISO() });
         addAuditLog('إرجاع معطل', `نقل عهدة (${target.name}) للأرشيف كمعطلة وزيادة رصيد المعطل`);
         showToast(`تم نقل عهدة (${target.name}) إلى الأرشيف كسماعة معطلة`, 'warn');
       } else {
         addAuditLog('إرجاع سليم', `نقل عهدة (${target.name}) للأرشيف كسليمة وإعادتها للمتاح`);
         showToast(`تم نقل عهدة (${target.name}) إلى أرشيف المُرجَعات كسليمة`, 'success');
       }
-
-      saveState();
-      renderRecords();
-      updateDashboard();
+      saveState(); renderRecords(); updateDashboard();
     }
 
     function renderArchive() {
@@ -2134,16 +1960,8 @@
             <td class="p-2.5 font-bold">${item.serial || '-'}</td>
             <td class="p-2.5">${item.date || '-'}</td>
             <td class="p-2.5 font-bold text-slate-700">${item.returnDate || '-'}</td>
-            <td class="p-2.5 text-center">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${item.returnStatus || 'سليمة'}
-              </span>
-            </td>
-            <td class="p-2.5 text-center">
-              <button onclick="deleteArchivedItem(${item.archivedId || item.id})" class="text-rose-600 hover:text-rose-800" title="حذف من الأرشيف">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </td>
+            <td class="p-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${item.returnStatus || 'سليمة'}</span></td>
+            <td class="p-2.5 text-center">${window.isAdmin ? `<button onclick="deleteArchivedItem(${item.archivedId || item.id})" class="text-rose-600 hover:text-rose-800" title="حذف من الأرشيف"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}</td>
           </tr>`).join('')
         : `<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد سماعات مُرجَعة في الأرشيف بعد</td></tr>`;
     }
@@ -2152,12 +1970,8 @@
       if (!Array.isArray(window.state.returnedArchive)) return;
       const target = window.state.returnedArchive.find(x => (x.archivedId || x.id) === archivedId);
       window.state.returnedArchive = window.state.returnedArchive.filter(x => (x.archivedId || x.id) !== archivedId);
-      if (target) {
-        addAuditLog('حذف من الأرشيف', `تم حذف السجل المؤرشف للموظف (${target.name})`);
-      }
-      saveState();
-      renderArchive();
-      showToast('تم حذف السجل من الأرشيف', 'info');
+      if (target) addAuditLog('حذف من الأرشيف', `تم حذف السجل المؤرشف للموظف (${target.name})`);
+      saveState(); renderArchive(); showToast('تم حذف السجل من الأرشيف', 'info');
     }
 
     function renderAuditLog() {
@@ -2170,46 +1984,26 @@
           <tr class="hover:bg-indigo-50/40">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 text-slate-600 whitespace-nowrap">${log.timestamp}</td>
-            <td class="p-2.5">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${log.action}</span>
-            </td>
+            <td class="p-2.5"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${log.action}</span></td>
             <td class="p-2.5 font-bold text-slate-800">${log.details}</td>
           </tr>`).join('')
         : `<tr><td colspan="4" class="p-6 text-center text-slate-400">لا توجد أحداث مسجلة في سجل التعديلات بعد</td></tr>`;
     }
 
-    function clearAuditLog() {
-      window.state.auditLog = [];
-      saveState();
-      renderAuditLog();
-      showToast('تم مسح سجل الأحداث', 'info');
-    }
+    function clearAuditLog() { window.state.auditLog = []; saveState(); renderAuditLog(); showToast('تم مسح سجل الأحداث', 'info'); }
 
     function deleteDamage(id) {
       const target = window.state.damages.find(d => d.id === id);
       window.state.damages = window.state.damages.filter(d => d.id !== id);
-      if (target) {
-        addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف الخاص بـ (${target.name})`);
-      }
-      saveState();
-      renderRecords();
-      updateDashboard();
-      showToast('تم حذف تقرير التلفيات', 'info');
+      if (target) addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف الخاص بـ (${target.name})`);
+      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف تقرير التلفيات', 'info');
     }
 
     function buildReportText(recipient = null) {
       const c = getCounts();
       const today = getTodayAR();
-
       let addresseeLine = 'مقدم إلى : إدارة العمليات والرقابة';
-      if (recipient) {
-        if (recipient.role === 'غرفة التحكم') {
-          addresseeLine = 'مقدم إلى : غرفة التحكم (Control Room)';
-        } else {
-          addresseeLine = `مقدم إلى السيد ${recipient.role} : ${recipient.name}`;
-        }
-      }
-
+      if (recipient) addresseeLine = recipient.role === 'غرفة التحكم' ? 'مقدم إلى : غرفة التحكم (Control Room)' : `مقدم إلى السيد ${recipient.role} : ${recipient.name}`;
       return [
         `*تقرير حالة السماعات اللاسلكية — City Centre Almaza & G4S*`,
         `التاريخ: ${today}`,
@@ -2230,13 +2024,11 @@
       const clean = phone.replace(/\D/g, '');
       const intl = clean.startsWith('0') ? '2' + clean : clean;
       const recipient = OFFICIAL_CONTACTS.find(c => c.phone.replace(/\D/g, '') === clean) || null;
-      const url = `https://wa.me/${intl}?text=${encodeURIComponent(buildReportText(recipient))}`;
-      window.open(url, '_blank');
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(buildReportText(recipient))}`, '_blank');
     }
 
     function renderWhatsAppContacts() {
-      const grid = document.getElementById('wa-contacts-grid');
-      grid.innerHTML = OFFICIAL_CONTACTS.map(c => `
+      document.getElementById('wa-contacts-grid').innerHTML = OFFICIAL_CONTACTS.map(c => `
         <div class="border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3 bg-slate-50/70">
           <div>
             <div class="text-[11px] font-bold text-emerald-700">${c.role}</div>
@@ -2251,8 +2043,7 @@
 
     function openQuickWAModal() {
       if (!window.isAdmin) { showToast('هذه الميزة متاحة للأدمن فقط', 'warn'); return; }
-      const list = document.getElementById('wa-modal-list');
-      list.innerHTML = OFFICIAL_CONTACTS.map(c => `
+      document.getElementById('wa-modal-list').innerHTML = OFFICIAL_CONTACTS.map(c => `
         <button onclick="sendWA('${c.phone}')" class="w-full flex items-center justify-between border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 rounded-xl p-3 text-right transition">
           <div>
             <div class="text-xs font-black text-slate-900">${c.role} — ${c.name}</div>
@@ -2263,44 +2054,25 @@
       document.getElementById('wa-modal').classList.remove('hidden');
     }
 
-    function closeQuickWAModal() {
-      document.getElementById('wa-modal').classList.add('hidden');
-    }
+    function closeQuickWAModal() { document.getElementById('wa-modal').classList.add('hidden'); }
 
     function saveInventoryConfig() {
-      const oldBroken = window.state.broken;
-      const oldLost = window.state.lost;
-      const oldTotal = window.state.total;
+      const oldBroken = window.state.broken, oldLost = window.state.lost, oldTotal = window.state.total;
       window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
       window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
       window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
       window.state.lowStockThreshold = Math.max(0, Number(document.getElementById('cfg-low-threshold')?.value) || 0);
       addAuditLog('تعديل الأرصدة', `الإجمالي: ${oldTotal}→${window.state.total} | المعطل: ${oldBroken}→${window.state.broken} | المفقود: ${oldLost}→${window.state.lost}`);
-      saveState();
-      updateDashboard();
-      showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
+      saveState(); updateDashboard(); showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
     }
 
-    // Proposal 4: Full JSON Backup Export & Import
     function exportFullBackupJSON() {
       try {
-        const payload = {
-          app: 'almaza-headsets',
-          exportedAt: new Date().toISOString(),
-          state: window.state
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const blob = new Blob([JSON.stringify({ app: 'almaza-headsets', exportedAt: new Date().toISOString(), state: window.state }, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = url; a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url);
         showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('تعذّر تصدير النسخة الاحتياطية', 'error');
-      }
+      } catch (e) { showToast('تعذّر تصدير النسخة الاحتياطية', 'error'); }
     }
 
     function importFullBackupJSON(event) {
@@ -2312,8 +2084,7 @@
           const parsed = JSON.parse(String(e.target.result || '{}'));
           const restored = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
           if (!restored || typeof restored !== 'object' || (!Array.isArray(restored.records) && typeof restored.total === 'undefined')) {
-            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
-            return;
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error'); return;
           }
           window.state = {
             ...window.state,
@@ -2325,169 +2096,90 @@
             auditLog: Array.isArray(restored.auditLog) ? restored.auditLog : []
           };
           addAuditLog('استعادة نسخة', 'تمت استعادة نسخة احتياطية كاملة (JSON)');
-          saveState();
-          applyLogos();
-          updateDashboard();
-          renderRecords();
+          saveState(); applyLogos(); updateDashboard(); renderRecords();
           showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
         } catch (err) {
-          console.error(err);
           showToast('تعذّر قراءة ملف JSON', 'error');
-        } finally {
-          event.target.value = '';
-        }
+        } finally { event.target.value = ''; }
       };
       reader.readAsText(file);
     }
 
     function saveSecurityConfig() {
       const p = document.getElementById('cfg-pin').value.trim();
-      if (p) {
-        window.state.pin = p;
-        saveState();
-        showToast('تم حفظ رمز الـ PIN الجديد', 'success');
-      } else {
-        showToast('يرجى إدخال رمز PIN صالح', 'warn');
-      }
+      const sp = document.getElementById('cfg-supervisor-pin')?.value.trim();
+      if (p) { window.state.pin = p; if (sp) window.state.supervisorPin = sp; saveState(); showToast('تم حفظ رموز الدخول (الأدمن والمشرف) بنجاح', 'success'); }
+      else showToast('يرجى إدخال رمز PIN صالح للأدمن', 'warn');
     }
 
     function saveFirebaseURL() {
       window.state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
-      saveState();
-      showToast('تم حفظ رابط Firebase الإضافي', 'success');
+      saveState(); showToast('تم حفظ رابط Firebase الإضافي', 'success');
     }
 
     async function syncWithFirebase() {
-      if (typeof window.fbSyncNow === 'function') {
-        await window.fbSyncNow(window.state);
-      }
+      if (typeof window.fbSyncNow === 'function') await window.fbSyncNow(window.state);
       if (window.state.firebaseUrl) {
         try {
-          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(window.state)
-          });
+          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(window.state) });
           showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح', 'success');
-        } catch (e) {
-          showToast('فشلت المزامنة مع رابط Firebase الإضافي', 'error');
-        }
+        } catch (e) { showToast('فشلت المزامنة مع رابط Firebase الإضافي', 'error'); }
       }
     }
 
-    // ==================== ISOLATED A4 PRINT ====================
     function printElementDirect(elementId, title) {
       const el = document.getElementById(elementId);
       if (!el) return;
       const iframe = document.createElement('iframe');
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
       document.body.appendChild(iframe);
-
       const doc = iframe.contentWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title>
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
         <script src="https://cdn.tailwindcss.com"><\/script>
-        <style>
-          @page { size: A4 portrait; margin: 6mm; }
-          * { font-family: 'Cairo', Tahoma, sans-serif; box-sizing: border-box; }
-          body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .a4-paper { width: 100% !important; border: none !important; box-shadow: none !important; padding: 4mm !important; min-height: auto !important; }
-        </style></head><body>${el.outerHTML}</body></html>`);
+        <style>@page{size:A4 portrait;margin:6mm;}*{font-family:'Cairo',Tahoma,sans-serif;box-sizing:border-box;}body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.a4-paper{width:100%!important;border:none!important;box-shadow:none!important;padding:4mm!important;min-height:auto!important;}</style></head><body>${el.outerHTML}</body></html>`);
       doc.close();
-      setTimeout(() => {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-        setTimeout(() => iframe.remove(), 1200);
-      }, 700);
+      setTimeout(() => { iframe.contentWindow.focus(); iframe.contentWindow.print(); setTimeout(() => iframe.remove(), 1200); }, 700);
     }
 
-    // ==================== HIGH-DPI PDF EXPORT (html-to-image + jsPDF) ====================
     async function getCairoFontEmbedCSS() {
       if (cairoFontCache) return cairoFontCache;
-      try {
-        const res = await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
-        if (res.ok) {
-          cairoFontCache = await res.text();
-          return cairoFontCache;
-        }
-      } catch (e) {}
+      try { const res = await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap'); if (res.ok) { cairoFontCache = await res.text(); return cairoFontCache; } } catch (e) {}
       return null;
     }
 
     async function renderElementToPDF(element, filename) {
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = pdf.internal.pageSize.getHeight();
-
+      const pdfW = pdf.internal.pageSize.getWidth(), pdfH = pdf.internal.pageSize.getHeight();
       const clone = element.cloneNode(true);
-      clone.style.position = 'static';
-      clone.style.left = 'auto';
-      clone.style.top = 'auto';
-      clone.style.transform = 'none';
-      clone.style.margin = '0';
-      clone.style.boxShadow = 'none';
-      clone.style.width = '794px';
-      clone.style.maxWidth = '794px';
-      clone.style.background = '#ffffff';
+      clone.style.cssText += ';position:static;left:auto;top:auto;transform:none;margin:0;box-shadow:none;width:794px;max-width:794px;background:#ffffff;';
       clone.querySelectorAll('img').forEach(img => {
         const isHidden = img.classList.contains('hidden') || img.style.display === 'none';
         const isLocalBroken = !img.src || (!img.src.startsWith('data:') && !img.complete);
         if (isHidden || isLocalBroken || img.naturalWidth === 0) {
-          img.removeAttribute('src');
-          img.style.display = 'none';
-          if (img.nextElementSibling) {
-            img.nextElementSibling.style.display = 'flex';
-            img.nextElementSibling.classList.remove('hidden');
-          }
+          img.removeAttribute('src'); img.style.display = 'none';
+          if (img.nextElementSibling) { img.nextElementSibling.style.display = 'flex'; img.nextElementSibling.classList.remove('hidden'); }
         }
       });
 
       const wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#fff;z-index:-9999;opacity:0;pointer-events:none;';
-      wrapper.appendChild(clone);
-      document.body.appendChild(wrapper);
+      wrapper.appendChild(clone); document.body.appendChild(wrapper);
 
       let dataUrl;
       try {
-        const baseOpts = {
-          pixelRatio: 2,
-          backgroundColor: '#ffffff',
-          cacheBust: false,
-          width: 794,
-          style: { position: 'static', left: 'auto', top: 'auto', transform: 'none', margin: '0', opacity: '1' },
-          filter: (node) => {
-            if (node && node.tagName === 'IMG') {
-              const s = node.getAttribute('src') || '';
-              if (!s || node.style.display === 'none' || node.classList.contains('hidden')) return false;
-            }
-            return true;
-          }
-        };
-
+        const baseOpts = { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, width: 794, style: { position: 'static', left: 'auto', top: 'auto', transform: 'none', margin: '0', opacity: '1' }, filter: (node) => !(node && node.tagName === 'IMG' && (!node.getAttribute('src') || node.style.display === 'none' || node.classList.contains('hidden'))) };
         const fontEmbedCSS = await getCairoFontEmbedCSS();
-        try {
-          dataUrl = await htmlToImage.toPng(clone, fontEmbedCSS ? { ...baseOpts, fontEmbedCSS } : { ...baseOpts, skipFonts: true });
-        } catch (firstErr) {
-          console.warn('PDF export retrying with skipFonts:true', firstErr);
-          dataUrl = await htmlToImage.toPng(clone, { ...baseOpts, skipFonts: true });
-        }
-      } finally {
-        wrapper.remove();
-      }
+        try { dataUrl = await htmlToImage.toPng(clone, fontEmbedCSS ? { ...baseOpts, fontEmbedCSS } : { ...baseOpts, skipFonts: true }); }
+        catch (firstErr) { dataUrl = await htmlToImage.toPng(clone, { ...baseOpts, skipFonts: true }); }
+      } finally { wrapper.remove(); }
 
-      const img = new Image();
-      img.src = dataUrl;
+      const img = new Image(); img.src = dataUrl;
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
       const ratio = Math.min((pdfW - 10) / img.width, (pdfH - 10) / img.height);
-      const w = img.width * ratio;
-      const h = img.height * ratio;
+      const w = img.width * ratio, h = img.height * ratio;
       pdf.addImage(dataUrl, 'PNG', (pdfW - w) / 2, 5, w, h);
       pdf.save(`${filename}.pdf`);
     }
@@ -2500,7 +2192,6 @@
         await renderElementToPDF(el, filename);
         showToast('تم تحميل ملف PDF بنجاح', 'success');
       } catch (e) {
-        console.error('PDF Export Error:', e);
         showToast('تعذّر التحويل المباشر من المتصفح — تم فتح نافذة حفظ PDF (A4)', 'warn');
         printElementDirect(elementId, filename);
       }
@@ -2512,9 +2203,7 @@
       temp.dir = 'rtl';
       temp.style.cssText = 'width:794px;background:#fff;padding:30px;font-family:Cairo,sans-serif;color:#0f172a;box-sizing:border-box;';
       temp.innerHTML = `
-        <div style="text-align:center;font-size:13px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:16px;">
-          مقدم إلى السيد مدير الموقع : أحمد حسن
-        </div>
+        <div style="text-align:center;font-size:13px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:16px;">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
         <h2 style="text-align:center;font-size:22px;font-weight:900;margin-bottom:4px;">التقرير الإحصائي لحالة السماعات اللاسلكية</h2>
         <div style="text-align:center;font-size:12px;color:#475569;margin-bottom:20px;">City Centre Almaza &amp; G4S | التاريخ: ${getTodayAR()}</div>
         <table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center;">
@@ -2528,150 +2217,55 @@
             <tr style="background:#fff1f2;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">السماعات المفقودة</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#be123c;">${c.lost}</td></tr>
           </tbody>
         </table>
-        <div style="margin-top:30px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:11px;color:#475569;font-weight:700;">
-          جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia
-        </div>`;
+        <div style="margin-top:30px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:11px;color:#475569;font-weight:700;">جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia</div>`;
       try {
         showToast('جاري تجهيز التقرير الإحصائي PDF...', 'info');
         await renderElementToPDF(temp, 'تقرير_احصائي_السماعات');
         showToast('تم تحميل التقرير الإحصائي PDF', 'success');
-      } catch (e) {
-        console.error('Summary PDF Export Error:', e);
-        showToast('حدث خطأ أثناء تصدير التقرير الإحصائي PDF', 'error');
-      }
+      } catch (e) { showToast('حدث خطأ أثناء تصدير التقرير الإحصائي PDF', 'error'); }
     }
 
-    // ==================== PROFESSIONAL TABLE-BASED WORD EXPORT (.doc) ====================
     function downloadWord(type) {
       const isDmg = type === 'damage';
       const today = getTodayAR();
       const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
       const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
-      const headerBannerBg = isDmg ? '#fff1f2' : '#f1f5f9';
-      const headerBannerBorder = isDmg ? '#fda4af' : '#cbd5e1';
-      const headerBannerColor = isDmg ? '#9f1239' : '#1e293b';
+      const logoTag = (src, alt) => src && src.startsWith('data:') ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;" alt="${alt}" />` : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
+      const commonHeader = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;"><tr><td align="center" style="background-color:${isDmg ? '#fff1f2' : '#f1f5f9'};border:1pt solid ${isDmg ? '#fda4af' : '#cbd5e1'};padding:5pt 8pt;font-size:10pt;font-weight:bold;color:${isDmg ? '#9f1239' : '#1e293b'};">مقدم إلى السيد مدير الموقع : أحمد حسن</td></tr></table><table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1.5pt solid #0f172a;margin-bottom:8pt;"><tr><td width="30%" align="right" style="border-left:1pt solid #cbd5e1;vertical-align:middle;">${logoTag(ccaSrc, 'CCA ALMAZA')}<br><b style="font-size:9pt;">City Centre Almaza</b></td><td width="40%" align="center" style="vertical-align:middle;"><b style="font-size:13pt;text-decoration:underline;color:${isDmg ? '#9f1239' : '#0f172a'};">${isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة'}</b><br><span style="font-size:9pt;color:#475569;">التاريخ: ${today}</span></td><td width="30%" align="left" style="border-right:1pt solid #cbd5e1;vertical-align:middle;">${logoTag(g4sSrc, 'G4S')}<br><b style="font-size:9pt;color:#e11d48;">G4S Security</b><br><span style="font-size:8pt;color:#64748b;">غرفة التحكم</span></td></tr></table>`;
+      const sigTable = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;margin-top:8pt;font-size:8.5pt;"><tr><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مسؤول المعدات الأمنية</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مشرف القطاع</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير / مشرف غرفة التحكم</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير الموقع / العمليات</b><br><br>التوقيع: ...............</td></tr></table><table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8pt;border-top:1pt solid #94a3b8;"><tr><td align="center" style="font-size:8pt;color:#475569;font-weight:bold;">جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia</td></tr></table>`;
 
-      const logoTag = (src, alt) => src && src.startsWith('data:')
-        ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;" alt="${alt}" />`
-        : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
-
-      const commonHeader = `
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;">
-          <tr>
-            <td align="center" style="background-color:${headerBannerBg};border:1pt solid ${headerBannerBorder};padding:5pt 8pt;font-size:10pt;font-weight:bold;color:${headerBannerColor};">
-              مقدم إلى السيد مدير الموقع : أحمد حسن
-            </td>
-          </tr>
-        </table>
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1.5pt solid #0f172a;margin-bottom:8pt;">
-          <tr>
-            <td width="30%" align="right" style="border-left:1pt solid #cbd5e1;vertical-align:middle;">
-              ${logoTag(ccaSrc, 'CCA ALMAZA')}<br><b style="font-size:9pt;">City Centre Almaza</b>
-            </td>
-            <td width="40%" align="center" style="vertical-align:middle;">
-              <b style="font-size:13pt;text-decoration:underline;color:${isDmg ? '#9f1239' : '#0f172a'};">${isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة'}</b><br>
-              <span style="font-size:9pt;color:#475569;">التاريخ: ${today}</span>
-            </td>
-            <td width="30%" align="left" style="border-right:1pt solid #cbd5e1;vertical-align:middle;">
-              ${logoTag(g4sSrc, 'G4S')}<br><b style="font-size:9pt;color:#e11d48;">G4S Security</b><br><span style="font-size:8pt;color:#64748b;">غرفة التحكم</span>
-            </td>
-          </tr>
-        </table>`;
-
-      const sigTable = `
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;margin-top:8pt;font-size:8.5pt;">
-          <tr>
-            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مسؤول المعدات الأمنية</b><br><br>التوقيع: ...............</td>
-            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مشرف القطاع</b><br><br>التوقيع: ...............</td>
-            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير / مشرف غرفة التحكم</b><br><br>التوقيع: ...............</td>
-            <td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير الموقع / العمليات</b><br><br>التوقيع: ...............</td>
-          </tr>
-        </table>
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8pt;border-top:1pt solid #94a3b8;">
-          <tr><td align="center" style="font-size:8pt;color:#475569;font-weight:bold;">جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia</td></tr>
-        </table>`;
-
-      let bodyHTML = '';
-      let fileName = '';
+      let bodyHTML = '', fileName = isDmg ? 'تقرير_تلفيات_سماعة.doc' : 'إقرار_تسليم_سماعة.doc';
       if (!isDmg) {
         const name = document.getElementById('dec-name').value.trim() || '........................';
-        const idNum = document.getElementById('dec-id').value.trim() || '........................';
-        const phone = document.getElementById('dec-phone').value.trim() || '........................';
-        const job = document.getElementById('dec-job').value.trim() || '........................';
-        const sector = document.getElementById('dec-sector').value;
-        const reason = document.getElementById('dec-reason').value;
-        const hireDate = document.getElementById('dec-hire-date').value || '----/--/--';
-        const empShift = document.getElementById('dec-emp-shift').value;
-        const hireRow = reason === 'تعيين جديد' ? `<tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">تاريخ التعيين</td><td style="border:1pt solid #334155;padding:4pt;">${hireDate}</td></tr>` : '';
-        bodyHTML = `
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
-            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${idNum}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${phone}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${job}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${sector}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${reason}</td></tr>
-            ${hireRow}
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${empShift}</td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:8pt;font-size:9pt;line-height:1.5;">
-            <tr><td>
-              <p style="margin:0 0 4pt 0;">أقرّ أنا الموقع أدناه / <b><u>${name}</u></b>، بأنني قد استلمت من <b>غرفة التحكم</b> سماعة لاسلكية (عهدة شخصية) سليمة وصالحة للاستخدام، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية.</p>
-              <p style="margin:0 0 4pt 0;">وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها؛ وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام، فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.</p>
-              <p style="margin:0;"><b>وهذا إقرار وتعهد مني بذلك أمام الإدارة.</b></p>
-            </td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:9pt;text-align:center;">
-            <tr style="background:#f1f5f9;"><th width="40%" style="border:1pt solid #334155;">الاسم (تلقائي)</th><th width="40%" style="border:1pt solid #334155;">التوقيع</th><th width="20%" style="border:1pt solid #334155;">التاريخ</th></tr>
-            <tr><td style="border:1pt solid #334155;padding:7pt;font-weight:bold;">${name}</td><td style="border:1pt solid #334155;padding:7pt;color:#64748b;">........................</td><td style="border:1pt solid #334155;padding:7pt;font-weight:bold;">${today}</td></tr>
-          </table>`;
-        fileName = 'إقرار_تسليم_سماعة.doc';
+        bodyHTML = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
+          <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-id').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-phone').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-job').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-sector').value}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-reason').value}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-emp-shift').value}</td></tr>
+        </table>`;
       } else {
         const name = document.getElementById('dmg-name').value.trim() || '........................';
-        const idNum = document.getElementById('dmg-id').value.trim() || '........................';
-        const phone = document.getElementById('dmg-phone').value.trim() || '........................';
-        const job = document.getElementById('dmg-job').value.trim() || '........................';
-        const sector = document.getElementById('dmg-sector').value;
-        const serial = document.getElementById('dmg-serial').value.trim() || '........................';
-        const empShift = document.getElementById('dmg-emp-shift').value;
-        bodyHTML = `
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt solid #fda4af;background:#fff1f2;margin-bottom:8pt;font-size:9pt;">
-            <tr><td>بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.</td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
-            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${idNum}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${phone}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${job}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${sector}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt;">${serial}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${empShift}</td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;margin-bottom:8pt;">
-            <tr><td><b style="color:#9f1239;font-size:9.5pt;">سبب التلف (يُكتب يدوياً):</b><br><br>__________________________________________________________________<br><br>__________________________________________________________________<br><br>__________________________________________________________________</td></tr>
-          </table>`;
-        fileName = 'تقرير_تلفيات_سماعة.doc';
+        bodyHTML = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
+          <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-id').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-phone').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-job').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-sector').value}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-serial').value.trim() || '........................'}</td></tr>
+          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-emp-shift').value}</td></tr>
+        </table>`;
       }
 
-      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
-        <head><meta charset="utf-8"><style>
-          @page { size: A4 portrait; margin: 1.1cm; }
-          body { font-family: 'Cairo', Tahoma, Arial, sans-serif; direction: rtl; color: #0f172a; }
-          table { table-layout: fixed; }
-        </style></head>
-        <body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
-
+      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1.1cm;}body{font-family:'Cairo',Tahoma,Arial,sans-serif;direction:rtl;color:#0f172a;}table{table-layout:fixed;}</style></head><body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
       const blob = new Blob(['\ufeff', fullHTML], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
       showToast(`تم تحميل ملف Word (${fileName})`, 'success');
     }
 
-    // ==================== PROFESSIONAL MONTHLY EXCEL EXPORT (ExcelJS + Live Formulas) ====================
     async function exportMonthlyExcel() {
       if (!window.isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
       try {
@@ -2681,55 +2275,23 @@
         const monthName = new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
         const wb = new ExcelJS.Workbook();
         wb.creator = 'Mr. Abanoub Elia';
-
-        const thinBorder = {
-          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-        };
+        const thinBorder = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
 
         const styleHeaderBanner = (ws, colCount, title, subtitle, meta) => {
           ws.views = [{ rightToLeft: true }];
           ws.mergeCells(1, 1, 1, colCount);
-          const r1 = ws.getCell(1, 1);
-          r1.value = title;
-          r1.font = { name: 'Cairo', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
-          r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-          r1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          ws.getRow(1).height = 34;
-
+          const r1 = ws.getCell(1, 1); r1.value = title; r1.font = { name: 'Cairo', size: 15, bold: true, color: { argb: 'FFFFFFFF' } }; r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; r1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(1).height = 34;
           ws.mergeCells(2, 1, 2, colCount);
-          const r2 = ws.getCell(2, 1);
-          r2.value = subtitle;
-          r2.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF1E293B' } };
-          r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-          r2.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          ws.getRow(2).height = 24;
-
+          const r2 = ws.getCell(2, 1); r2.value = subtitle; r2.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF1E293B' } }; r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; r2.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(2).height = 24;
           ws.mergeCells(3, 1, 3, colCount);
-          const r3 = ws.getCell(3, 1);
-          r3.value = meta;
-          r3.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF334155' } };
-          r3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-          r3.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          ws.getRow(3).height = 22;
+          const r3 = ws.getCell(3, 1); r3.value = meta; r3.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF334155' } }; r3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } }; r3.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(3).height = 22;
         };
 
-        // Sheet 1: Executive Summary
         const ws1 = wb.addWorksheet('الملخص الشهري');
         ws1.columns = [{ width: 38 }, { width: 22 }, { width: 24 }, { width: 32 }];
         styleHeaderBanner(ws1, 4, 'التقرير الشهري لحالة السماعات اللاسلكية — يوم (1) من كل شهر', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `City Centre Almaza & G4S Security Operations   |   عن شهر: ${monthName}   |   تاريخ الإصدار: ${today}`);
-
-        const hRow = ws1.getRow(5);
-        hRow.values = ['البيان', 'العدد', 'النسبة %', 'ملاحظات وحالة التشغيل'];
-        hRow.height = 26;
-        hRow.eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = thinBorder;
-        });
+        const hRow = ws1.getRow(5); hRow.values = ['البيان', 'العدد', 'النسبة %', 'ملاحظات وحالة التشغيل']; hRow.height = 26;
+        hRow.eachCell(cell => { cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
 
         const summaryRows = [
           { label: 'إجمالي السماعات بالموقع', val: c.total, pct: { formula: '1' }, note: 'الرصيد الكلي المعتمد', bg: 'FFE2E8F0', fg: 'FF0F172A' },
@@ -2739,132 +2301,29 @@
           { label: 'السماعات المعطلة', val: c.broken, pct: { formula: 'IF(B6>0,B10/B6,0)' }, note: 'خارج الخدمة / تحت الصيانة', bg: 'FFFEF3C7', fg: 'FF92400E' },
           { label: 'السماعات المفقودة', val: c.lost, pct: { formula: 'IF(B6>0,B11/B6,0)' }, note: 'مبلغ عنها وجاري المتابعة', bg: 'FFFFE4E6', fg: 'FF9F1239' }
         ];
-
         summaryRows.forEach((sr, idx) => {
-          const row = ws1.getRow(6 + idx);
-          row.values = [sr.label, sr.val, sr.pct, sr.note];
-          row.height = 24;
-          row.eachCell((cell, colNum) => {
-            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: sr.fg } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sr.bg } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = thinBorder;
-            if (colNum === 3) cell.numFmt = '0.0%';
-          });
+          const row = ws1.getRow(6 + idx); row.values = [sr.label, sr.val, sr.pct, sr.note]; row.height = 24;
+          row.eachCell((cell, colNum) => { cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: sr.fg } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sr.bg } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; if (colNum === 3) cell.numFmt = '0.0%'; });
         });
 
-        const checkRow = ws1.getRow(12);
-        checkRow.values = ['إجمالي التحقق (المتاح + المسلّم + المعطل + المفقود)', { formula: 'SUM(B7:B11)' }, { formula: 'IF(B6>0,B12/B6,0)' }, { formula: 'IF(B12=B6,"تطابق الرصيد تلقائي ✓","يوجد فرق يحتاج مراجعة")' }];
-        checkRow.height = 28;
-        checkRow.eachCell((cell, colNum) => {
-          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF0F172A' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = thinBorder;
-          if (colNum === 3) cell.numFmt = '0.0%';
-        });
-
-        // Signatures
-        ws1.mergeCells(14, 1, 14, 4);
-        const sHdr = ws1.getCell(14, 1);
-        sHdr.value = 'اعتمادات وتوقيعات التقرير الشهري';
-        sHdr.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-        sHdr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
-        sHdr.alignment = { horizontal: 'center', vertical: 'middle' };
-        ws1.getRow(14).height = 24;
-
-        const sigLabels = ['مسؤول المعدات الأمنية', 'مشرف القطاع', 'مدير / مشرف غرفة التحكم', 'مدير الموقع / العمليات'];
-        ws1.getRow(15).values = sigLabels;
-        ws1.getRow(15).height = 26;
-        ws1.getRow(15).eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 10, bold: true };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = thinBorder;
-        });
-
-        ws1.getRow(16).values = ['التوقيع: ...............', 'التوقيع: ...............', 'التوقيع: ...............', 'التوقيع: ...............'];
-        ws1.getRow(16).height = 38;
-        ws1.getRow(16).eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
-          cell.alignment = { horizontal: 'center', vertical: 'bottom', wrapText: true };
-          cell.border = thinBorder;
-        });
-
-        ws1.mergeCells(18, 1, 18, 4);
-        const fCell = ws1.getCell(18, 1);
-        fCell.value = 'جميع حقوق الملكية الفكرية محفوظة | Idea and creation by Mr. Abanoub Elia';
-        fCell.font = { name: 'Cairo', size: 9, bold: true, color: { argb: 'FF475569' } };
-        fCell.alignment = { horizontal: 'center', vertical: 'middle' };
-
-        // Sheet 2: Handover Records
         const ws2 = wb.addWorksheet('سجل التسليمات');
         ws2.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 22 }, { width: 16 }, { width: 28 }, { width: 13 }, { width: 14 }];
         styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${window.state.records.length}   |   تاريخ الإصدار: ${today}`);
-
-        const r2h = ws2.getRow(5);
-        r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم'];
-        r2h.height = 26;
-        r2h.eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = thinBorder;
-        });
-
+        const r2h = ws2.getRow(5); r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم']; r2h.height = 26;
+        r2h.eachCell(cell => { cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
         window.state.records.forEach((r, i) => {
-          const row = ws2.getRow(6 + i);
-          row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date];
-          row.height = 22;
-          row.eachCell(cell => {
-            cell.font = { name: 'Cairo', size: 10 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = thinBorder;
-          });
-        });
-
-        // Sheet 3: Damage & Lost Log
-        const ws3 = wb.addWorksheet('سجل التلفيات والمفقودات');
-        ws3.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 22 }, { width: 14 }, { width: 28 }, { width: 14 }];
-        styleHeaderBanner(ws3, 8, 'سجل تقارير التلفيات والمفقودات', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `المعطل بالرصيد: ${c.broken}   |   المفقود بالرصيد: ${c.lost}   |   تقارير التلفيات المسجلة: ${window.state.damages.length}`);
-
-        const r3h = ws3.getRow(5);
-        r3h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'الوظيفة', 'القطاع', 'السيريال', 'وردية عمل الموظف', 'التاريخ'];
-        r3h.height = 26;
-        r3h.eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9F1239' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = thinBorder;
-        });
-
-        window.state.damages.forEach((d, i) => {
-          const row = ws3.getRow(6 + i);
-          row.values = [i + 1, d.name, d.idNum, d.job, d.sector, d.serial, d.empShift, d.date];
-          row.height = 22;
-          row.eachCell(cell => {
-            cell.font = { name: 'Cairo', size: 10 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = thinBorder;
-          });
+          const row = ws2.getRow(6 + i); row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date]; row.height = 22;
+          row.eachCell(cell => { cell.font = { name: 'Cairo', size: 10 }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
         });
 
         const buf = await wb.xlsx.writeBuffer();
         const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `التقرير_الشهري_للسماعات_${getTodayISO()}.xlsx`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = url; a.download = `التقرير_الشهري_للسماعات_${getTodayISO()}.xlsx`; a.click(); URL.revokeObjectURL(url);
         showToast('تم تحميل التقرير الشهري Excel بنجاح', 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error');
-      }
+      } catch (e) { showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error'); }
     }
 
-    // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyLogos();
@@ -2893,40 +2352,27 @@
     };
     const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : JSON.stringify(defaultFirebaseConfig);
 
-    let fbUser = null;
-    let stateDocRef = null;
-    let isRemoteUpdate = false;
+    let fbUser = null, stateDocRef = null, isRemoteUpdate = false;
 
     function setFbStatus(text, isOnline) {
       const badge = document.getElementById('fb-status-badge');
       if (!badge) return;
       badge.textContent = text;
-      badge.className = isOnline
-        ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full'
-        : 'text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
+      badge.className = isOnline ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full' : 'text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
     }
 
     async function initFirebase() {
       try {
-        const parsedConfig = JSON.parse(rawConfig);
-        const app = initializeApp(parsedConfig);
+        const app = initializeApp(JSON.parse(rawConfig));
         const auth = getAuth(app);
         const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+        else await signInAnonymously(auth);
         fbUser = auth.currentUser;
         stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
 
         onSnapshot(stateDocRef, (snap) => {
-          if (!snap.exists()) {
-            setFbStatus('متصل بالسحابة ✓', true);
-            return;
-          }
+          if (!snap.exists()) { setFbStatus('متصل بالسحابة ✓', true); return; }
           const remoteData = snap.data();
           if (!remoteData) return;
           isRemoteUpdate = true;
@@ -2939,58 +2385,26 @@
             returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
             auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || [])
           };
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
-          } catch (e) {}
-          applyLogos();
-          updateDashboard();
-          if (window.isAdmin) {
-            renderRecords();
-            renderArchive();
-            renderAuditLog();
-          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
+          applyLogos(); updateDashboard();
+          if (window.userRole) { renderRecords(); renderArchive(); }
+          if (window.isAdmin) renderAuditLog();
           setFbStatus('متصل بالسحابة ✓', true);
           isRemoteUpdate = false;
-        }, (err) => {
-          console.error('Firestore listener error:', err);
-          setFbStatus('غير متصل بالسحابة', false);
-        });
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        setFbStatus('غير متصل بالسحابة', false);
-      }
+        }, () => setFbStatus('غير متصل بالسحابة', false));
+      } catch (err) { setFbStatus('غير متصل بالسحابة', false); }
     }
 
     window.fbSaveState = async function(stateObj) {
       if (isRemoteUpdate || !stateDocRef || !fbUser) return;
-      try {
-        await setDoc(stateDocRef, {
-          ...stateObj,
-          updatedAt: Date.now()
-        }, { merge: true });
-        setFbStatus('متصل بالسحابة ✓', true);
-      } catch (err) {
-        console.error('Firestore save error:', err);
-        setFbStatus('خطأ في المزامنة', false);
-      }
+      try { await setDoc(stateDocRef, { ...stateObj, updatedAt: Date.now() }, { merge: true }); setFbStatus('متصل بالسحابة ✓', true); }
+      catch (err) { setFbStatus('خطأ في المزامنة', false); }
     };
 
     window.fbSyncNow = async function(stateObj) {
-      if (!stateDocRef || !fbUser) {
-        showToast('السحابة غير متصلة حالياً — تم الحفظ محلياً', 'warn');
-        return;
-      }
-      try {
-        await setDoc(stateDocRef, {
-          ...stateObj,
-          updatedAt: Date.now()
-        }, { merge: true });
-        setFbStatus('متصل بالسحابة ✓', true);
-        showToast('تمت المزامنة الفورية مع Firestore بنجاح', 'success');
-      } catch (err) {
-        console.error('Manual Firestore sync error:', err);
-        showToast('فشلت المزامنة الفورية مع Firestore', 'error');
-      }
+      if (!stateDocRef || !fbUser) { showToast('السحابة غير متصلة حالياً — تم الحفظ محلياً', 'warn'); return; }
+      try { await setDoc(stateDocRef, { ...stateObj, updatedAt: Date.now() }, { merge: true }); setFbStatus('متصل بالسحابة ✓', true); showToast('تمت المزامنة الفورية مع Firestore بنجاح', 'success'); }
+      catch (err) { showToast('فشلت المزامنة الفورية مع Firestore', 'error'); }
     };
 
     initFirebase();
