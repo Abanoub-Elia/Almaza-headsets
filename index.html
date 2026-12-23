@@ -2243,38 +2243,170 @@
     function downloadWord(type) {
       const isDmg = type === 'damage';
       const today = getTodayAR();
-      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO;
-      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO;
-      const logoTag = (src, alt) => src && src.startsWith('data:') ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;" alt="${alt}" />` : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
-      const commonHeader = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;"><tr><td align="center" style="background-color:${isDmg ? '#fff1f2' : '#f1f5f9'};border:1pt solid ${isDmg ? '#fda4af' : '#cbd5e1'};padding:5pt 8pt;font-size:10pt;font-weight:bold;color:${isDmg ? '#9f1239' : '#1e293b'};">مقدم إلى السيد مدير الموقع : أحمد حسن</td></tr></table><table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;border:1.5pt solid #0f172a;margin-bottom:8pt;"><tr><td width="30%" align="right" style="border-left:1pt solid #cbd5e1;vertical-align:middle;">${logoTag(ccaSrc, 'CCA ALMAZA')}<br><b style="font-size:9pt;">City Centre Almaza</b></td><td width="40%" align="center" style="vertical-align:middle;"><b style="font-size:13pt;text-decoration:underline;color:${isDmg ? '#9f1239' : '#0f172a'};">${isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة'}</b><br><span style="font-size:9pt;color:#475569;">التاريخ: ${today}</span></td><td width="30%" align="left" style="border-right:1pt solid #cbd5e1;vertical-align:middle;">${logoTag(g4sSrc, 'G4S')}<br><b style="font-size:9pt;color:#e11d48;">G4S Security</b><br><span style="font-size:8pt;color:#64748b;">غرفة التحكم</span></td></tr></table>`;
-      const sigTable = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;margin-top:8pt;font-size:8.5pt;"><tr><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مسؤول المعدات الأمنية</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مشرف القطاع</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير / مشرف غرفة التحكم</b><br><br>التوقيع: ...............</td><td width="25%" align="center" style="border:1pt solid #64748b;padding-bottom:18pt;"><b>مدير الموقع / العمليات</b><br><br>التوقيع: ...............</td></tr></table><table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:8pt;border-top:1pt solid #94a3b8;"><tr><td align="center" style="font-size:8pt;color:#64748b;font-weight:bold;">غرفة التحكم — City Centre Almaza</td></tr></table>`;
+      const absUrl = (relPath) => {
+        try { return new URL(relPath, window.location.href).href; } catch (e) { return relPath; }
+      };
+      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO || absUrl('city centar.png');
+      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO || absUrl('G4S_logotyp.jpg');
+      const logoTag = (src, alt) => src
+        ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;object-fit:contain;" alt="${alt}" />`
+        : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
 
-      let bodyHTML = '', fileName = isDmg ? 'تقرير_تلفيات_سماعة.doc' : 'إقرار_تسليم_سماعة.doc';
+      const commonHeader = `
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;">
+          <tr>
+            <td align="center" style="background-color:${isDmg ? '#fff1f2' : '#f1f5f9'};border:1pt solid ${isDmg ? '#fda4af' : '#cbd5e1'};padding:5pt 8pt;font-size:9.5pt;font-weight:bold;color:${isDmg ? '#9f1239' : '#1e293b'};">
+              مقدم إلى السيد مدير الموقع : أحمد حسن
+            </td>
+          </tr>
+        </table>
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;border-bottom:2pt solid ${isDmg ? '#9f1239' : '#0f172a'};margin-bottom:10pt;">
+          <tr>
+            <td width="33%" align="right" style="vertical-align:middle;">
+              <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;"><tr>
+                <td style="border:1pt solid #cbd5e1;padding:3pt;vertical-align:middle;">${logoTag(ccaSrc, 'CCA ALMAZA')}</td>
+                <td style="padding-right:6pt;vertical-align:middle;"><b style="font-size:9.5pt;color:#0f172a;">City Centre Almaza</b></td>
+              </tr></table>
+            </td>
+            <td width="34%" align="center" style="vertical-align:middle;">
+              <b style="font-size:13pt;text-decoration:underline;color:${isDmg ? '#9f1239' : '#0f172a'};">${isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة'}</b><br>
+              <span style="font-size:8.5pt;color:#475569;">التاريخ: <b>${today}</b></span>
+            </td>
+            <td width="33%" align="left" style="vertical-align:middle;">
+              <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;" align="left"><tr>
+                <td align="left" style="padding-left:6pt;vertical-align:middle;">
+                  <b style="font-size:9.5pt;color:#e11d48;">G4S Security</b><br>
+                  <span style="font-size:8pt;color:#64748b;">غرفة التحكم</span>
+                </td>
+                <td style="border:1pt solid #cbd5e1;padding:3pt;vertical-align:middle;">${logoTag(g4sSrc, 'G4S')}</td>
+              </tr></table>
+            </td>
+          </tr>
+        </table>`;
+
+      const sigTable = `
+        <table width="100%" dir="rtl" cellspacing="6" cellpadding="5" style="width:100%;border-collapse:separate;margin-top:10pt;font-size:8.5pt;">
+          <tr>
+            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مسؤول المعدات الأمنية</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
+            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مشرف القطاع</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
+            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مدير / مشرف غرفة التحكم</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
+            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مدير الموقع / العمليات</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
+          </tr>
+        </table>
+        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:6pt;border-top:1pt solid #cbd5e1;">
+          <tr><td align="center" style="font-size:8pt;color:#64748b;font-weight:bold;">غرفة التحكم — City Centre Almaza</td></tr>
+        </table>`;
+
+      const imgBox = (src, label) => src
+        ? `<img src="${src}" style="max-width:220px;max-height:95px;object-fit:contain;" alt="${label}" />`
+        : `<span style="font-size:8pt;color:#94a3b8;">لم يتم رفع صورة</span>`;
+
+      let bodyHTML = '';
+      const fileName = isDmg ? 'تقرير_تلفيات_سماعة.doc' : 'إقرار_تسليم_سماعة.doc';
+
       if (!isDmg) {
         const name = document.getElementById('dec-name').value.trim() || '........................';
-        bodyHTML = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
-          <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-id').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-phone').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-job').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-sector').value}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-reason').value}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dec-emp-shift').value}</td></tr>
-        </table>`;
+        const idNum = document.getElementById('dec-id').value.trim() || '........................';
+        const phone = document.getElementById('dec-phone').value.trim() || '........................';
+        const job = document.getElementById('dec-job').value.trim() || '........................';
+        const sector = document.getElementById('dec-sector').value;
+        const reason = document.getElementById('dec-reason').value;
+        const hireDate = document.getElementById('dec-hire-date').value || '----/--/--';
+        const empShift = document.getElementById('dec-emp-shift').value;
+        const isHire = reason === 'تعيين جديد';
+        const isReplace = reason.includes('استبدال');
+
+        bodyHTML = `
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
+            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${name}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${idNum}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${phone}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${job}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${sector}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${reason}</td></tr>
+            ${isHire ? `<tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">تاريخ التعيين</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${hireDate}</td></tr>` : ''}
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${empShift}</td></tr>
+          </table>
+
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:10pt;">
+            <tr><td style="font-size:9pt;line-height:1.7;">
+              <p style="margin:0 0 5pt 0;">
+                أقرّ أنا الموقع أدناه / <b style="text-decoration:underline;">${name}</b>،
+                بأنني قد استلمت من <b>غرفة التحكم</b> سماعة لاسلكية (عهدة شخصية) سليمة وصالحة للاستخدام، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية.
+              </p>
+              <p style="margin:0 0 5pt 0;">
+                وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها؛ وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام، فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.
+              </p>
+              <p style="margin:0 0 6pt 0;font-weight:bold;">وهذا إقرار وتعهد مني بذلك أمام الإدارة.</p>
+              ${isReplace ? `<p style="margin:0 0 6pt 0;padding:4pt 6pt;background:#fffbeb;border:1pt solid #fcd34d;color:#92400e;font-weight:bold;font-size:8.5pt;">* ملاحظة: يُعد هذا التسليم استلام <u>بدل تالف</u> بعد تسليم السماعة التالفة لغرفة التحكم.</p>` : ''}
+              <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;background:#ffffff;font-size:8.5pt;text-align:center;">
+                <tr style="background:#f1f5f9;">
+                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">الاسم (تلقائي)</th>
+                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">التوقيع</th>
+                  <th width="20%" style="border:1pt solid #334155;padding:4pt;">التاريخ</th>
+                </tr>
+                <tr>
+                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${name}</td>
+                  <td style="border:1pt solid #334155;padding:6pt;color:#94a3b8;">........................</td>
+                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${today}</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <table width="100%" dir="rtl" cellspacing="6" cellpadding="5" style="width:100%;border-collapse:separate;margin-bottom:6pt;text-align:center;">
+            <tr>
+              <td width="50%" style="border:1pt dashed #94a3b8;background:#f8fafc;padding:6pt;vertical-align:top;">
+                <div style="font-size:8.5pt;font-weight:bold;color:#334155;margin-bottom:4pt;">صورة بطاقة الهوية (AI Scan)</div>
+                <div style="height:82pt;">${imgBox(currentImages.id, 'صورة البطاقة')}</div>
+              </td>
+              <td width="50%" style="border:1pt dashed #94a3b8;background:#f8fafc;padding:6pt;vertical-align:top;">
+                <div style="font-size:8.5pt;font-weight:bold;color:#334155;margin-bottom:4pt;">صورة السماعة المُسلَّمة</div>
+                <div style="height:82pt;">${imgBox(currentImages.delivered, 'السماعة المسلمة')}</div>
+              </td>
+            </tr>
+            ${isReplace ? `
+            <tr>
+              <td colspan="2" style="border:1pt dashed #f59e0b;background:#fffbeb;padding:6pt;vertical-align:top;">
+                <div style="font-size:8.5pt;font-weight:bold;color:#92400e;margin-bottom:4pt;">صورة السماعة المُستلَمة (بدل تالف)</div>
+                <div style="height:82pt;">${imgBox(currentImages.replaced, 'السماعة المستلمة')}</div>
+              </td>
+            </tr>` : ''}
+          </table>`;
       } else {
         const name = document.getElementById('dmg-name').value.trim() || '........................';
-        bodyHTML = `<table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">
-          <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt;font-weight:bold;">${name}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-id').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-phone').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-job').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-sector').value}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-serial').value.trim() || '........................'}</td></tr>
-          <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt;">${document.getElementById('dmg-emp-shift').value}</td></tr>
-        </table>`;
+        bodyHTML = `
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="7" style="width:100%;border-collapse:collapse;border:1pt solid #fecdd3;background:#fff1f2;margin-bottom:10pt;">
+            <tr><td style="font-size:9pt;line-height:1.6;">
+              بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
+            </td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
+            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${name}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-id').value.trim() || '........................'}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-phone').value.trim() || '........................'}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-job').value.trim() || '........................'}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-sector').value}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-serial').value.trim() || '........................'}</td></tr>
+            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-emp-shift').value}</td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt solid #334155;margin-bottom:10pt;">
+            <tr><td>
+              <div style="font-size:9pt;font-weight:bold;color:#9f1239;margin-bottom:6pt;">سبب التلف (يُكتب يدوياً):</div>
+              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
+              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
+              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
+            </td></tr>
+          </table>
+          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt dashed #fb7185;background:#fff1f2;text-align:center;margin-bottom:6pt;">
+            <tr><td>
+              <div style="font-size:8.5pt;font-weight:bold;color:#9f1239;margin-bottom:4pt;">صورة السماعة التالفة</div>
+              <div style="height:95pt;">${imgBox(currentImages.damage, 'صورة السماعة التالفة')}</div>
+            </td></tr>
+          </table>`;
       }
 
-      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1.1cm;}body{font-family:'Cairo',Tahoma,Arial,sans-serif;direction:rtl;color:#0f172a;}table{table-layout:fixed;}</style></head><body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
+      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1cm;}body{font-family:'Cairo',Tahoma,Arial,sans-serif;direction:rtl;color:#0f172a;margin:0;padding:0;}table{table-layout:fixed;}</style></head><body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
       const blob = new Blob(['\ufeff', fullHTML], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
