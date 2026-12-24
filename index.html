@@ -944,20 +944,27 @@
     <section id="tab-audit" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-indigo-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
-            سجل التعديلات والأحداث - Audit Log (<span id="audit-count">0</span>)
-          </h2>
-          <button onclick="clearAuditLog()" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
-            <i class="fa-solid fa-broom"></i> مسح السجل
-          </button>
+          <div>
+            <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+              سجل التعديلات والأحداث - Audit Log (<span id="audit-count">0</span>)
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              <i class="fa-solid fa-shield-halved text-emerald-600 ml-1"></i>
+              سجل محمي غير قابل للحذف اليدوي — تُؤرشف الأحداث تلقائياً بشكل مخفي في قاعدة البيانات بعد مرور 6 شهور من ظهورها.
+            </p>
+          </div>
+          <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+            <i class="fa-solid fa-box-archive"></i> أرشفة تلقائية: 6 شهور
+          </span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-right border-collapse">
             <thead>
               <tr class="bg-indigo-900 text-white">
                 <th class="p-2.5 rounded-tr-xl">#</th>
-                <th class="p-2.5">التاريخ والوقت</th>
+                <th class="p-2.5">التاريخ والوقت الدقيق</th>
+                <th class="p-2.5">المُنفّذ</th>
                 <th class="p-2.5">نوع الحركة</th>
                 <th class="p-2.5 rounded-tl-xl">التفاصيل</th>
               </tr>
@@ -1233,7 +1240,8 @@
       ],
       damages: [],
       returnedArchive: [],
-      auditLog: []
+      auditLog: [],
+      hiddenAuditArchive: []
     };
 
     window.isAdmin = false;
@@ -1594,21 +1602,73 @@
             ...parsed,
             records: hasStoredRecords ? parsed.records : window.state.records,
             returnedArchive: Array.isArray(parsed.returnedArchive) ? parsed.returnedArchive : [],
-            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
+            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
+            hiddenAuditArchive: Array.isArray(parsed.hiddenAuditArchive) ? parsed.hiddenAuditArchive : []
           };
+          autoArchiveOldAuditLogs();
         }
       } catch (e) { console.warn('Failed to load state', e); }
     }
 
-    function addAuditLog(action, details) {
+    // أرشفة تلقائية مخفية للأحداث التي مرّ عليها أكثر من 6 شهور (180 يوماً)
+    function autoArchiveOldAuditLogs() {
       if (!Array.isArray(window.state.auditLog)) window.state.auditLog = [];
+      if (!Array.isArray(window.state.hiddenAuditArchive)) window.state.hiddenAuditArchive = [];
+
+      const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const activeLogs = [];
+      let archivedCount = 0;
+
+      for (const entry of window.state.auditLog) {
+        const entryTime = typeof entry.createdAt === 'number'
+          ? entry.createdAt
+          : (typeof entry.id === 'number' && entry.id > 1000000000000 ? entry.id : now);
+
+        if (now - entryTime >= SIX_MONTHS_MS) {
+          window.state.hiddenAuditArchive.unshift({
+            ...entry,
+            createdAt: entryTime,
+            archivedAt: now
+          });
+          archivedCount++;
+        } else {
+          activeLogs.push({ ...entry, createdAt: entryTime });
+        }
+      }
+
+      if (archivedCount > 0) {
+        window.state.auditLog = activeLogs;
+      }
+      return archivedCount;
+    }
+
+    function getCurrentActorLabel() {
+      if (window.userRole === 'admin') return 'أدمن';
+      if (window.userRole === 'supervisor') return 'مشرف وردية';
+      return 'زائر / عام';
+    }
+
+    function addAuditLog(action, details, customActor = null) {
+      if (!Array.isArray(window.state.auditLog)) window.state.auditLog = [];
+      autoArchiveOldAuditLogs();
       const now = new Date();
-      const timestamp = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' - ' + now.toLocaleTimeString('ar-EG');
-      window.state.auditLog.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), timestamp, action, details });
-      if (window.state.auditLog.length > 200) window.state.auditLog = window.state.auditLog.slice(0, 200);
+      const timestamp = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' })
+        + ' - '
+        + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      window.state.auditLog.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        createdAt: now.getTime(),
+        timestamp,
+        actor: customActor || getCurrentActorLabel(),
+        action,
+        details
+      });
     }
 
     function saveState() {
+      autoArchiveOldAuditLogs();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) { showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error'); }
       if (typeof window.fbSaveState === 'function') window.fbSaveState(window.state);
     }
@@ -1616,6 +1676,8 @@
     function handleAdminButtonClick() {
       if (window.userRole) {
         const prevRole = window.userRole === 'admin' ? 'الأدمن' : 'المشرف';
+        addAuditLog('تسجيل خروج', `تم تسجيل خروج ${prevRole} من النظام`, prevRole);
+        saveState();
         window.userRole = null;
         window.isAdmin = false;
         updateAdminUI();
@@ -1638,16 +1700,22 @@
       if (pinVal === adminPin) {
         window.userRole = 'admin';
         window.isAdmin = true;
+        addAuditLog('دخول أدمن', 'تم تسجيل دخول الأدمن بنجاح (كامل الصلاحيات)', 'أدمن');
+        saveState();
         closeAdminModal();
         updateAdminUI();
         showToast('مرحباً بك في وضع الأدمن (كامل الصلاحيات)', 'success');
       } else if (pinVal === supPin) {
         window.userRole = 'supervisor';
         window.isAdmin = false;
+        addAuditLog('دخول مشرف', 'تم تسجيل دخول مشرف الوردية بنجاح (عرض وتسليم فقط)', 'مشرف وردية');
+        saveState();
         closeAdminModal();
         updateAdminUI();
         showToast('مرحباً بك في وضع مشرف الوردية (عرض وتسليم فقط)', 'info');
       } else {
+        addAuditLog('محاولة دخول فاشلة', 'محاولة تسجيل دخول برمز PIN غير صحيح', 'غير معروف');
+        saveState();
         showToast('رمز PIN غير صحيح', 'error');
       }
     }
@@ -1990,6 +2058,7 @@
     }
 
     function renderAuditLog() {
+      autoArchiveOldAuditLogs();
       const list = Array.isArray(window.state.auditLog) ? window.state.auditLog : [];
       document.getElementById('audit-count').textContent = list.length;
       const tbody = document.getElementById('audit-tbody');
@@ -1998,14 +2067,13 @@
         ? list.map((log, i) => `
           <tr class="hover:bg-indigo-50/40">
             <td class="p-2.5 font-bold">${i + 1}</td>
-            <td class="p-2.5 text-slate-600 whitespace-nowrap">${log.timestamp}</td>
-            <td class="p-2.5"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${log.action}</span></td>
+            <td class="p-2.5 text-slate-600 whitespace-nowrap font-bold">${log.timestamp}</td>
+            <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700">${log.actor || 'نظام'}</span></td>
+            <td class="p-2.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${log.action}</span></td>
             <td class="p-2.5 font-bold text-slate-800">${log.details}</td>
           </tr>`).join('')
-        : `<tr><td colspan="4" class="p-6 text-center text-slate-400">لا توجد أحداث مسجلة في سجل التعديلات بعد</td></tr>`;
+        : `<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد أحداث مسجلة في سجل التعديلات بعد</td></tr>`;
     }
-
-    function clearAuditLog() { window.state.auditLog = []; saveState(); renderAuditLog(); showToast('تم مسح سجل الأحداث', 'info'); }
 
     function deleteDamage(id) {
       const target = window.state.damages.find(d => d.id === id);
@@ -2039,6 +2107,8 @@
       const clean = phone.replace(/\D/g, '');
       const intl = clean.startsWith('0') ? '2' + clean : clean;
       const recipient = OFFICIAL_CONTACTS.find(c => c.phone.replace(/\D/g, '') === clean) || null;
+      addAuditLog('تقرير واتساب', `تم إرسال التقرير السريع عبر واتساب إلى: ${recipient ? `${recipient.role} (${recipient.name})` : phone}`);
+      saveState();
       window.open(`https://wa.me/${intl}?text=${encodeURIComponent(buildReportText(recipient))}`, '_blank');
     }
 
@@ -2083,6 +2153,8 @@
 
     function exportFullBackupJSON() {
       try {
+        addAuditLog('تصدير نسخة JSON', 'تم تصدير نسخة احتياطية كاملة (JSON) من قاعدة البيانات');
+        saveState();
         const blob = new Blob([JSON.stringify({ app: 'almaza-headsets', exportedAt: new Date().toISOString(), state: window.state }, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url);
@@ -2123,16 +2195,24 @@
     function saveSecurityConfig() {
       const p = document.getElementById('cfg-pin').value.trim();
       const sp = document.getElementById('cfg-supervisor-pin')?.value.trim();
-      if (p) { window.state.pin = p; if (sp) window.state.supervisorPin = sp; saveState(); showToast('تم حفظ رموز الدخول (الأدمن والمشرف) بنجاح', 'success'); }
-      else showToast('يرجى إدخال رمز PIN صالح للأدمن', 'warn');
+      if (p) {
+        window.state.pin = p;
+        if (sp) window.state.supervisorPin = sp;
+        addAuditLog('تعديل الصلاحيات', 'تم تحديث رموز الدخول (PIN) للأدمن أو المشرف');
+        saveState();
+        showToast('تم حفظ رموز الدخول (الأدمن والمشرف) بنجاح', 'success');
+      } else showToast('يرجى إدخال رمز PIN صالح للأدمن', 'warn');
     }
 
     function saveFirebaseURL() {
       window.state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
+      addAuditLog('تعديل السحابة', `تم تحديث رابط Firebase الإضافي: ${window.state.firebaseUrl || 'تم المسح'}`);
       saveState(); showToast('تم حفظ رابط Firebase الإضافي', 'success');
     }
 
     async function syncWithFirebase() {
+      addAuditLog('مزامنة سحابية', 'تم تشغيل مزامنة فورية مع قاعدة البيانات السحابية');
+      saveState();
       if (typeof window.fbSyncNow === 'function') await window.fbSyncNow(window.state);
       if (window.state.firebaseUrl) {
         try {
@@ -2145,6 +2225,8 @@
     function printElementDirect(elementId, title) {
       const el = document.getElementById(elementId);
       if (!el) return;
+      addAuditLog('طباعة A4', `تم إصدار طباعة مباشرة لـ: ${title}`);
+      saveState();
       const iframe = document.createElement('iframe');
       iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
       document.body.appendChild(iframe);
@@ -2205,6 +2287,8 @@
         const el = document.getElementById(elementId);
         if (!el) throw new Error('Element not found');
         await renderElementToPDF(el, filename);
+        addAuditLog('إصدار تقرير PDF', `تم تحميل ملف PDF: ${filename}`);
+        saveState();
         showToast('تم تحميل ملف PDF بنجاح', 'success');
       } catch (e) {
         showToast('تعذّر التحويل المباشر من المتصفح — تم فتح نافذة حفظ PDF (A4)', 'warn');
@@ -2236,6 +2320,8 @@
       try {
         showToast('جاري تجهيز التقرير الإحصائي PDF...', 'info');
         await renderElementToPDF(temp, 'تقرير_احصائي_السماعات');
+        addAuditLog('إصدار تقرير PDF', 'تم تحميل التقرير الإحصائي العام لحالة السماعات (PDF)');
+        saveState();
         showToast('تم تحميل التقرير الإحصائي PDF', 'success');
       } catch (e) { showToast('حدث خطأ أثناء تصدير التقرير الإحصائي PDF', 'error'); }
     }
@@ -2410,6 +2496,8 @@
       const blob = new Blob(['\ufeff', fullHTML], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
+      addAuditLog('إصدار تقرير Word', `تم تحميل ملف Word: ${fileName}`);
+      saveState();
       showToast(`تم تحميل ملف Word (${fileName})`, 'success');
     }
 
@@ -2467,6 +2555,8 @@
         const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `التقرير_الشهري_للسماعات_${getTodayISO()}.xlsx`; a.click(); URL.revokeObjectURL(url);
+        addAuditLog('إصدار تقرير Excel', 'تم تحميل التقرير الشهري لحالة السماعات (Excel احترافي - يوم 1)');
+        saveState();
         showToast('تم تحميل التقرير الشهري Excel بنجاح', 'success');
       } catch (e) { showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error'); }
     }
@@ -2578,7 +2668,8 @@
             records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
             damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages,
             returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
-            auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || [])
+            auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || []),
+            hiddenAuditArchive: Array.isArray(remoteData.hiddenAuditArchive) ? remoteData.hiddenAuditArchive : (window.state.hiddenAuditArchive || [])
           };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
           applyLogos(); updateDashboard();
