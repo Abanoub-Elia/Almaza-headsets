@@ -2468,6 +2468,17 @@
       // إزالة أي إطار طباعة سابق عالق
       document.getElementById('print-frame-a4')?.remove();
 
+      // استنساخ العنصر وتحويل جميع مسارات الصور النسبية إلى مسارات مطلقة لضمان ظهور الشعارات
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('img').forEach(img => {
+        const rawSrc = img.getAttribute('src');
+        if (rawSrc && !rawSrc.startsWith('data:') && !rawSrc.startsWith('http')) {
+          try {
+            img.setAttribute('src', new URL(rawSrc, window.location.href).href);
+          } catch (e) {}
+        }
+      });
+
       const iframe = document.createElement('iframe');
       iframe.id = 'print-frame-a4';
       // إعطاء الإطار أبعاد A4 فعلية خارج الشاشة حتى لا يطبع المتصفح صفحة بيضاء
@@ -2485,6 +2496,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <base href="${window.location.href}">
   <title>${title}</title>
   ${headStyles}
   <style>
@@ -2513,9 +2525,10 @@
       flex-direction: column !important;
       justify-content: space-between !important;
     }
+    img { max-width: 100%; }
   </style>
 </head>
-<body>${el.outerHTML}</body>
+<body>${clone.outerHTML}</body>
 </html>`);
       doc.close();
 
@@ -2533,8 +2546,29 @@
         setTimeout(() => iframe.remove(), 60000);
       };
 
-      iframe.onload = () => setTimeout(triggerPrint, 250);
-      setTimeout(triggerPrint, 1200);
+      // انتظار تحميل جميع الشعارات والصور داخل إطار الطباعة قبل فتح نافذة الطباعة
+      const waitImagesAndPrint = () => {
+        const imgs = Array.from(iframe.contentWindow.document.querySelectorAll('img')).filter(i => i.getAttribute('src'));
+        if (imgs.length === 0) {
+          setTimeout(triggerPrint, 250);
+          return;
+        }
+        let done = 0;
+        const onOne = () => {
+          done++;
+          if (done >= imgs.length) setTimeout(triggerPrint, 150);
+        };
+        imgs.forEach(img => {
+          if (img.complete) onOne();
+          else {
+            img.addEventListener('load', onOne, { once: true });
+            img.addEventListener('error', onOne, { once: true });
+          }
+        });
+      };
+
+      iframe.onload = waitImagesAndPrint;
+      setTimeout(triggerPrint, 1500);
     }
 
     async function getCairoFontEmbedCSS() {
