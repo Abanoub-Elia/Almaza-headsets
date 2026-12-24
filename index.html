@@ -2464,17 +2464,77 @@
       if (!el) return;
       addAuditLog('طباعة A4', `تم إصدار طباعة مباشرة لـ: ${title}`);
       saveState();
+
+      // إزالة أي إطار طباعة سابق عالق
+      document.getElementById('print-frame-a4')?.remove();
+
       const iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      iframe.id = 'print-frame-a4';
+      // إعطاء الإطار أبعاد A4 فعلية خارج الشاشة حتى لا يطبع المتصفح صفحة بيضاء
+      iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;';
       document.body.appendChild(iframe);
+
+      // نسخ جميع ملفات التنسيق المحمّلة بالفعل من الصفحة الرئيسية بدلاً من إعادة تحميلها
+      const headStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+        .map(node => node.outerHTML)
+        .join('\n');
+
       const doc = iframe.contentWindow.document;
       doc.open();
-      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-        <script src="https://cdn.tailwindcss.com"><\/script>
-        <style>@page{size:A4 portrait;margin:6mm;}*{font-family:'Cairo',Tahoma,sans-serif;box-sizing:border-box;}body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.a4-paper{width:100%!important;border:none!important;box-shadow:none!important;padding:4mm!important;min-height:auto!important;}</style></head><body>${el.outerHTML}</body></html>`);
+      doc.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>${title}</title>
+  ${headStyles}
+  <style>
+    @page { size: A4 portrait; margin: 6mm; }
+    * { font-family: 'Cairo', Tahoma, sans-serif !important; box-sizing: border-box; }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      width: 100% !important;
+      height: auto !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .a4-paper {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      margin: 0 auto !important;
+      padding: 4mm !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+    }
+  </style>
+</head>
+<body>${el.outerHTML}</body>
+</html>`);
       doc.close();
-      setTimeout(() => { iframe.contentWindow.focus(); iframe.contentWindow.print(); setTimeout(() => iframe.remove(), 1200); }, 700);
+
+      let printed = false;
+      const triggerPrint = () => {
+        if (printed) return;
+        printed = true;
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (e) {
+          window.print();
+        }
+        // إزالة الإطار بعد فترة كافية حتى لا تختفي المعاينة
+        setTimeout(() => iframe.remove(), 60000);
+      };
+
+      iframe.onload = () => setTimeout(triggerPrint, 250);
+      setTimeout(triggerPrint, 1200);
     }
 
     async function getCairoFontEmbedCSS() {
