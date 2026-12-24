@@ -102,8 +102,8 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- PWA Install Button (Appears automatically on supported browsers) -->
-        <button id="btn-pwa-install" onclick="installPWA()" class="hidden items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow">
+        <!-- PWA Install Button (Always visible with smart fallback instructions) -->
+        <button id="btn-pwa-install" onclick="installPWA()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow">
           <i class="fa-solid fa-mobile-screen-button text-sm"></i>
           <span>تثبيت التطبيق</span>
         </button>
@@ -2510,16 +2510,21 @@
     });
 
     async function installPWA() {
-      if (!deferredInstallPrompt) {
-        showToast('لتثبيت التطبيق على الآيفون: اضغط مشاركة ثم "إضافة إلى الشاشة الرئيسية"', 'info');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          const btn = document.getElementById('btn-pwa-install');
+          if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+        }
         return;
       }
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        deferredInstallPrompt = null;
-        const btn = document.getElementById('btn-pwa-install');
-        if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        showToast('لتثبيت التطبيق على الآيفون: اضغط مشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية"', 'info');
+      } else {
+        showToast('لتثبيت التطبيق من المتصفح: اضغط أيقونة القائمة (⋯) أو شريط العنوان ← التطبيقات ← تثبيت هذا الموقع كتطبيق', 'info');
       }
     }
   </script>
