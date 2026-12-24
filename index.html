@@ -1347,8 +1347,8 @@
       broken: 10,
       lost: 6,
       lowStockThreshold: 20,
-      pin: '1234',
-      supervisorPin: '0000',
+      pinHash: '',
+      supervisorPinHash: '',
       firebaseUrl: '',
       logos: { cca: '', g4s: '' },
       records: [
@@ -1830,6 +1830,23 @@
       return 'زائر / عام';
     }
 
+    // تشفير رموز الـ PIN بـ SHA-256 حتى لا تظهر كنص صريح في قاعدة البيانات
+    async function hashPin(pinText) {
+      const clean = String(pinText || '').trim();
+      const encoder = new TextEncoder();
+      const data = encoder.encode(`almaza_salt_v1:${clean}`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getSanitizedStateForCloud(stateObj) {
+      const clone = { ...stateObj };
+      // منع إرسال أي باسورد صريح إلى السحابة
+      delete clone.pin;
+      delete clone.supervisorPin;
+      return clone;
+    }
+
     function addAuditLog(action, details, customActor = null) {
       if (!Array.isArray(window.state.auditLog)) window.state.auditLog = [];
       autoArchiveOldAuditLogs();
@@ -1850,35 +1867,55 @@
 
     function saveState() {
       autoArchiveOldAuditLogs();
+      // تنظيف أي باسورد صريح قبل الحفظ المحلي أو السحابي
+      delete window.state.pin;
+      delete window.state.supervisorPin;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) { showToast('تعذّر الحفظ المحلي: ربما المساحة ممتلئة', 'error'); }
-      if (typeof window.fbSaveState === 'function') window.fbSaveState(window.state);
+      if (typeof window.fbSaveState === 'function') window.fbSaveState(getSanitizedStateForCloud(window.state));
     }
 
     function handleAdminButtonClick() {
       if (window.userRole) {
         const prevRole = window.userRole === 'admin' ? 'الأدمن' : 'المشرف';
-        addAuditLog('تسجيل خروج', `تم تسجيل خروج ${prevRole} من النظام`, prevRole);
-        saveState();
+        addAuditLog('تسجيل خروج', `تم تسجيل خروج ${prevRole} من النظام`);
         window.userRole = null;
         window.isAdmin = false;
+        saveState();
         updateAdminUI();
         switchTab('dashboard');
-        showToast(`تم تسجيل خروج ${prevRole}`, 'info');
+        showToast('تم تسجيل الخروج بنجاح', 'info');
       } else {
-        document.getElementById('admin-modal').classList.remove('hidden');
         document.getElementById('login-pin').value = '';
-        setTimeout(() => document.getElementById('login-pin')?.focus(), 50);
+        document.getElementById('admin-modal').classList.remove('hidden');
       }
     }
 
-    function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
 
-    function verifyAdminLogin() {
+    async function verifyAdminLogin() {
       const pinVal = document.getElementById('login-pin').value.trim();
-      const adminPin = String(window.state.pin || '1234');
-      const supPin = String(window.state.supervisorPin || '0000');
+      if (!pinVal) {
+        showToast('يرجى إدخال رمز PIN', 'warn');
+        return;
+      }
 
-      if (pinVal === adminPin) {
+      // الترقية التلقائية إذا كان هناك رمز قديم صريح
+      if (window.state.pin) {
+        window.state.pinHash = await hashPin(window.state.pin);
+        delete window.state.pin;
+      }
+      if (window.state.supervisorPin) {
+        window.state.supervisorPinHash = await hashPin(window.state.supervisorPin);
+        delete window.state.supervisorPin;
+      }
+
+      const enteredHash = await hashPin(pinVal);
+      const adminHash = window.state.pinHash || await hashPin('1234');
+      const supHash = window.state.supervisorPinHash || await hashPin('0000');
+
+      if (enteredHash === adminHash) {
         window.userRole = 'admin';
         window.isAdmin = true;
         addAuditLog('دخول أدمن', 'تم تسجيل دخول الأدمن بنجاح (كامل الصلاحيات)', 'أدمن');
@@ -1886,7 +1923,7 @@
         closeAdminModal();
         updateAdminUI();
         showToast('مرحباً بك في وضع الأدمن (كامل الصلاحيات)', 'success');
-      } else if (pinVal === supPin) {
+      } else if (enteredHash === supHash) {
         window.userRole = 'supervisor';
         window.isAdmin = false;
         addAuditLog('دخول مشرف', 'تم تسجيل دخول مشرف الوردية بنجاح (عرض وتسليم فقط)', 'مشرف وردية');
@@ -1928,10 +1965,32 @@
         document.getElementById('cfg-broken').value = window.state.broken;
         document.getElementById('cfg-lost').value = window.state.lost;
         document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 10;
-        document.getElementById('cfg-pin').value = window.state.pin;
-        if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = window.state.supervisorPin || '0000';
+        document.getElementById('cfg-pin').value = '';
+        if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = '';
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
       }
+    }
+
+    async function saveSecurityConfig() {
+      const p = document.getElementById('cfg-pin').value.trim();
+      const sp = document.getElementById('cfg-supervisor-pin')?.value.trim();
+      if (!p && !sp) {
+        showToast('يرجى إدخال رمز PIN جديد للأدمن أو المشرف لتحديثه', 'warn');
+        return;
+      }
+      if (p) {
+        window.state.pinHash = await hashPin(p);
+        delete window.state.pin;
+      }
+      if (sp) {
+        window.state.supervisorPinHash = await hashPin(sp);
+        delete window.state.supervisorPin;
+      }
+      addAuditLog('تعديل الصلاحيات', 'تم تحديث وتشفير رموز الدخول (PIN) للأدمن أو المشرف');
+      saveState();
+      document.getElementById('cfg-pin').value = '';
+      if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = '';
+      showToast('تم حفظ وتشفير رموز الدخول بنجاح (مخفية عن السحابة)', 'success');
     }
 
     function isOverdueRecord(r) {
@@ -2381,18 +2440,6 @@
       reader.readAsText(file);
     }
 
-    function saveSecurityConfig() {
-      const p = document.getElementById('cfg-pin').value.trim();
-      const sp = document.getElementById('cfg-supervisor-pin')?.value.trim();
-      if (p) {
-        window.state.pin = p;
-        if (sp) window.state.supervisorPin = sp;
-        addAuditLog('تعديل الصلاحيات', 'تم تحديث رموز الدخول (PIN) للأدمن أو المشرف');
-        saveState();
-        showToast('تم حفظ رموز الدخول (الأدمن والمشرف) بنجاح', 'success');
-      } else showToast('يرجى إدخال رمز PIN صالح للأدمن', 'warn');
-    }
-
     function saveFirebaseURL() {
       window.state.firebaseUrl = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
       addAuditLog('تعديل السحابة', `تم تحديث رابط Firebase الإضافي: ${window.state.firebaseUrl || 'تم المسح'}`);
@@ -2402,11 +2449,12 @@
     async function syncWithFirebase() {
       addAuditLog('مزامنة سحابية', 'تم تشغيل مزامنة فورية مع قاعدة البيانات السحابية');
       saveState();
-      if (typeof window.fbSyncNow === 'function') await window.fbSyncNow(window.state);
+      const cleanState = getSanitizedStateForCloud(window.state);
+      if (typeof window.fbSyncNow === 'function') await window.fbSyncNow(cleanState);
       if (window.state.firebaseUrl) {
         try {
-          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(window.state) });
-          showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح', 'success');
+          await fetch(`${window.state.firebaseUrl}/headsets_state.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleanState) });
+          showToast('تمت المزامنة مع رابط Firebase الإضافي بنجاح (بدون باسوردات صريحة)', 'success');
         } catch (e) { showToast('فشلت المزامنة مع رابط Firebase الإضافي', 'error'); }
       }
     }
