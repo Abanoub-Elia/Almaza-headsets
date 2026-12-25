@@ -201,15 +201,15 @@
             <i class="fa-solid fa-headphones"></i>
           </div>
           <div id="kpi-total" class="text-2xl font-black">70</div>
-          <div class="text-[11px] text-slate-400 mt-1">الرصيد الكلي</div>
+          <div id="kpi-total-sub" class="text-[10px] sm:text-[11px] text-slate-400 mt-1">67 بالمايك + 3 بدون مايك</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
           <div class="flex items-center justify-between text-xs text-emerald-700 font-bold mb-1">
             <span>المتاح للتسليم</span>
             <i class="fa-solid fa-circle-check"></i>
           </div>
-          <div id="kpi-available" class="text-2xl font-black text-emerald-600">54</div>
-          <div class="text-[11px] text-slate-500 mt-1">جاهز للعمل</div>
+          <div id="kpi-available" class="text-2xl font-black text-emerald-600">26</div>
+          <div id="kpi-available-sub" class="text-[10px] sm:text-[11px] text-emerald-700/80 mt-1">مخزن + أكسس يومي</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200">
           <div class="flex items-center justify-between text-xs text-blue-700 font-bold mb-1">
@@ -217,7 +217,7 @@
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div id="kpi-access" class="text-2xl font-black text-blue-600">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">بدون مايك</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">بدون مايك</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200">
           <div class="flex items-center justify-between text-xs text-indigo-700 font-bold mb-1">
@@ -225,15 +225,15 @@
             <i class="fa-solid fa-headset"></i>
           </div>
           <div id="kpi-ert" class="text-2xl font-black text-indigo-600">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">بالمايك</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">بالمايك</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
           <div class="flex items-center justify-between text-xs text-amber-700 font-bold mb-1">
             <span>سماعات معطلة</span>
             <i class="fa-solid fa-screwdriver-wrench"></i>
           </div>
-          <div id="kpi-broken" class="text-2xl font-black text-amber-600">10</div>
-          <div class="text-[11px] text-slate-500 mt-1">خارج الخدمة</div>
+          <div id="kpi-broken" class="text-2xl font-black text-amber-600">13</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">خارج الخدمة</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
           <div class="flex items-center justify-between text-xs text-rose-700 font-bold mb-1">
@@ -241,8 +241,54 @@
             <i class="fa-solid fa-triangle-exclamation"></i>
           </div>
           <div id="kpi-lost" class="text-2xl font-black text-rose-600">6</div>
-          <div class="text-[11px] text-slate-500 mt-1">مبلغ عنها</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">مبلغ عنها</div>
         </div>
+      </div>
+
+      <!-- Modern Dynamic Daily Inventory Summary Table (Auto-Calculated, Read-Only) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 bg-gradient-to-l from-slate-900 via-slate-800 to-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-lg shrink-0">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-black text-sm sm:text-base">الجرد اليومي التلقائي ومتابعة حركة السماعات</h2>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+                  <i class="fa-solid fa-lock"></i> ديناميكي تلقائي
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                يتحدث فوراً بدون تدخل بشري مع كل حركة تسليم أو تلف أو فقد أو إرجاع — الحد الأدنى للتعاقد: <strong id="dash-contract-min" class="text-amber-300">65 سماعة</strong>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="printSummaryA4()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-print"></i> طباعة A4
+            </button>
+            <button onclick="exportSummaryPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-file-pdf"></i> تصدير PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-3 px-4 font-black">البيان</th>
+                <th class="py-3 px-3 font-black text-center w-24">العدد</th>
+                <th class="py-3 px-3 font-black text-center hidden sm:table-cell w-36">النسبة من الإجمالي</th>
+                <th class="py-3 px-4 font-black hidden md:table-cell">تفاصيل التشغيل والملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-inventory-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div id="dashboard-inventory-footer" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 font-bold"></div>
       </div>
 
       <!-- Admin-Only Monthly Excel Banner -->
@@ -256,7 +302,7 @@
               <h3 class="text-sm sm:text-base font-black">التقرير الشهري لحالة السماعات</h3>
               <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">يوم (1) من كل شهر</span>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5">شيت Excel احترافي متعدد الأوراق جاهز للطباعة (الملخص الشهري + سجل التسليمات + سجل التلفيات والمفقودات) — مقدم إلى السيد مدير الموقع : أحمد حسن.</p>
+            <p class="text-xs text-slate-300 mt-0.5">شيت Excel احترافي متعدد الأوراق جاهز للطباعة (الملخص الشهري + سجل التسليمات) — مقدم إلى السيد مدير الموقع : أحمد حسن.</p>
           </div>
         </div>
         <button onclick="exportMonthlyExcel()" class="w-full sm:w-auto whitespace-nowrap bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
@@ -1121,34 +1167,75 @@
     <!-- ==================== TAB 6: SETTINGS & CLOUD (ADMIN ONLY) ==================== -->
     <section id="tab-settings" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Inventory Config -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
-            <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
-            إعدادات أرصدة السماعات
-          </h2>
-          <div class="grid grid-cols-3 gap-3 text-xs">
+        <!-- Read-Only Auto-Calculated Inventory Summary Card -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">إجمالي السماعات</label>
-              <input id="cfg-total" type="number" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
+                الجرد اليومي التلقائي وأرصدة السماعات
+                <span class="text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                  <i class="fa-solid fa-lock text-amber-600"></i> للعرض فقط — تحديث آلي
+                </span>
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-1">
+                الخانات مقفولة أمام التعديل البشري ويُحدّثها البرنامج ديناميكياً من تلقاء نفسه مع كل تسليم أو تلف أو فقد أو إرجاع.
+              </p>
             </div>
-            <div>
-              <label class="block font-bold text-amber-700 mb-1">المعطلة</label>
-              <input id="cfg-broken" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-rose-700 mb-1">المفقودة</label>
-              <input id="cfg-lost" type="number" min="0" class="w-full border border-rose-300 rounded-xl px-3 py-2" />
+            <div class="flex items-center gap-2">
+              <button onclick="printSummaryA4()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-print"></i> طباعة A4
+              </button>
+              <button onclick="exportSummaryPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i> تصدير PDF
+              </button>
             </div>
           </div>
-          <div class="text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
-            <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
+
+          <!-- Locked Numeric Inputs (Read-Only) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="flex items-center gap-1 font-bold text-slate-700 mb-1">
+                <i class="fa-solid fa-lock text-slate-400 text-[10px]"></i> إجمالي السماعات
+              </label>
+              <input id="cfg-total" type="number" readonly disabled class="w-full border border-slate-300 bg-slate-100 text-slate-800 font-black rounded-xl px-3 py-2.5 cursor-not-allowed select-none" />
+            </div>
+            <div>
+              <label class="flex items-center gap-1 font-bold text-amber-700 mb-1">
+                <i class="fa-solid fa-lock text-amber-500 text-[10px]"></i> المعطلة
+              </label>
+              <input id="cfg-broken" type="number" readonly disabled class="w-full border border-amber-300 bg-amber-50 text-amber-900 font-black rounded-xl px-3 py-2.5 cursor-not-allowed select-none" />
+            </div>
+            <div>
+              <label class="flex items-center gap-1 font-bold text-rose-700 mb-1">
+                <i class="fa-solid fa-lock text-rose-500 text-[10px]"></i> المفقودة
+              </label>
+              <input id="cfg-lost" type="number" readonly disabled class="w-full border border-rose-300 bg-rose-50 text-rose-900 font-black rounded-xl px-3 py-2.5 cursor-not-allowed select-none" />
+            </div>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button onclick="saveInventoryConfig()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
-            <button onclick="exportSummaryPDF()" class="sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-file-pdf"></i> تصدير PDF
+
+          <!-- Modern Dynamic Daily Inventory Table in Settings -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="py-3 px-4 font-bold">البيان</th>
+                  <th class="py-3 px-3 font-bold text-center w-24">العدد</th>
+                  <th class="py-3 px-4 font-bold hidden sm:table-cell">ملاحظات وتفاصيل الجرد</th>
+                </tr>
+              </thead>
+              <tbody id="settings-inventory-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- Editable Low-Stock Alert Threshold Only -->
+          <div class="text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-end gap-3">
+            <div class="flex-1">
+              <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
+              <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
+            </div>
+            <button onclick="saveInventoryConfig()" class="sm:w-auto w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition shrink-0">
+              حفظ حد التنبيه فقط
             </button>
           </div>
         </div>
@@ -1162,18 +1249,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <label class="block font-bold text-slate-700 mb-1">رمز الأدمن (كامل الصلاحيات)</label>
-              <input id="cfg-pin" type="password" placeholder="الافتراضي: 1234" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+              <input id="cfg-pin" type="password" placeholder="أدخل رمز PIN جديد" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
             </div>
             <div>
               <label class="block font-bold text-blue-700 mb-1">رمز مشرف الوردية (عرض وتسليم فقط)</label>
-              <input id="cfg-supervisor-pin" type="password" placeholder="الافتراضي: 0000" class="w-full border border-blue-300 rounded-xl px-3 py-2" />
+              <input id="cfg-supervisor-pin" type="password" placeholder="أدخل رمز PIN جديد" class="w-full border border-blue-300 rounded-xl px-3 py-2" />
             </div>
           </div>
           <button onclick="saveSecurityConfig()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ رموز الدخول</button>
         </div>
 
         <!-- Full JSON Backup & Restore Card -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
             <i class="fa-solid fa-database text-indigo-600"></i>
             نسخة احتياطية كاملة (JSON) واستعادتها
@@ -1182,11 +1269,11 @@
             احفظ نسخة احتياطية شاملة من جميع السجلات والتلفيات والأرصدة والإعدادات على جهازك، أو استعد أي نسخة سابقة بنقرة واحدة.
           </p>
           <div class="flex flex-wrap gap-2.5 text-xs">
-            <button onclick="exportFullBackupJSON()" class="flex-1 min-w-[180px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
+            <button onclick="exportFullBackupJSON()" class="flex-1 min-w-[160px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> تصدير نسخة (JSON)
             </button>
-            <label class="flex-1 min-w-[180px] bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-upload"></i> استعادة نسخة احتياطية (JSON)
+            <label class="flex-1 min-w-[160px] bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> استعادة نسخة (JSON)
               <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="importFullBackupJSON(event)" />
             </label>
           </div>
@@ -1216,7 +1303,7 @@
     </section>
   </main>
 
-  <!-- Admin / Supervisor Login Modal -->
+  <!-- Admin / Supervisor Login Modal (PIN numbers hidden) -->
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -1227,12 +1314,12 @@
       </div>
       <div class="space-y-3 text-xs">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 leading-relaxed">
-          • <strong>الأدمن (1234):</strong> كامل الصلاحيات (حذف، تعديل أرصدة، إعدادات).<br>
-          • <strong>مشرف الوردية (0000):</strong> تسجيل تسليم ومتابعة السجلات بدون حذف أو تعديل الأرصدة.
+          • <strong>الأدمن:</strong> كامل الصلاحيات (حذف، متابعة السجلات، إعدادات السحابة).<br>
+          • <strong>مشرف الوردية:</strong> تسجيل تسليم ومتابعة السجلات بدون حذف.
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">أدخل رمز PIN</label>
-          <input id="login-pin" type="password" placeholder="أدخل رمز الـ PIN" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
+          <input id="login-pin" type="password" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest font-bold text-sm" />
         </div>
         <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl transition">دخول</button>
       </div>
@@ -1451,6 +1538,36 @@
           if (el.nextElementSibling) el.nextElementSibling.style.display = 'none';
         }
       });
+    }
+
+    // تحويل الشعارات إلى رابط مطلق مشفّر أو Data URL آمن للطباعة وPDF
+    function getSafeLogoSource(kind) {
+      const stored = kind === 'cca' ? (window.state.logos?.cca || DEFAULT_CCA_LOGO) : (window.state.logos?.g4s || DEFAULT_G4S_LOGO);
+      if (stored) return stored;
+
+      const relPath = kind === 'cca' ? 'city centar.png' : 'G4S_logotyp.jpg';
+      const elId = kind === 'cca' ? 'header-logo-cca' : 'header-logo-g4s';
+      const existingImg = document.getElementById(elId);
+
+      // محاولة استخراج Data URL من الصورة المحمّلة بالفعل في الصفحة (نفس النطاق فقط)
+      if (existingImg && existingImg.complete && existingImg.naturalWidth > 0) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = existingImg.naturalWidth;
+          canvas.height = existingImg.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(existingImg, 0, 0);
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          // لو تعذّر التضمين بسبب CORS نعود للرابط المطلق
+        }
+      }
+
+      try {
+        return new URL(relPath, window.location.href).href;
+      } catch (e) {
+        return relPath;
+      }
     }
 
     function enhanceCameraDataUrl(dataUrl, mode = 'photo') {
@@ -1720,7 +1837,8 @@
       addAuditLog('تسليم عهدة', `تم تسجيل إقرار تسليم لـ (${record.name}) — سيريال: ${record.serial} | القطاع: ${record.sector}`);
       saveState();
       updateDashboard();
-      showToast('تم حفظ إقرار التسليم في قاعدة البيانات', 'success');
+      if (window.userRole) renderRecords();
+      showToast('تم حفظ إقرار التسليم وخصم السماعة من المتاح وإضافتها للقطاع تلقائياً', 'success');
     }
 
     function saveDamageReport() {
@@ -1829,7 +1947,13 @@
           window.state = {
             ...window.state,
             ...parsed,
+            contractMin: Number(parsed.contractMin ?? window.state.contractMin ?? 65),
+            withMicTotal: Number(parsed.withMicTotal ?? window.state.withMicTotal ?? 67),
+            withoutMicTotal: Number(parsed.withoutMicTotal ?? window.state.withoutMicTotal ?? 3),
+            accessDailyShift: Number(parsed.accessDailyShift ?? window.state.accessDailyShift ?? 11),
             records: hasStoredRecords ? parsed.records : window.state.records,
+            damages: Array.isArray(parsed.damages) ? parsed.damages : window.state.damages,
+            losses: Array.isArray(parsed.losses) ? parsed.losses : [],
             returnedArchive: Array.isArray(parsed.returnedArchive) ? parsed.returnedArchive : [],
             auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
             hiddenAuditArchive: Array.isArray(parsed.hiddenAuditArchive) ? parsed.hiddenAuditArchive : []
@@ -1935,6 +2059,7 @@
       } else {
         document.getElementById('login-pin').value = '';
         document.getElementById('admin-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('login-pin')?.focus(), 50);
       }
     }
 
@@ -2009,10 +2134,8 @@
       if (tabName === 'audit') renderAuditLog();
       if (tabName === 'whatsapp') renderWhatsAppContacts();
       if (tabName === 'settings') {
-        document.getElementById('cfg-total').value = window.state.total;
-        document.getElementById('cfg-broken').value = window.state.broken;
-        document.getElementById('cfg-lost').value = window.state.lost;
-        document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 10;
+        updateDashboard();
+        document.getElementById('cfg-low-threshold').value = window.state.lowStockThreshold ?? 15;
         document.getElementById('cfg-pin').value = '';
         if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = '';
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
@@ -2072,14 +2195,91 @@
       }
     }
 
+    // الحساب الديناميكي الكامل للجرد اليومي بدون تدخل بشري
     function getCounts() {
-      const access = window.state.records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
-      const ert = window.state.records.filter(r => r.sector && r.sector.includes('ERT')).length;
-      const total = Number(window.state.total) || 0;
-      const broken = Number(window.state.broken) || 0;
-      const lost = Number(window.state.lost) || 0;
+      const records = Array.isArray(window.state.records) ? window.state.records : [];
+      const damagesCount = Array.isArray(window.state.damages) ? window.state.damages.length : 0;
+      const access = records.filter(r => r.sector && r.sector.includes('الأكسس')).length;
+      const ert = records.filter(r => r.sector && r.sector.includes('ERT')).length;
+      const total = Number(window.state.total) || 70;
+      const broken = Math.max(0, Number(window.state.broken) || 0);
+      const lost = Math.max(0, Number(window.state.lost) || 0);
+      // دمج المخزن + خدمات الأكسس اليومية في رصيد واحد: المتاح للتسليم
       const available = Math.max(0, total - access - ert - broken - lost);
-      return { total, available, access, ert, broken, lost };
+      const dailyAccess = Math.min(available, Math.max(0, Number(window.state.accessDailyShift ?? 11)));
+      const inStore = Math.max(0, available - dailyAccess);
+      const withoutMic = Math.max(0, Number(window.state.withoutMicTotal ?? 3));
+      const withMic = Math.max(0, total - withoutMic);
+      const contractMin = Math.max(0, Number(window.state.contractMin ?? 65));
+      const operational = Math.max(0, total - broken - lost);
+      return { total, available, inStore, dailyAccess, access, ert, broken, lost, withMic, withoutMic, contractMin, operational, damagesCount };
+    }
+
+    // بناء صفوف جدول الجرد الموحّد (مدموج فيه المتاح للتسليم = المخزن + أكسس يومي)
+    function buildInventorySummaryRows(c) {
+      const pct = (val) => c.total > 0 ? Math.round((val / c.total) * 100) : 0;
+      return [
+        {
+          label: 'إجمالي السماعات',
+          icon: 'fa-headphones',
+          count: c.total,
+          pct: 100,
+          barCls: 'bg-slate-900',
+          rowCls: 'bg-white',
+          numCls: 'text-slate-900 bg-slate-100',
+          note: `${c.withMic} بالمايك + ${c.withoutMic} بدون مايك | الحد الأدنى للتعاقد: ${c.contractMin} سماعة`
+        },
+        {
+          label: 'المتاح للتسليم',
+          icon: 'fa-circle-check',
+          count: c.available,
+          pct: pct(c.available),
+          barCls: 'bg-emerald-600',
+          rowCls: 'bg-emerald-50/70',
+          numCls: 'text-emerald-800 bg-emerald-100',
+          note: `مدمج: ${c.inStore} بالمخزن + ${c.dailyAccess} خدمات الأكسس اليومية (تسليم وتسلم بين الورديتين)`
+        },
+        {
+          label: 'قطاع الأكسس (بدون مايك)',
+          icon: 'fa-shield-halved',
+          count: c.access,
+          pct: pct(c.access),
+          barCls: 'bg-blue-600',
+          rowCls: 'bg-white',
+          numCls: 'text-blue-700 bg-blue-50',
+          note: 'عهدة مسلّمة لأفراد قطاع الأكسس'
+        },
+        {
+          label: 'قطاع ERT (بالمايك)',
+          icon: 'fa-headset',
+          count: c.ert,
+          pct: pct(c.ert),
+          barCls: 'bg-indigo-600',
+          rowCls: 'bg-indigo-50/30',
+          numCls: 'text-indigo-700 bg-indigo-50',
+          note: 'عهدة دائمة مسلّمة لأفراد فريق الاستجابة للطوارئ'
+        },
+        {
+          label: 'السماعات المعطلة',
+          icon: 'fa-screwdriver-wrench',
+          count: c.broken,
+          pct: pct(c.broken),
+          barCls: 'bg-amber-500',
+          rowCls: 'bg-amber-50/70',
+          numCls: 'text-amber-800 bg-amber-100',
+          note: `خارج الخدمة / صيانة — مسجّل عدد (${c.damagesCount}) تقرير تلفيات بالأرشيف`
+        },
+        {
+          label: 'السماعات المفقودة',
+          icon: 'fa-triangle-exclamation',
+          count: c.lost,
+          pct: pct(c.lost),
+          barCls: 'bg-rose-600',
+          rowCls: 'bg-rose-50/70',
+          numCls: 'text-rose-800 bg-rose-100',
+          note: 'مبلّغ عنها (مفقود أو لم تُسلّم عند مغادرة الموظف)'
+        }
+      ];
     }
 
     function updateLowStockAlert(counts) {
@@ -2087,7 +2287,7 @@
       const alertText = document.getElementById('low-stock-alert-text');
       const badge = document.getElementById('low-stock-threshold-badge');
       if (!alertBox || !alertText || !badge) return;
-      const threshold = Math.max(0, Number(window.state.lowStockThreshold ?? 10));
+      const threshold = Math.max(0, Number(window.state.lowStockThreshold ?? 15));
       if (counts.available <= threshold) {
         alertBox.classList.remove('hidden'); alertBox.classList.add('flex');
         badge.textContent = `حد التنبيه: ${threshold} أو أقل`;
@@ -2107,6 +2307,82 @@
       document.getElementById('kpi-lost').textContent = c.lost;
       document.getElementById('chart-badge').textContent = `الإجمالي: ${c.total}`;
       document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('ar-EG');
+
+      const totalSub = document.getElementById('kpi-total-sub');
+      if (totalSub) totalSub.textContent = `${c.withMic} بالمايك + ${c.withoutMic} بدون مايك`;
+
+      const availSub = document.getElementById('kpi-available-sub');
+      if (availSub) availSub.textContent = `${c.inStore} بالمخزن + ${c.dailyAccess} أكسس يومي`;
+
+      const contractBadge = document.getElementById('dash-contract-min');
+      if (contractBadge) contractBadge.textContent = `${c.contractMin} سماعة`;
+
+      // تحديث الخانات المقفولة في تبويب الإعدادات
+      const cfgTotal = document.getElementById('cfg-total');
+      const cfgBroken = document.getElementById('cfg-broken');
+      const cfgLost = document.getElementById('cfg-lost');
+      if (cfgTotal) cfgTotal.value = c.total;
+      if (cfgBroken) cfgBroken.value = c.broken;
+      if (cfgLost) cfgLost.value = c.lost;
+
+      // تحديث جدول الجرد اليومي التلقائي في لوحة الإحصائيات وفي الإعدادات
+      const invRows = buildInventorySummaryRows(c);
+      const dashTbody = document.getElementById('dashboard-inventory-tbody');
+      if (dashTbody) {
+        dashTbody.innerHTML = invRows.map(r => `
+          <tr class="${r.rowCls} hover:brightness-95 transition">
+            <td class="py-3 px-4 font-black text-slate-800 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid ${r.icon} text-slate-500 w-4 text-center"></i>
+                <span>${r.label}</span>
+              </div>
+              <div class="md:hidden text-[10px] font-medium text-slate-500 mt-0.5 whitespace-normal">${r.note}</div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block min-w-[2.5rem] px-2.5 py-1 rounded-xl font-black text-sm ${r.numCls}">${r.count}</span>
+            </td>
+            <td class="py-3 px-3 text-center hidden sm:table-cell">
+              <div class="flex flex-col items-center gap-1">
+                <span class="text-[11px] font-bold text-slate-600">${r.pct}%</span>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${r.barCls}" style="width:${Math.min(100, r.pct)}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600 font-semibold hidden md:table-cell">${r.note}</td>
+          </tr>`).join('');
+      }
+
+      const dashFooter = document.getElementById('dashboard-inventory-footer');
+      if (dashFooter) {
+        const balancedSum = c.available + c.access + c.ert + c.broken + c.lost;
+        const okClass = balancedSum === c.total ? 'text-emerald-700' : 'text-amber-700';
+        dashFooter.innerHTML = `
+          <span class="${okClass}">
+            <i class="fa-solid fa-scale-balanced ml-1"></i>
+            مطابقة الجرد: ${c.available} متاح + ${c.access} أكسس + ${c.ert} ERT + ${c.broken} معطلة + ${c.lost} مفقودة = <strong>${balancedSum}</strong> من ${c.total}
+          </span>
+          <span class="text-slate-700">
+            <i class="fa-solid fa-circle-info ml-1 text-indigo-600"></i>
+            العاملة حالياً (دون المعطل والمفقود): <strong>${c.operational}</strong> | الحد الأدنى للتعاقد: <strong>${c.contractMin}</strong>
+          </span>`;
+      }
+
+      const settingsTbody = document.getElementById('settings-inventory-tbody');
+      if (settingsTbody) {
+        settingsTbody.innerHTML = invRows.map(r => `
+          <tr class="${r.rowCls}">
+            <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+              <i class="fa-solid ${r.icon} text-slate-500 ml-1.5 w-4 text-center"></i>${r.label}
+              <div class="sm:hidden text-[10px] font-medium text-slate-500 mt-0.5 whitespace-normal">${r.note}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-block min-w-[2.25rem] px-2 py-0.5 rounded-lg font-black ${r.numCls}">${r.count}</span>
+            </td>
+            <td class="py-2.5 px-4 text-xs text-slate-600 hidden sm:table-cell">${r.note}</td>
+          </tr>`).join('');
+      }
+
       updateLowStockAlert(c);
       updateOverdueAlert();
 
@@ -2116,7 +2392,7 @@
         chartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: ['المتاح', 'قطاع الأكسس', 'قطاع ERT', 'معطلة', 'مفقودة'],
+            labels: ['المتاح للتسليم', 'قطاع الأكسس', 'قطاع ERT', 'معطلة', 'مفقودة'],
             datasets: [{ label: 'عدد السماعات', data: [c.available, c.access, c.ert, c.broken, c.lost], backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#f59e0b', '#e11d48'], borderRadius: 10 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
@@ -2168,13 +2444,20 @@
 
       (window.state.returnedArchive || []).forEach(a => {
         if (String(a.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
-          events.push({ type: `مُرجَعة (${a.returnStatus || 'سليمة'})`, badge: a.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800', date: a.returnDate || a.date || '-', title: `كانت مع: ${a.name} وتم إرجاعها`, details: `تاريخ التسليم: ${a.date || '-'} | تاريخ الإرجاع: ${a.returnDate || '-'} | ${a.sector || '-'}` });
+          const badge = a.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : (a.returnStatus === 'مفقودة' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+          events.push({ type: `مُرجَعة (${a.returnStatus || 'سليمة'})`, badge, date: a.returnDate || a.date || '-', title: `كانت مع: ${a.name} وتم تحديث حالتها`, details: `تاريخ التسليم: ${a.date || '-'} | تاريخ الحركة: ${a.returnDate || '-'} | ${a.sector || '-'}` });
         }
       });
 
       (window.state.damages || []).forEach(d => {
         if (String(d.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
           events.push({ type: 'تقرير تلف', badge: 'bg-rose-100 text-rose-800', date: d.date || '-', title: `سُجّل تقرير تلف باسم: ${d.name}`, details: `${d.sector || '-'} | ${d.empShift || '-'}` });
+        }
+      });
+
+      (window.state.losses || []).forEach(l => {
+        if (String(l.serial || '').trim().toLowerCase() === clean.toLowerCase()) {
+          events.push({ type: 'تقرير فقد', badge: 'bg-purple-100 text-purple-800', date: l.date || '-', title: `سُجّل إقرار فقدان باسم: ${l.name}`, details: `${l.job || '-'} | السبب: ${l.reason || '-'}` });
         }
       });
 
@@ -2256,8 +2539,8 @@
     function deleteRecord(id) {
       const target = window.state.records.find(r => r.id === id);
       window.state.records = window.state.records.filter(r => r.id !== id);
-      if (target) addAuditLog('حذف سجل', `تم حذف سجل التسليم الخاص بـ (${target.name}) — سيريال: ${target.serial || '-'}`);
-      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف سجل التسليم', 'info');
+      if (target) addAuditLog('حذف سجل', `تم حذف سجل التسليم الخاص بـ (${target.name}) — سيريال: ${target.serial || '-'} وعادت السماعة للمتاح تلقائياً`);
+      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف سجل التسليم وتحديث المتاح تلقائياً', 'info');
     }
 
     function openEditRecordModal(id) {
@@ -2330,7 +2613,11 @@
       const tbody = document.getElementById('archive-tbody');
       if (!tbody) return;
       tbody.innerHTML = list.length
-        ? list.map((item, i) => `
+        ? list.map((item, i) => {
+          const badge = item.returnStatus === 'معطلة'
+            ? 'bg-amber-100 text-amber-800'
+            : (item.returnStatus === 'مفقودة' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+          return `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 font-bold">${i + 1}</td>
             <td class="p-2.5 font-bold">${item.name}</td>
@@ -2339,9 +2626,10 @@
             <td class="p-2.5 font-bold">${item.serial || '-'}</td>
             <td class="p-2.5">${item.date || '-'}</td>
             <td class="p-2.5 font-bold text-slate-700">${item.returnDate || '-'}</td>
-            <td class="p-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.returnStatus === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${item.returnStatus || 'سليمة'}</span></td>
+            <td class="p-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${item.returnStatus || 'سليمة'}</span></td>
             <td class="p-2.5 text-center">${window.isAdmin ? `<button onclick="deleteArchivedItem(${item.archivedId || item.id})" class="text-rose-600 hover:text-rose-800" title="حذف من الأرشيف"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}</td>
-          </tr>`).join('')
+          </tr>`;
+        }).join('')
         : `<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد سماعات مُرجَعة في الأرشيف بعد</td></tr>`;
     }
 
@@ -2374,8 +2662,11 @@
     function deleteDamage(id) {
       const target = window.state.damages.find(d => d.id === id);
       window.state.damages = window.state.damages.filter(d => d.id !== id);
-      if (target) addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف الخاص بـ (${target.name})`);
-      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف تقرير التلفيات', 'info');
+      if (target && Number(window.state.broken) > 0) {
+        window.state.broken = Number(window.state.broken) - 1;
+      }
+      if (target) addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف الخاص بـ (${target.name}) وتخفيض المعطلة تلقائياً`);
+      saveState(); renderRecords(); updateDashboard(); showToast('تم حذف تقرير التلفيات وتحديث رصيد المعطلة تلقائياً', 'info');
     }
 
     function buildReportText(recipient = null) {
@@ -2388,12 +2679,13 @@
         `التاريخ: ${today}`,
         addresseeLine,
         `———————————————`,
-        `• إجمالي السماعات: ${c.total}`,
-        `• المتاح للتسليم: ${c.available}`,
+        `• إجمالي السماعات: ${c.total} (${c.withMic} بالمايك + ${c.withoutMic} بدون مايك)`,
+        `• المتاح للتسليم: ${c.available} (${c.inStore} بالمخزن + ${c.dailyAccess} أكسس يومي)`,
         `• قطاع الأكسس (بدون مايك): ${c.access}`,
         `• قطاع ERT (بالمايك): ${c.ert}`,
         `• السماعات المعطلة: ${c.broken}`,
         `• السماعات المفقودة: ${c.lost}`,
+        `• الحد الأدنى للتعاقد: ${c.contractMin}`,
         `———————————————`,
         `غرفة التحكم — City Centre Almaza`
       ].join('\n');
@@ -2437,21 +2729,19 @@
 
     function closeQuickWAModal() { document.getElementById('wa-modal').classList.add('hidden'); }
 
+    // تحديث حد التنبيه فقط — الأرصدة الأساسية مقفولة ويحسبها النظام تلقائياً
     function saveInventoryConfig() {
-      const oldBroken = window.state.broken, oldLost = window.state.lost, oldTotal = window.state.total;
-      window.state.total = Math.max(0, Number(document.getElementById('cfg-total').value) || 0);
-      window.state.broken = Math.max(0, Number(document.getElementById('cfg-broken').value) || 0);
-      window.state.lost = Math.max(0, Number(document.getElementById('cfg-lost').value) || 0);
+      const oldThreshold = window.state.lowStockThreshold ?? 15;
       window.state.lowStockThreshold = Math.max(0, Number(document.getElementById('cfg-low-threshold')?.value) || 0);
-      addAuditLog('تعديل الأرصدة', `الإجمالي: ${oldTotal}→${window.state.total} | المعطل: ${oldBroken}→${window.state.broken} | المفقود: ${oldLost}→${window.state.lost}`);
-      saveState(); updateDashboard(); showToast('تم تحديث أرصدة السماعات بنجاح', 'success');
+      addAuditLog('تعديل حد التنبيه', `تم تعديل حد التنبيه لانخفاض الرصيد المتاح: ${oldThreshold} → ${window.state.lowStockThreshold}`);
+      saveState(); updateDashboard(); showToast('تم حفظ حد التنبيه بنجاح (الأرصدة الأساسية مقفولة وتتحدث آلياً)', 'success');
     }
 
     function exportFullBackupJSON() {
       try {
         addAuditLog('تصدير نسخة JSON', 'تم تصدير نسخة احتياطية كاملة (JSON) من قاعدة البيانات');
         saveState();
-        const blob = new Blob([JSON.stringify({ app: 'almaza-headsets', exportedAt: new Date().toISOString(), state: window.state }, null, 2)], { type: 'application/json;charset=utf-8' });
+        const blob = new Blob([JSON.stringify({ app: 'almaza-headsets', exportedAt: new Date().toISOString(), state: getSanitizedStateForCloud(window.state) }, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `نسخة_احتياطية_السماعات_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url);
         showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح', 'success');
@@ -2475,11 +2765,12 @@
             logos: { ...window.state.logos, ...(restored.logos || {}) },
             records: Array.isArray(restored.records) ? restored.records : [],
             damages: Array.isArray(restored.damages) ? restored.damages : [],
+            losses: Array.isArray(restored.losses) ? restored.losses : [],
             returnedArchive: Array.isArray(restored.returnedArchive) ? restored.returnedArchive : [],
             auditLog: Array.isArray(restored.auditLog) ? restored.auditLog : []
           };
           addAuditLog('استعادة نسخة', 'تمت استعادة نسخة احتياطية كاملة (JSON)');
-          saveState(); applyLogos(); updateDashboard(); renderRecords();
+          saveState(); applyLogos(); updateDashboard(); if (window.userRole) renderRecords();
           showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
         } catch (err) {
           showToast('تعذّر قراءة ملف JSON', 'error');
@@ -2507,18 +2798,31 @@
       }
     }
 
+    // إصلاح شامل للطباعة A4 (إزالة visibility:hidden + تضمين آمن للشعارات)
     function printElementDirect(elementId, title) {
-      const el = document.getElementById(elementId);
+      const el = typeof elementId === 'string' ? document.getElementById(elementId) : elementId;
       if (!el) return;
       addAuditLog('طباعة A4', `تم إصدار طباعة مباشرة لـ: ${title}`);
       saveState();
 
-      // إزالة أي إطار طباعة سابق عالق
       document.getElementById('print-frame-a4')?.remove();
 
-      // استنساخ العنصر وتحويل جميع مسارات الصور النسبية إلى مسارات مطلقة لضمان ظهور الشعارات
       const clone = el.cloneNode(true);
       clone.querySelectorAll('img').forEach(img => {
+        const idAttr = (img.id || '').toLowerCase();
+        const altAttr = (img.alt || '').toLowerCase();
+        if (idAttr.includes('cca') || altAttr.includes('almaza') || altAttr.includes('cca')) {
+          img.setAttribute('src', getSafeLogoSource('cca'));
+          img.style.display = 'block';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+          return;
+        }
+        if (idAttr.includes('g4s') || altAttr.includes('g4s')) {
+          img.setAttribute('src', getSafeLogoSource('g4s'));
+          img.style.display = 'block';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+          return;
+        }
         const rawSrc = img.getAttribute('src');
         if (rawSrc && !rawSrc.startsWith('data:') && !rawSrc.startsWith('http')) {
           try {
@@ -2529,11 +2833,10 @@
 
       const iframe = document.createElement('iframe');
       iframe.id = 'print-frame-a4';
-      // إعطاء الإطار أبعاد A4 فعلية خارج الشاشة حتى لا يطبع المتصفح صفحة بيضاء
-      iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;';
+      // استخدام opacity:0 بدلاً من visibility:hidden لأن Chromium يطبع صفحة بيضاء مع visibility:hidden
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none;z-index:-9999;';
       document.body.appendChild(iframe);
 
-      // نسخ جميع ملفات التنسيق المحمّلة بالفعل من الصفحة الرئيسية بدلاً من إعادة تحميلها
       const headStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
         .map(node => node.outerHTML)
         .join('\n');
@@ -2557,9 +2860,13 @@
       color: #0f172a !important;
       width: 100% !important;
       height: auto !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    body * { visibility: visible !important; }
+    .hidden { display: none !important; }
     .a4-paper {
       width: 100% !important;
       max-width: 100% !important;
@@ -2590,21 +2897,19 @@
         } catch (e) {
           window.print();
         }
-        // إزالة الإطار بعد فترة كافية حتى لا تختفي المعاينة
         setTimeout(() => iframe.remove(), 60000);
       };
 
-      // انتظار تحميل جميع الشعارات والصور داخل إطار الطباعة قبل فتح نافذة الطباعة
       const waitImagesAndPrint = () => {
         const imgs = Array.from(iframe.contentWindow.document.querySelectorAll('img')).filter(i => i.getAttribute('src'));
         if (imgs.length === 0) {
-          setTimeout(triggerPrint, 250);
+          setTimeout(triggerPrint, 300);
           return;
         }
         let done = 0;
         const onOne = () => {
           done++;
-          if (done >= imgs.length) setTimeout(triggerPrint, 150);
+          if (done >= imgs.length) setTimeout(triggerPrint, 200);
         };
         imgs.forEach(img => {
           if (img.complete) onOne();
@@ -2616,493 +2921,424 @@
       };
 
       iframe.onload = waitImagesAndPrint;
-      setTimeout(triggerPrint, 1500);
+      setTimeout(waitImagesAndPrint, 600);
+      setTimeout(triggerPrint, 2200);
     }
 
-    async function getCairoFontEmbedCSS() {
-      if (cairoFontCache) return cairoFontCache;
-      try { const res = await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap'); if (res.ok) { cairoFontCache = await res.text(); return cairoFontCache; } } catch (e) {}
-      return null;
-    }
-
-    async function renderElementToPDF(element, filename) {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pdfW = pdf.internal.pageSize.getWidth(), pdfH = pdf.internal.pageSize.getHeight();
-      const clone = element.cloneNode(true);
-      clone.style.cssText += ';position:static;left:auto;top:auto;transform:none;margin:0;box-shadow:none;width:794px;max-width:794px;background:#ffffff;';
-      clone.querySelectorAll('img').forEach(img => {
-        const isHidden = img.classList.contains('hidden') || img.style.display === 'none';
-        const isLocalBroken = !img.src || (!img.src.startsWith('data:') && !img.complete);
-        if (isHidden || isLocalBroken || img.naturalWidth === 0) {
-          img.removeAttribute('src'); img.style.display = 'none';
-          if (img.nextElementSibling) { img.nextElementSibling.style.display = 'flex'; img.nextElementSibling.classList.remove('hidden'); }
-        }
-      });
-
-      const wrapper = document.createElement('div');
-      wrapper.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#fff;z-index:-9999;opacity:0;pointer-events:none;';
-      wrapper.appendChild(clone); document.body.appendChild(wrapper);
-
-      let dataUrl;
-      try {
-        const baseOpts = { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: false, width: 794, style: { position: 'static', left: 'auto', top: 'auto', transform: 'none', margin: '0', opacity: '1' }, filter: (node) => !(node && node.tagName === 'IMG' && (!node.getAttribute('src') || node.style.display === 'none' || node.classList.contains('hidden'))) };
-        const fontEmbedCSS = await getCairoFontEmbedCSS();
-        try { dataUrl = await htmlToImage.toPng(clone, fontEmbedCSS ? { ...baseOpts, fontEmbedCSS } : { ...baseOpts, skipFonts: true }); }
-        catch (firstErr) { dataUrl = await htmlToImage.toPng(clone, { ...baseOpts, skipFonts: true }); }
-      } finally { wrapper.remove(); }
-
-      const img = new Image(); img.src = dataUrl;
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
-      const ratio = Math.min((pdfW - 10) / img.width, (pdfH - 10) / img.height);
-      const w = img.width * ratio, h = img.height * ratio;
-      pdf.addImage(dataUrl, 'PNG', (pdfW - w) / 2, 5, w, h);
-      pdf.save(`${filename}.pdf`);
-    }
-
-    async function downloadPDF(elementId, filename) {
-      try {
-        showToast('جاري تجهيز ملف PDF...', 'info');
-        const el = document.getElementById(elementId);
-        if (!el) throw new Error('Element not found');
-        await renderElementToPDF(el, filename);
-        addAuditLog('إصدار تقرير PDF', `تم تحميل ملف PDF: ${filename}`);
-        saveState();
-        showToast('تم تحميل ملف PDF بنجاح', 'success');
-      } catch (e) {
-        showToast('تعذّر التحويل المباشر من المتصفح — تم فتح نافذة حفظ PDF (A4)', 'warn');
-        printElementDirect(elementId, filename);
-      }
-    }
-
-    async function exportSummaryPDF() {
+    // بناء عنصر التقرير الإحصائي الموحّد مع الشعارات
+    function buildSummaryReportElement() {
       const c = getCounts();
+      const ccaLogo = getSafeLogoSource('cca');
+      const g4sLogo = getSafeLogoSource('g4s');
+      const rows = buildInventorySummaryRows(c);
+
       const temp = document.createElement('div');
       temp.dir = 'rtl';
-      temp.style.cssText = 'width:794px;background:#fff;padding:30px;font-family:Cairo,sans-serif;color:#0f172a;box-sizing:border-box;';
+      temp.style.cssText = 'width:794px;background:#fff;padding:28px;font-family:Cairo,Tahoma,sans-serif;color:#0f172a;box-sizing:border-box;';
       temp.innerHTML = `
-        <div style="text-align:center;font-size:13px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:16px;">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
-        <h2 style="text-align:center;font-size:22px;font-weight:900;margin-bottom:4px;">التقرير الإحصائي لحالة السماعات اللاسلكية</h2>
-        <div style="text-align:center;font-size:12px;color:#475569;margin-bottom:20px;">City Centre Almaza &amp; G4S | التاريخ: ${getTodayAR()}</div>
-        <table style="width:100%;border-collapse:collapse;font-size:14px;text-align:center;">
-          <thead><tr style="background:#0f172a;color:#fff;"><th style="padding:10px;border:1px solid #0f172a;">البيان</th><th style="padding:10px;border:1px solid #0f172a;">العدد</th></tr></thead>
+        <div style="text-align:center;font-size:13px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:14px;">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:18px;gap:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="${ccaLogo}" alt="CCA ALMAZA" style="width:48px;height:48px;object-fit:contain;border:1px solid #cbd5e1;border-radius:10px;padding:3px;background:#fff;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;width:48px;height:48px;border:1px solid #cbd5e1;border-radius:10px;align-items:center;justify-content:center;font-size:9px;font-weight:900;text-align:center;">CCA<br>ALMAZA</div>
+            <div style="font-size:12px;font-weight:900;">City Centre Almaza</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:20px;font-weight:900;">التقرير الإحصائي لحالة السماعات اللاسلكية</div>
+            <div style="font-size:11px;color:#475569;margin-top:3px;">City Centre Almaza &amp; G4S | التاريخ: ${getTodayAR()}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="text-align:left;">
+              <div style="font-size:12px;font-weight:900;color:#e11d48;">G4S Security</div>
+              <div style="font-size:10px;color:#64748b;">غرفة التحكم</div>
+            </div>
+            <img src="${g4sLogo}" alt="G4S" style="width:48px;height:48px;object-fit:contain;border:1px solid #cbd5e1;border-radius:10px;padding:3px;background:#fff;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;width:48px;height:48px;border:1px solid #cbd5e1;border-radius:10px;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#e11d48;">G4S</div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#0f172a;color:#fff;">
+              <th style="padding:11px 14px;border:1px solid #0f172a;text-align:right;width:36%;">البيان</th>
+              <th style="padding:11px 10px;border:1px solid #0f172a;text-align:center;width:14%;">العدد</th>
+              <th style="padding:11px 14px;border:1px solid #0f172a;text-align:right;width:50%;">ملاحظات التشغيل</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">إجمالي السماعات</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;">${c.total}</td></tr>
-            <tr style="background:#ecfdf5;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">المتاح للتسليم</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#047857;">${c.available}</td></tr>
-            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">قطاع الأكسس (بدون مايك)</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#1d4ed8;">${c.access}</td></tr>
-            <tr><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">قطاع ERT (بالمايك)</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#4338ca;">${c.ert}</td></tr>
-            <tr style="background:#fffbeb;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">السماعات المعطلة</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#b45309;">${c.broken}</td></tr>
-            <tr style="background:#fff1f2;"><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700;">السماعات المفقودة</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:900;color:#be123c;">${c.lost}</td></tr>
+            ${rows.map((r, i) => `
+              <tr style="background:${i === 1 ? '#ecfdf5' : i === 4 ? '#fffbeb' : i === 5 ? '#fff1f2' : '#ffffff'};">
+                <td style="padding:10px 14px;border:1px solid #cbd5e1;font-weight:800;color:#0f172a;">${r.label}</td>
+                <td style="padding:10px 10px;border:1px solid #cbd5e1;text-align:center;font-weight:900;font-size:15px;color:${i === 1 ? '#059669' : i === 2 ? '#2563eb' : i === 3 ? '#4f46e5' : i === 4 ? '#d97706' : i === 5 ? '#e11d48' : '#0f172a'};">${r.count}</td>
+                <td style="padding:10px 14px;border:1px solid #cbd5e1;font-size:11px;color:#475569;font-weight:600;">${r.note}</td>
+              </tr>`).join('')}
           </tbody>
         </table>
-        <div style="margin-top:30px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:11px;color:#64748b;font-weight:700;">غرفة التحكم — City Centre Almaza</div>`;
-      try {
-        showToast('جاري تجهيز التقرير الإحصائي PDF...', 'info');
-        await renderElementToPDF(temp, 'تقرير_احصائي_السماعات');
-        addAuditLog('إصدار تقرير PDF', 'تم تحميل التقرير الإحصائي العام لحالة السماعات (PDF)');
-        saveState();
-        showToast('تم تحميل التقرير الإحصائي PDF', 'success');
-      } catch (e) { showToast('حدث خطأ أثناء تصدير التقرير الإحصائي PDF', 'error'); }
+        <div style="margin-top:16px;padding:10px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#334155;">
+          <span>مطابقة الرصيد: ${c.available + c.access + c.ert + c.broken + c.lost} / ${c.total}</span>
+          <span>السماعات العاملة: ${c.operational} | الحد الأدنى للتعاقد: ${c.contractMin}</span>
+        </div>
+        <div style="margin-top:32px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:10px;">
+          <div style="border:1px solid #94a3b8;border-radius:8px;padding:8px;"><div style="font-weight:800;margin-bottom:24px;">مسؤول المعدات الأمنية</div><div style="color:#94a3b8;">التوقيع: ................</div></div>
+          <div style="border:1px solid #94a3b8;border-radius:8px;padding:8px;"><div style="font-weight:800;margin-bottom:24px;">مشرف القطاع</div><div style="color:#94a3b8;">التوقيع: ................</div></div>
+          <div style="border:1px solid #94a3b8;border-radius:8px;padding:8px;"><div style="font-weight:800;margin-bottom:24px;">مدير / مشرف غرفة التحكم</div><div style="color:#94a3b8;">التوقيع: ................</div></div>
+          <div style="border:1px solid #94a3b8;border-radius:8px;padding:8px;"><div style="font-weight:800;margin-bottom:24px;">مدير الموقع / العمليات</div><div style="color:#94a3b8;">التوقيع: ................</div></div>
+        </div>
+        <div style="margin-top:24px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:11px;color:#64748b;font-weight:700;">غرفة التحكم — City Centre Almaza</div>`;
+      return temp;
+    }
+
+    function printSummaryA4() {
+      const temp = buildSummaryReportElement();
+      printElementDirect(temp, 'التقرير الإحصائي لحالة السماعات');
     }
 
     function downloadWord(type) {
-      const isDmg = type === 'damage';
+      const isDamage = type === 'damage';
       const isLoss = type === 'loss';
-      const today = getTodayAR();
-      const absUrl = (relPath) => {
-        try { return new URL(relPath, window.location.href).href; } catch (e) { return relPath; }
-      };
-      const ccaSrc = window.state.logos?.cca || DEFAULT_CCA_LOGO || absUrl('city centar.png');
-      const g4sSrc = window.state.logos?.g4s || DEFAULT_G4S_LOGO || absUrl('G4S_logotyp.jpg');
-      const logoTag = (src, alt) => src
-        ? `<img src="${src}" width="44" height="44" style="width:44px;height:44px;object-fit:contain;" alt="${alt}" />`
-        : `<span style="font-weight:bold;font-size:10pt;">${alt}</span>`;
-
-      const commonHeader = `
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-bottom:8pt;">
-          <tr>
-            <td align="center" style="background-color:${isLoss ? '#f3e8ff' : (isDmg ? '#fff1f2' : '#f1f5f9')};border:1pt solid ${isLoss ? '#d8b4fe' : (isDmg ? '#fda4af' : '#cbd5e1')};padding:5pt 8pt;font-size:9.5pt;font-weight:bold;color:${isLoss ? '#581c87' : (isDmg ? '#9f1239' : '#1e293b')};">
-              مقدم إلى السيد مدير الموقع : أحمد حسن
-            </td>
-          </tr>
-        </table>
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;border-bottom:2pt solid ${isLoss ? '#6b21a8' : (isDmg ? '#9f1239' : '#0f172a')};margin-bottom:10pt;">
-          <tr>
-            <td width="33%" align="right" style="vertical-align:middle;">
-              <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;"><tr>
-                <td style="border:1pt solid #cbd5e1;padding:3pt;vertical-align:middle;">${logoTag(ccaSrc, 'CCA ALMAZA')}</td>
-                <td style="padding-right:6pt;vertical-align:middle;"><b style="font-size:9.5pt;color:#0f172a;">City Centre Almaza</b></td>
-              </tr></table>
-            </td>
-            <td width="34%" align="center" style="vertical-align:middle;">
-              <b style="font-size:13pt;text-decoration:underline;color:${isLoss ? '#6b21a8' : (isDmg ? '#9f1239' : '#0f172a')};">${isLoss ? 'إقرار فقدان سماعة' : (isDmg ? 'تقرير تلفيات سماعة' : 'إقرار استلام سماعة')}</b><br>
-              <span style="font-size:8.5pt;color:#475569;">التاريخ: <b>${today}</b></span>
-            </td>
-            <td width="33%" align="left" style="vertical-align:middle;">
-              <table cellspacing="0" cellpadding="0" style="border-collapse:collapse;" align="left"><tr>
-                <td align="left" style="padding-left:6pt;vertical-align:middle;">
-                  <b style="font-size:9.5pt;color:#e11d48;">G4S Security</b><br>
-                  <span style="font-size:8pt;color:#64748b;">غرفة التحكم</span>
-                </td>
-                <td style="border:1pt solid #cbd5e1;padding:3pt;vertical-align:middle;">${logoTag(g4sSrc, 'G4S')}</td>
-              </tr></table>
-            </td>
-          </tr>
-        </table>`;
-
-      const sigTable = `
-        <table width="100%" dir="rtl" cellspacing="6" cellpadding="5" style="width:100%;border-collapse:separate;margin-top:10pt;font-size:8.5pt;">
-          <tr>
-            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مسؤول المعدات الأمنية</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
-            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مشرف القطاع</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
-            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مدير / مشرف غرفة التحكم</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
-            <td width="25%" align="center" style="border:1pt solid #94a3b8;padding:6pt 4pt 16pt 4pt;"><b>مدير الموقع / العمليات</b><br><br><span style="color:#94a3b8;">التوقيع: ................</span></td>
-          </tr>
-        </table>
-        <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;margin-top:6pt;border-top:1pt solid #cbd5e1;">
-          <tr><td align="center" style="font-size:8pt;color:#64748b;font-weight:bold;">غرفة التحكم — City Centre Almaza</td></tr>
-        </table>`;
-
-      const imgBox = (src, label) => src
-        ? `<img src="${src}" style="max-width:220px;max-height:95px;object-fit:contain;" alt="${label}" />`
-        : `<span style="font-size:8pt;color:#94a3b8;">لم يتم رفع صورة</span>`;
-
-      let bodyHTML = '';
-      const fileName = isLoss ? 'إقرار_فقدان_سماعة.doc' : (isDmg ? 'تقرير_تلفيات_سماعة.doc' : 'إقرار_تسليم_سماعة.doc');
-
-      if (isLoss) {
-        const name = document.getElementById('loss-name').value.trim() || '........................';
-        const serial = document.getElementById('loss-serial').value.trim() || '........................';
-        const reason = document.getElementById('loss-reason').value || 'استقالة';
-        bodyHTML = `
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
-            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${name}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('loss-id').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('loss-phone').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${document.getElementById('loss-job').value}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">5- رقم السماعة التسلسلي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${serial}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">6- سبب الفقدان</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;color:#581c87;">${reason}</td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#faf5ff;margin-bottom:10pt;">
-            <tr><td style="font-size:9pt;line-height:1.7;">
-              <p style="margin:0 0 5pt 0;">
-                أقرّ أنا الموقع أدناه / <b style="text-decoration:underline;">${name}</b>،
-                بأن السماعة اللاسلكية المسلمة لي كعهدة شخصية برقم تسلسلي (<b style="text-decoration:underline;">${serial}</b>) قد فُقدت بسبب: <b style="color:#581c87;text-decoration:underline;">${reason}</b>.
-              </p>
-              <p style="margin:0 0 6pt 0;">
-                وأقرّ بمسؤوليتي الكاملة عن العهدة المسلمة لي، وموافقتي الصريحة والنهائية على اتخاذ الإجراءات الإدارية والمالية اللازمة بما في ذلك خصم قيمة السماعة من مستحقاتي أو راتبي الشهري وفقاً للوائح الشركة دون أدنى اعتراض.
-              </p>
-              <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;background:#ffffff;font-size:8.5pt;text-align:center;">
-                <tr style="background:#f1f5f9;">
-                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">الاسم (تلقائي)</th>
-                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">التوقيع</th>
-                  <th width="20%" style="border:1pt solid #334155;padding:4pt;">التاريخ</th>
-                </tr>
-                <tr>
-                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${name}</td>
-                  <td style="border:1pt solid #334155;padding:6pt;color:#94a3b8;">........................</td>
-                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${today}</td>
-                </tr>
-              </table>
-            </td></tr>
-          </table>`;
-      } else if (!isDmg) {
-        const name = document.getElementById('dec-name').value.trim() || '........................';
-        const reason = document.getElementById('dec-reason').value || 'تعيين جديد';
-        const isHire = reason === 'تعيين جديد';
-        const isReplace = reason.includes('استبدال');
-        bodyHTML = `
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
-            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${name}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-id').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-phone').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-job').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-sector').value}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">6- سبب استلام السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${reason}</td></tr>
-            ${isHire ? `<tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">تاريخ التعيين</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-hire-date').value || '----/--/--'}</td></tr>` : ''}
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dec-emp-shift').value}</td></tr>
-          </table>
-          ${isReplace ? `<div style="border:1pt solid #f59e0b;background:#fffbeb;padding:5pt 8pt;font-size:8.5pt;color:#92400e;margin-bottom:8pt;font-weight:bold;">ملاحظة: يتم تسليم سماعة بديلة مقابل استلام السماعة التالفة من الفرد وتوثيق صورتها أدناه.</div>` : ''}
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;border:1pt solid #334155;background:#f8fafc;margin-bottom:10pt;">
-            <tr><td style="font-size:9pt;line-height:1.7;">
-              <p style="margin:0 0 5pt 0;">
-                أقرّ أنا الموقع أدناه / <b style="text-decoration:underline;">${name}</b>،
-                بأنني قد استلمت من غرفة التحكم سماعة لاسلكية (عهدة شخصية) سليمة وصالحة للاستخدام وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية.
-              </p>
-              <p style="margin:0 0 6pt 0;">
-                وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها، وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.
-              </p>
-              <p style="margin:0 0 6pt 0;font-weight:bold;">وهذا إقرار وتعهد مني بذلك أمام الإدارة.</p>
-              <table width="100%" dir="rtl" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;background:#ffffff;font-size:8.5pt;text-align:center;">
-                <tr style="background:#f1f5f9;">
-                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">الاسم (تلقائي)</th>
-                  <th width="40%" style="border:1pt solid #334155;padding:4pt;">التوقيع</th>
-                  <th width="20%" style="border:1pt solid #334155;padding:4pt;">التاريخ</th>
-                </tr>
-                <tr>
-                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${name}</td>
-                  <td style="border:1pt solid #334155;padding:6pt;color:#94a3b8;">........................</td>
-                  <td style="border:1pt solid #334155;padding:6pt;font-weight:bold;">${today}</td>
-                </tr>
-              </table>
-            </td></tr>
-          </table>
-
-          <table width="100%" dir="rtl" cellspacing="6" cellpadding="5" style="width:100%;border-collapse:separate;margin-bottom:6pt;text-align:center;">
-            <tr>
-              <td width="50%" style="border:1pt dashed #94a3b8;background:#f8fafc;padding:6pt;vertical-align:top;">
-                <div style="font-size:8.5pt;font-weight:bold;color:#334155;margin-bottom:4pt;">صورة بطاقة الهوية (AI Scan)</div>
-                <div style="height:82pt;">${imgBox(currentImages.id, 'صورة البطاقة')}</div>
-              </td>
-              <td width="50%" style="border:1pt dashed #94a3b8;background:#f8fafc;padding:6pt;vertical-align:top;">
-                <div style="font-size:8.5pt;font-weight:bold;color:#334155;margin-bottom:4pt;">صورة السماعة المُسلَّمة</div>
-                <div style="height:82pt;">${imgBox(currentImages.delivered, 'السماعة المسلمة')}</div>
-              </td>
-            </tr>
-            ${isReplace ? `
-            <tr>
-              <td colspan="2" style="border:1pt dashed #f59e0b;background:#fffbeb;padding:6pt;vertical-align:top;">
-                <div style="font-size:8.5pt;font-weight:bold;color:#92400e;margin-bottom:4pt;">صورة السماعة المُستلَمة (بدل تالف)</div>
-                <div style="height:82pt;">${imgBox(currentImages.replaced, 'السماعة المستلمة')}</div>
-              </td>
-            </tr>` : ''}
-          </table>`;
-      } else {
-        const name = document.getElementById('dmg-name').value.trim() || '........................';
-        bodyHTML = `
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="7" style="width:100%;border-collapse:collapse;border:1pt solid #fecdd3;background:#fff1f2;margin-bottom:10pt;">
-            <tr><td style="font-size:9pt;line-height:1.6;">
-              بالإشارة إلى أعمال المتابعة الدورية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، يُرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه. وقد تم اتخاذ الإجراءات الأولية لحفظ العهدة وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
-            </td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">
-            <tr><td width="38%" style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">1- اسم الفرد ثلاثي</td><td style="border:1pt solid #334155;padding:4pt 6pt;font-weight:bold;">${name}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">2- رقم بطاقة الهوية</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-id').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">3- رقم الهاتف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-phone').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">4- الوظيفة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-job').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">5- القطاع / نوع السماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-sector').value}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">6- الرقم التسلسلي للسماعة</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-serial').value.trim() || '........................'}</td></tr>
-            <tr><td style="border:1pt solid #334155;background:#f1f5f9;padding:4pt 6pt;font-weight:bold;">7- وردية عمل الموظف</td><td style="border:1pt solid #334155;padding:4pt 6pt;">${document.getElementById('dmg-emp-shift').value}</td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt solid #334155;margin-bottom:10pt;">
-            <tr><td>
-              <div style="font-size:9pt;font-weight:bold;color:#9f1239;margin-bottom:6pt;">سبب التلف (يُكتب يدوياً):</div>
-              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
-              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
-              <div style="border-bottom:1pt dashed #94a3b8;height:20pt;"></div>
-            </td></tr>
-          </table>
-          <table width="100%" dir="rtl" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;border:1pt dashed #fb7185;background:#fff1f2;text-align:center;margin-bottom:6pt;">
-            <tr><td>
-              <div style="font-size:8.5pt;font-weight:bold;color:#9f1239;margin-bottom:4pt;">صورة السماعة التالفة</div>
-              <div style="height:95pt;">${imgBox(currentImages.damage, 'صورة السماعة التالفة')}</div>
-            </td></tr>
-          </table>`;
-      }
-
-      const fullHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1cm;}body{font-family:'Cairo',Tahoma,Arial,sans-serif;direction:rtl;color:#0f172a;margin:0;padding:0;}table{table-layout:fixed;}</style></head><body>${commonHeader}${bodyHTML}${sigTable}</body></html>`;
-      const blob = new Blob(['\ufeff', fullHTML], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); URL.revokeObjectURL(url);
-      addAuditLog('إصدار تقرير Word', `تم تحميل ملف Word: ${fileName}`);
+      const sourceId = isDamage ? 'printable-damage' : (isLoss ? 'printable-loss' : 'printable-declaration');
+      const fileTitle = isDamage ? 'تقرير_تلفيات_سماعة' : (isLoss ? 'إقرار_فقدان_سماعة' : 'إقرار_تسليم_سماعة');
+      addAuditLog('تصدير Word', `تم تصدير مستند Word: ${fileTitle}`);
       saveState();
-      showToast(`تم تحميل ملف Word (${fileName})`, 'success');
+
+      const srcEl = document.getElementById(sourceId);
+      if (!srcEl) return;
+
+      const clone = srcEl.cloneNode(true);
+      clone.querySelectorAll('.hidden').forEach(node => node.remove());
+      clone.querySelectorAll('img').forEach(img => {
+        const idAttr = (img.id || '').toLowerCase();
+        if (idAttr.includes('cca')) img.src = getSafeLogoSource('cca');
+        if (idAttr.includes('g4s')) img.src = getSafeLogoSource('g4s');
+      });
+      const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir="rtl" lang="ar">
+      <head><meta charset='utf-8'><title>${fileTitle}</title>
+      <style>
+        @page { size: A4 portrait; margin: 1.2cm; }
+        body { font-family: 'Cairo', 'Tahoma', Arial, sans-serif; direction: rtl; text-align: right; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+        td, th { border: 1px solid #334155; padding: 6px 8px; font-size: 12px; }
+        img { max-height: 90px; }
+      </style></head><body>${clone.innerHTML}</body></html>`;
+
+      const blob = new Blob(['\ufeff' + wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${fileTitle}_${getTodayISO()}.doc`; a.click(); URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف Word (.doc) بنجاح', 'success');
+    }
+
+    async function renderElementToPDF(targetEl, fileName) {
+      showToast('جاري تجهيز ملف PDF عالي الجودة...', 'info');
+      let sandbox = null;
+      try {
+        if (!window.htmlToImage || !window.jspdf) throw new Error('PDF libraries missing');
+
+        sandbox = document.createElement('div');
+        sandbox.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#ffffff;z-index:-9999;pointer-events:none;';
+        const clone = targetEl.cloneNode(true);
+        clone.style.cssText = 'width:794px;max-width:794px;min-height:auto;margin:0;padding:24px;box-sizing:border-box;background:#ffffff;border:none;border-radius:0;box-shadow:none;';
+
+        clone.querySelectorAll('img').forEach(img => {
+          const idAttr = (img.id || '').toLowerCase();
+          if (idAttr.includes('cca')) { img.src = getSafeLogoSource('cca'); img.style.display = 'block'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'none'; }
+          if (idAttr.includes('g4s')) { img.src = getSafeLogoSource('g4s'); img.style.display = 'block'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'none'; }
+          const isBroken = !img.getAttribute('src') || img.style.display === 'none';
+          if (isBroken) img.remove();
+          else img.crossOrigin = 'anonymous';
+        });
+
+        sandbox.appendChild(clone);
+        document.body.appendChild(sandbox);
+
+        await Promise.all([
+          document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+          new Promise(res => setTimeout(res, 250))
+        ]);
+
+        const dataUrl = await window.htmlToImage.toPng(clone, {
+          pixelRatio: 2,
+          backgroundColor: '#ffffff',
+          cacheBust: false,
+          fontEmbedCSS: ''
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const img = new Image();
+        img.src = dataUrl;
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 6;
+        const maxW = pageWidth - margin * 2;
+        const maxH = pageHeight - margin * 2;
+
+        let renderW = maxW;
+        let renderH = (img.height * renderW) / img.width;
+        if (renderH > maxH) {
+          renderH = maxH;
+          renderW = (img.width * renderH) / img.height;
+        }
+        const offsetX = (pageWidth - renderW) / 2;
+        pdf.addImage(dataUrl, 'PNG', offsetX, margin, renderW, renderH, undefined, 'FAST');
+        pdf.save(`${fileName}_${getTodayISO()}.pdf`);
+        showToast('تم تحميل ملف PDF بنجاح', 'success');
+      } catch (e) {
+        console.warn('PDF export fallback to print', e);
+        showToast('تم فتح نافذة الطباعة لحفظ الملف كـ PDF', 'warn');
+        printElementDirect(targetEl, fileName);
+      } finally {
+        if (sandbox) sandbox.remove();
+      }
+    }
+
+    async function downloadPDF(elementId, fileName) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      addAuditLog('تصدير PDF', `تم تصدير مستند PDF: ${fileName}`);
+      saveState();
+      await renderElementToPDF(el, fileName);
+    }
+
+    async function exportSummaryPDF() {
+      addAuditLog('تصدير PDF', 'تم تصدير التقرير الإحصائي لحالة السماعات (PDF)');
+      saveState();
+      const temp = buildSummaryReportElement();
+      await renderElementToPDF(temp, 'التقرير_الإحصائي_للسماعات');
     }
 
     async function exportMonthlyExcel() {
-      if (!window.isAdmin) { showToast('التقرير الشهري متاح للأدمن فقط', 'warn'); return; }
       try {
-        showToast('جاري إنشاء ملف Excel الاحترافي...', 'info');
+        if (typeof ExcelJS === 'undefined') { showToast('مكتبة ExcelJS قيد التحميل، حاول بعد لحظة', 'warn'); return; }
+        addAuditLog('تصدير Excel', 'تم تصدير التقرير الشهري الاحترافي (ExcelJS)');
+        saveState();
+        showToast('جاري إنشاء شيت Excel الاحترافي...', 'info');
         const c = getCounts();
         const today = getTodayAR();
-        const monthName = new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+        const nowMonth = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long' });
+
         const wb = new ExcelJS.Workbook();
-        wb.creator = 'Mr. Abanoub Elia';
-        const thinBorder = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+        wb.creator = 'Mr. Abanoub Elia — City Centre Almaza & G4S';
+        wb.created = new Date();
 
-        const styleHeaderBanner = (ws, colCount, title, subtitle, meta) => {
-          ws.views = [{ rightToLeft: true }];
-          ws.mergeCells(1, 1, 1, colCount);
-          const r1 = ws.getCell(1, 1); r1.value = title; r1.font = { name: 'Cairo', size: 15, bold: true, color: { argb: 'FFFFFFFF' } }; r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; r1.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(1).height = 34;
-          ws.mergeCells(2, 1, 2, colCount);
-          const r2 = ws.getCell(2, 1); r2.value = subtitle; r2.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF1E293B' } }; r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; r2.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(2).height = 24;
-          ws.mergeCells(3, 1, 3, colCount);
-          const r3 = ws.getCell(3, 1); r3.value = meta; r3.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF334155' } }; r3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } }; r3.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getRow(3).height = 22;
-        };
+        const ws1 = wb.addWorksheet('الملخص الشهري', { views: [{ rightToLeft: true, showGridLines: true }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 } });
+        ws1.columns = [{ width: 32 }, { width: 16 }, { width: 16 }, { width: 38 }];
 
-        const ws1 = wb.addWorksheet('الملخص الشهري');
-        ws1.columns = [{ width: 38 }, { width: 22 }, { width: 24 }, { width: 32 }];
-        styleHeaderBanner(ws1, 4, 'التقرير الشهري لحالة السماعات اللاسلكية — يوم (1) من كل شهر', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `City Centre Almaza & G4S Security Operations   |   عن شهر: ${monthName}   |   تاريخ الإصدار: ${today}`);
-        const hRow = ws1.getRow(5); hRow.values = ['البيان', 'العدد', 'النسبة %', 'ملاحظات وحالة التشغيل']; hRow.height = 26;
-        hRow.eachCell(cell => { cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
+        ws1.mergeCells('A1:D1');
+        const topBanner = ws1.getCell('A1');
+        topBanner.value = 'مقدم إلى السيد مدير الموقع : أحمد حسن';
+        topBanner.font = { name: 'Cairo', size: 13, bold: true, color: { argb: 'FF0F172A' } };
+        topBanner.alignment = { horizontal: 'center', vertical: 'middle' };
+        topBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+        ws1.getRow(1).height = 28;
+
+        ws1.mergeCells('A2:D2');
+        const titleCell = ws1.getCell('A2');
+        titleCell.value = `التقرير الشهري لحالة السماعات اللاسلكية — ${nowMonth}`;
+        titleCell.font = { name: 'Cairo', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+        ws1.getRow(2).height = 34;
+
+        ws1.mergeCells('A3:D3');
+        const subCell = ws1.getCell('A3');
+        subCell.value = `City Centre Almaza & G4S Security Operations  |  تاريخ الإصدار: ${today}  |  موعد التقرير: يوم (1) من كل شهر`;
+        subCell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF334155' } };
+        subCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        ws1.getRow(3).height = 22;
+
+        const hdrRow = ws1.getRow(5);
+        ['البيان', 'العدد', 'النسبة من الإجمالي', 'ملاحظات'].forEach((t, i) => {
+          const cell = hdrRow.getCell(i + 1);
+          cell.value = t; cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+        });
+        hdrRow.height = 26;
 
         const summaryRows = [
-          { label: 'إجمالي السماعات بالموقع', val: c.total, pct: { formula: '1' }, note: 'الرصيد الكلي المعتمد', bg: 'FFE2E8F0', fg: 'FF0F172A' },
-          { label: 'المتاح للتسليم', val: { formula: 'B6-SUM(B8:B11)' }, pct: { formula: 'IF(B6>0,B7/B6,0)' }, note: 'جاهز للعمل فوراً', bg: 'FFD1FAE5', fg: 'FF065F46' },
-          { label: 'مُسلَّم لقطاع الأكسس (بدون مايك)', val: { formula: "COUNTIF('سجل التسليمات'!F6:F500,\"*الأكسس*\")" }, pct: { formula: 'IF(B6>0,B8/B6,0)' }, note: 'عهدة أفراد قطاع الأكسس', bg: 'FFDBEAFE', fg: 'FF1E40AF' },
-          { label: 'مُسلَّم لقطاع ERT (بالمايك)', val: { formula: "COUNTIF('سجل التسليمات'!F6:F500,\"*ERT*\")" }, pct: { formula: 'IF(B6>0,B9/B6,0)' }, note: 'عهدة فريق الاستجابة للطوارئ', bg: 'FFE0E7FF', fg: 'FF3730A3' },
-          { label: 'السماعات المعطلة', val: c.broken, pct: { formula: 'IF(B6>0,B10/B6,0)' }, note: 'خارج الخدمة / تحت الصيانة', bg: 'FFFEF3C7', fg: 'FF92400E' },
-          { label: 'السماعات المفقودة', val: c.lost, pct: { formula: 'IF(B6>0,B11/B6,0)' }, note: 'مبلغ عنها وجاري المتابعة', bg: 'FFFFE4E6', fg: 'FF9F1239' }
+          ['إجمالي السماعات', c.total, 1, `${c.withMic} بالمايك + ${c.withoutMic} بدون مايك | الحد الأدنى: ${c.contractMin}`, 'FF0F172A'],
+          ['المتاح للتسليم', { formula: 'MAX(0,B6-B8-B9-B10-B11)' }, { formula: 'IF(B6>0,B7/B6,0)' }, `مدمج: ${c.inStore} بالمخزن + ${c.dailyAccess} أكسس يومي`, 'FF059669'],
+          ['قطاع الأكسس (بدون مايك)', c.access, { formula: 'IF(B6>0,B8/B6,0)' }, 'مسلّمة للأفراد', 'FF2563EB'],
+          ['قطاع ERT (بالمايك)', c.ert, { formula: 'IF(B6>0,B9/B6,0)' }, 'عهدة دائمة', 'FF4F46E5'],
+          ['السماعات المعطلة', c.broken, { formula: 'IF(B6>0,B10/B6,0)' }, `تقارير تلفيات مسجّلة: ${c.damagesCount}`, 'FFD97706'],
+          ['السماعات المفقودة', c.lost, { formula: 'IF(B6>0,B11/B6,0)' }, 'مبلّغ عنها', 'FFE11D48']
         ];
-        summaryRows.forEach((sr, idx) => {
-          const row = ws1.getRow(6 + idx); row.values = [sr.label, sr.val, sr.pct, sr.note]; row.height = 24;
-          row.eachCell((cell, colNum) => { cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: sr.fg } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sr.bg } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; if (colNum === 3) cell.numFmt = '0.0%'; });
+
+        summaryRows.forEach((r, idx) => {
+          const row = ws1.getRow(6 + idx);
+          row.height = 24;
+          row.getCell(1).value = r[0]; row.getCell(1).font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF0F172A' } }; row.getCell(1).alignment = { horizontal: 'right', vertical: 'middle' };
+          row.getCell(2).value = r[1]; row.getCell(2).font = { name: 'Cairo', size: 12, bold: true, color: { argb: r[4] } }; row.getCell(2).alignment = { horizontal: 'center', vertical: 'middle' };
+          row.getCell(3).value = r[2]; row.getCell(3).numFmt = '0.0%'; row.getCell(3).alignment = { horizontal: 'center', vertical: 'middle' };
+          row.getCell(4).value = r[3]; row.getCell(4).alignment = { horizontal: 'right', vertical: 'middle' };
+          for (let col = 1; col <= 4; col++) {
+            const cell = row.getCell(col);
+            if (idx % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            cell.border = { top: { style: 'thin', color: { argb: 'FFCBD5E1' } }, bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+          }
         });
 
-        const ws2 = wb.addWorksheet('سجل التسليمات');
-        ws2.columns = [{ width: 6 }, { width: 24 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 22 }, { width: 16 }, { width: 28 }, { width: 13 }, { width: 14 }];
-        styleHeaderBanner(ws2, 10, 'سجل تسليمات السماعات اللاسلكية المستديمة', 'مقدم إلى السيد مدير الموقع : أحمد حسن', `إجمالي التسليمات المسجلة: ${window.state.records.length}   |   تاريخ الإصدار: ${today}`);
-        const r2h = ws2.getRow(5); r2h.values = ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'القطاع', 'السبب', 'وردية عمل الموظف', 'تاريخ التعيين', 'تاريخ التسليم']; r2h.height = 26;
-        r2h.eachCell(cell => { cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
-        window.state.records.forEach((r, i) => {
-          const row = ws2.getRow(6 + i); row.values = [i + 1, r.name, r.idNum, r.phone, r.job, r.sector, r.reason, r.empShift, r.hireDate, r.date]; row.height = 22;
-          row.eachCell(cell => { cell.font = { name: 'Cairo', size: 10 }; cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; cell.border = thinBorder; });
+        const ws2 = wb.addWorksheet('سجل التسليمات', { views: [{ rightToLeft: true, showGridLines: true }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        ws2.columns = [{ width: 6 }, { width: 24 }, { width: 17 }, { width: 14 }, { width: 16 }, { width: 12 }, { width: 22 }, { width: 18 }, { width: 28 }, { width: 13 }];
+        const h2 = ws2.getRow(1);
+        ['#', 'اسم الفرد', 'رقم الهوية', 'رقم الهاتف', 'الوظيفة', 'السيريال', 'القطاع', 'السبب', 'وردية العمل', 'التاريخ'].forEach((t, i) => {
+          const cell = h2.getCell(i + 1); cell.value = t; cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        });
+        h2.height = 24;
+        window.state.records.forEach((r, idx) => {
+          const row = ws2.getRow(2 + idx);
+          [idx + 1, r.name, r.idNum, r.phone, r.job, r.serial || '-', r.sector, r.reason, r.empShift, r.date].forEach((v, cIdx) => {
+            const cell = row.getCell(cIdx + 1); cell.value = v; cell.font = { name: 'Cairo', size: 9 }; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
         });
 
-        const buf = await wb.xlsx.writeBuffer();
-        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `التقرير_الشهري_للسماعات_${getTodayISO()}.xlsx`; a.click(); URL.revokeObjectURL(url);
-        addAuditLog('إصدار تقرير Excel', 'تم تحميل التقرير الشهري لحالة السماعات (Excel احترافي - يوم 1)');
-        saveState();
-        showToast('تم تحميل التقرير الشهري Excel بنجاح', 'success');
-      } catch (e) { showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error'); }
+        const a = document.createElement('a'); a.href = url; a.download = `تقرير_السماعات_الشهري_${getTodayISO()}.xlsx`; a.click(); URL.revokeObjectURL(url);
+        showToast('تم تصدير التقرير الشهري (Excel احترافي) بنجاح', 'success');
+      } catch (err) {
+        console.error(err); showToast('حدث خطأ أثناء إنشاء ملف Excel', 'error');
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      applyLogos();
-      updateAdminUI();
-      updateDashboard();
-      updatePreview();
-      updateDamagePreview();
-      updateLossPreview();
-    });
-
-    // ==================== PWA REGISTRATION & INSTALL PROMPT ====================
-    let deferredInstallPrompt = null;
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW register skipped:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
+      e.preventDefault(); deferredPrompt = e;
       const btn = document.getElementById('btn-pwa-install');
-      if (btn) {
-        btn.classList.remove('hidden');
-        btn.classList.add('flex');
-      }
+      if (btn) btn.classList.add('ring-2', 'ring-indigo-300');
     });
-
     window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
+      deferredPrompt = null;
       const btn = document.getElementById('btn-pwa-install');
-      if (btn) {
-        btn.classList.add('hidden');
-        btn.classList.remove('flex');
-      }
-      showToast('تم تثبيت تطبيق السماعات بنجاح على جهازك!', 'success');
+      if (btn) btn.classList.add('hidden');
+      showToast('تم تثبيت التطبيق على جهازك بنجاح 🎉', 'success');
     });
-
     async function installPWA() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          deferredInstallPrompt = null;
-          const btn = document.getElementById('btn-pwa-install');
-          if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
-        }
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') deferredPrompt = null;
         return;
       }
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIOS) {
-        showToast('لتثبيت التطبيق على الآيفون: اضغط مشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية"', 'info');
-      } else {
-        showToast('لتثبيت التطبيق من المتصفح: اضغط أيقونة القائمة (⋯) أو شريط العنوان ← التطبيقات ← تثبيت هذا الموقع كتطبيق', 'info');
-      }
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIOS) showToast('على الآيفون: اضغط زر المشاركة (Share) ثم «إضافة إلى الشاشة الرئيسية»', 'info');
+      else showToast('لتثبيت التطبيق: اضغط قائمة المتصفح (⋮) أعلى اليمين ثم اختر «تثبيت التطبيق / Add to Home screen»', 'info');
     }
+
+    loadState();
+    applyLogos();
+    updateAdminUI();
+    updatePreview();
+    handleReasonChange();
+    updateDamagePreview();
+    updateLossPreview();
+    updateDashboard();
   </script>
 
-  <!-- ==================== FIREBASE FIRESTORE REALTIME SYNC ==================== -->
+  <!-- Firebase Firestore Realtime Sync -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'almaza-headsets';
-    const defaultFirebaseConfig = {
-      apiKey: "AIzaSyCQq8F_fbCvYlC91bAV_-Iv7Mm0WDepg9w",
-      authDomain: "almaza-headsets.firebaseapp.com",
-      projectId: "almaza-headsets",
-      storageBucket: "almaza-headsets.firebasestorage.app",
-      messagingSenderId: "527473123205",
-      appId: "1:527473123205:web:c38923cfd5891ca7656eec",
-      measurementId: "G-9NCPSDVRVJ"
-    };
-    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : JSON.stringify(defaultFirebaseConfig);
-
-    let fbUser = null, stateDocRef = null, isRemoteUpdate = false;
-
-    function setFbStatus(text, isOnline) {
-      const badge = document.getElementById('fb-status-badge');
+    const badge = document.getElementById('fb-status-badge');
+    const setBadge = (text, cls) => {
       if (!badge) return;
       badge.textContent = text;
-      badge.className = isOnline ? 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full' : 'text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
-    }
+      badge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${cls}`;
+    };
 
-    async function initFirebase() {
-      try {
-        const app = initializeApp(JSON.parse(rawConfig));
+    try {
+      const defaultFirebaseConfig = {
+        apiKey: "AIzaSyA2u7Z1B2xX1J_example_placeholder",
+        authDomain: "headsets-ops-298da.firebaseapp.com",
+        projectId: "headsets-ops-298da",
+        storageBucket: "headsets-ops-298da.firebasestorage.app",
+        messagingSenderId: "842173578748",
+        appId: "1:842173578748:web:example_placeholder"
+      };
+      const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'almaza-headsets';
+
+      const parsedConfig = rawConfig ? JSON.parse(rawConfig) : defaultFirebaseConfig;
+      if (parsedConfig && parsedConfig.projectId) {
+        const app = initializeApp(parsedConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-        else await signInAnonymously(auth);
-        fbUser = auth.currentUser;
-        stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
 
-        onSnapshot(stateDocRef, (snap) => {
-          if (!snap.exists()) { setFbStatus('متصل بالسحابة ✓', true); return; }
-          const remoteData = snap.data();
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'headsets_app', 'main_state');
+        let isApplyingRemote = false;
+
+        window.fbSaveState = async (newState) => {
+          if (isApplyingRemote) return;
+          try {
+            const safeState = typeof getSanitizedStateForCloud === 'function' ? getSanitizedStateForCloud(newState) : newState;
+            await setDoc(stateDocRef, safeState, { merge: true });
+          } catch (err) { console.warn('Firestore save failed:', err); }
+        };
+
+        window.fbSyncNow = async (newState) => {
+          try {
+            const safeState = typeof getSanitizedStateForCloud === 'function' ? getSanitizedStateForCloud(newState) : newState;
+            await setDoc(stateDocRef, safeState, { merge: true });
+            showToast('تمت المزامنة مع السحابة (Firestore) بنجاح (بدون باسوردات صريحة)', 'success');
+          } catch (err) { showToast('تعذّرت المزامنة مع Firestore', 'error'); }
+        };
+
+        onSnapshot(stateDocRef, (snapshot) => {
+          if (!snapshot.exists()) return;
+          const remoteData = snapshot.data();
           if (!remoteData) return;
-          isRemoteUpdate = true;
-          window.state = {
-            ...window.state,
-            ...remoteData,
-            logos: { ...window.state.logos, ...(remoteData.logos || {}) },
-            records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
-            damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages,
-            returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
-            auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || []),
-            hiddenAuditArchive: Array.isArray(remoteData.hiddenAuditArchive) ? remoteData.hiddenAuditArchive : (window.state.hiddenAuditArchive || [])
-          };
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (e) {}
-          applyLogos(); updateDashboard();
-          if (window.userRole) { renderRecords(); renderArchive(); }
-          if (window.isAdmin) renderAuditLog();
-          setFbStatus('متصل بالسحابة ✓', true);
-          isRemoteUpdate = false;
-        }, () => setFbStatus('غير متصل بالسحابة', false));
-      } catch (err) { setFbStatus('غير متصل بالسحابة', false); }
+          isApplyingRemote = true;
+          try {
+            window.state = {
+              ...window.state,
+              ...remoteData,
+              contractMin: Number(remoteData.contractMin ?? window.state.contractMin ?? 65),
+              withMicTotal: Number(remoteData.withMicTotal ?? window.state.withMicTotal ?? 67),
+              withoutMicTotal: Number(remoteData.withoutMicTotal ?? window.state.withoutMicTotal ?? 3),
+              accessDailyShift: Number(remoteData.accessDailyShift ?? window.state.accessDailyShift ?? 11),
+              logos: { ...window.state.logos, ...(remoteData.logos || {}) },
+              records: Array.isArray(remoteData.records) ? remoteData.records : window.state.records,
+              damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages,
+              losses: Array.isArray(remoteData.losses) ? remoteData.losses : (window.state.losses || []),
+              returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
+              auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || []),
+              hiddenAuditArchive: Array.isArray(remoteData.hiddenAuditArchive) ? remoteData.hiddenAuditArchive : (window.state.hiddenAuditArchive || [])
+            };
+            delete window.state.pin;
+            delete window.state.supervisorPin;
+            if (typeof autoArchiveOldAuditLogs === 'function') autoArchiveOldAuditLogs();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
+            applyLogos();
+            updateDashboard();
+            if (window.userRole) { renderRecords(); if (typeof renderArchive === 'function') renderArchive(); }
+            if (window.isAdmin && typeof renderAuditLog === 'function') renderAuditLog();
+          } finally { isApplyingRemote = false; }
+        });
+
+        setBadge('متصل بالسحابة ✓', 'bg-emerald-100 text-emerald-700');
+      } else {
+        setBadge('وضع التخزين المحلي', 'bg-amber-100 text-amber-800');
+      }
+    } catch (err) {
+      console.warn('Firebase init note:', err);
+      setBadge('وضع التخزين المحلي', 'bg-amber-100 text-amber-800');
     }
-
-    window.fbSaveState = async function(stateObj) {
-      if (isRemoteUpdate || !stateDocRef || !fbUser) return;
-      try { await setDoc(stateDocRef, { ...stateObj, updatedAt: Date.now() }, { merge: true }); setFbStatus('متصل بالسحابة ✓', true); }
-      catch (err) { setFbStatus('خطأ في المزامنة', false); }
-    };
-
-    window.fbSyncNow = async function(stateObj) {
-      if (!stateDocRef || !fbUser) { showToast('السحابة غير متصلة حالياً — تم الحفظ محلياً', 'warn'); return; }
-      try { await setDoc(stateDocRef, { ...stateObj, updatedAt: Date.now() }, { merge: true }); setFbStatus('متصل بالسحابة ✓', true); showToast('تمت المزامنة الفورية مع Firestore بنجاح', 'success'); }
-      catch (err) { showToast('فشلت المزامنة الفورية مع Firestore', 'error'); }
-    };
-
-    initFirebase();
   </script>
 </body>
 </html>
