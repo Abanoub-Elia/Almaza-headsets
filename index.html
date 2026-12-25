@@ -1145,7 +1145,12 @@
             <label class="block font-bold text-amber-900 mb-1">حد التنبيه لانخفاض الرصيد المتاح (يظهر تنبيه إذا قل المتاح عن هذا الرقم)</label>
             <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-amber-300 rounded-xl px-3 py-2 bg-white" />
           </div>
-          <button onclick="saveInventoryConfig()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button onclick="saveInventoryConfig()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">حفظ الأرصدة وتحديث اللوحة</button>
+            <button onclick="exportSummaryPDF()" class="sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i> تصدير PDF
+            </button>
+          </div>
         </div>
 
         <!-- Admin & Supervisor PIN Settings -->
@@ -1344,9 +1349,13 @@
 
     window.state = {
       total: 70,
-      broken: 10,
+      broken: 13,
       lost: 6,
-      lowStockThreshold: 20,
+      lowStockThreshold: 15,
+      contractMin: 65,
+      withMicTotal: 67,
+      withoutMicTotal: 3,
+      accessDailyShift: 11,
       pinHash: '',
       supervisorPinHash: '',
       firebaseUrl: '',
@@ -1370,7 +1379,18 @@
         { id: 37, serial: "HS-35", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", name: "علي عفيفي", phone: "-", reason: "استبدال سماعة تالفة", date: "2026-11-17", job: "فرد أمن", idNum: "-", sector: "قطاع ERT (بالمايك)", hireDate: "-", images: { delivered: "", replaced: "", id: "" } },
         { reason: "استبدال سماعة تالفة", hireDate: "-", name: "احمد عثمان محمد", sector: "قطاع ERT (بالمايك)", images: { delivered: "", id: "", replaced: "" }, date: "2026-11-17", phone: "-", id: 36, idNum: "-", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", serial: "HS-34", job: "فرد أمن" }
       ],
-      damages: [],
+      damages: [
+        { id: 1001, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-01", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", date: "2026-12-25" },
+        { id: 1002, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-02", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", date: "2026-12-25" },
+        { id: 1003, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-03", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", date: "2026-12-25" },
+        { id: 1004, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-04", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", date: "2026-12-25" },
+        { id: 1005, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-05", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", date: "2026-12-25" },
+        { id: 1006, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع الأكسس (بدون مايك)", serial: "DMG-06", empShift: "الوردية الصباحية (08:30 ص - 04:30 م)", date: "2026-12-25" },
+        { id: 1007, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع الأكسس (بدون مايك)", serial: "DMG-07", empShift: "الوردية المسائية (04:30 م - 12:30 ص)", date: "2026-12-25" },
+        { id: 1008, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-08", empShift: "الوردية الليلية (12:30 ص - 08:30 ص)", date: "2026-12-25" },
+        { id: 1009, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع ERT (بالمايك)", serial: "DMG-09", empShift: "الوردية الليلية (12:30 ص - 08:30 ص)", date: "2026-12-25" },
+        { id: 1010, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع الأكسس (بدون مايك)", serial: "DMG-10", empShift: "الوردية الليلية (12:30 ص - 08:30 ص)", date: "2026-12-25" }
+      ],
       losses: [],
       returnedArchive: [],
       auditLog: [],
@@ -1609,10 +1629,22 @@
       };
       window.state.losses.unshift(lossRec);
       window.state.lost = (Number(window.state.lost) || 0) + 1;
+
+      // خصم السماعة تلقائياً من القطاع المسجل به إذا كان السيريال موجوداً في السجلات الحالية
+      const cleanSerial = serial.trim().toLowerCase();
+      const matchedIdx = window.state.records.findIndex(r => r.serial && r.serial !== '-' && String(r.serial).trim().toLowerCase() === cleanSerial);
+      if (matchedIdx !== -1) {
+        const matched = window.state.records.splice(matchedIdx, 1)[0];
+        if (!Array.isArray(window.state.returnedArchive)) window.state.returnedArchive = [];
+        window.state.returnedArchive.unshift({ ...matched, archivedId: Date.now() + 1, returnDate: getTodayISO(), returnStatus: 'مفقودة' });
+        addAuditLog('خصم تلقائي (فقد)', `تم خصم السماعة (${matched.serial}) من قطاع (${matched.sector}) ونقلها للمفقودات`);
+      }
+
       addAuditLog('تقرير فقد', `تم تسجيل إقرار فقدان سماعة باسم (${lossRec.name}) — سيريال: ${lossRec.serial} | السبب: ${lossRec.reason}`);
       saveState();
       updateDashboard();
-      showToast('تم حفظ تقرير الفقد وتحديث رصيد المفقودات بنجاح', 'success');
+      if (window.userRole) renderRecords();
+      showToast('تم حفظ تقرير الفقد وخصم السماعة من القطاع وتحديث المفقودات تلقائياً', 'success');
     }
 
     function handleImageUpload(event, key) {
@@ -1700,22 +1732,38 @@
         showToast('يرجى استكمال الحقول الإلزامية لتقرير التلفيات', 'warn');
         return;
       }
+      const serialVal = (document.getElementById('dmg-serial')?.value || '').trim() || '-';
       const dmg = {
         id: Date.now(),
         name,
         idNum,
         phone,
         job,
-        serial: (document.getElementById('dmg-serial')?.value || '').trim() || '-',
+        serial: serialVal,
         sector: document.getElementById('dmg-sector')?.value || 'قطاع الأكسس (بدون مايك)',
         empShift: document.getElementById('dmg-emp-shift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)',
         date: getTodayISO()
       };
       window.state.damages.unshift(dmg);
-      addAuditLog('تقرير تلف', `تم تسجيل تقرير تلف باسم (${dmg.name}) — سيريال: ${dmg.serial}`);
+      window.state.broken = (Number(window.state.broken) || 0) + 1;
+
+      // خصم السماعة تلقائياً من القطاع المسجل به إذا كان السيريال موجوداً في السجلات الحالية
+      if (serialVal !== '-') {
+        const cleanSerial = serialVal.toLowerCase();
+        const matchedIdx = window.state.records.findIndex(r => r.serial && r.serial !== '-' && String(r.serial).trim().toLowerCase() === cleanSerial);
+        if (matchedIdx !== -1) {
+          const matched = window.state.records.splice(matchedIdx, 1)[0];
+          if (!Array.isArray(window.state.returnedArchive)) window.state.returnedArchive = [];
+          window.state.returnedArchive.unshift({ ...matched, archivedId: Date.now() + 1, returnDate: getTodayISO(), returnStatus: 'معطلة' });
+          addAuditLog('خصم تلقائي (تلف)', `تم خصم السماعة (${matched.serial}) من قطاع (${matched.sector}) ونقلها للمعطلة`);
+        }
+      }
+
+      addAuditLog('تقرير تلف', `تم تسجيل تقرير تلف باسم (${dmg.name}) — سيريال: ${dmg.serial} وإضافتها للسماعات المعطلة`);
       saveState();
       updateDashboard();
-      showToast('تم حفظ تقرير التلفيات بنجاح', 'success');
+      if (window.userRole) renderRecords();
+      showToast('تم حفظ تقرير التلفيات وخصم السماعة من القطاع وإضافتها للمعطلة تلقائياً', 'success');
     }
 
     function updateAdminUI() {
