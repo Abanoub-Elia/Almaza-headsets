@@ -1196,6 +1196,83 @@
           </div>
         </div>
 
+        <!-- New Headsets Supply / Batch Intake Card (Scientific Tracking) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-black text-emerald-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
+                إدارة التوريد والشراء الجديد (إضافة دفعة سماعات)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                إجراء معتمد لرفع إجمالي العهدة وتوسيع النطاق التسلسلي تلقائياً مع توثيق رقم الفاتورة / أمر التوريد وسجل الدفعات.
+              </p>
+            </div>
+            <span id="supply-preview-badge" class="text-[11px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
+              النطاق الجديد: —
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الكمية المُضافة <span class="text-rose-500">*</span></label>
+              <input id="supply-qty" type="number" min="1" max="500" placeholder="مثال: 10" oninput="updateSupplyPreview()"
+                     class="w-full border border-emerald-300 rounded-xl px-3 py-2 font-black text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">نوع السماعات</label>
+              <select id="supply-type" onchange="updateSupplyPreview()"
+                      class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                <option value="withMic">بالمايك (ERT)</option>
+                <option value="withoutMic">بدون مايك (Access)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رقم الفاتورة / أمر التوريد</label>
+              <input id="supply-ref" type="text" placeholder="مثال: PO-2026-014"
+                     class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">تاريخ التوريد</label>
+              <input id="supply-date" type="date"
+                     class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ملاحظات الدفعة</label>
+              <input id="supply-notes" type="text" placeholder="مثال: دفعة تعويض معطل"
+                     class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div id="supply-preview-detail" class="text-[11px] font-bold text-slate-600">
+              أدخل العدد لعرض الإجمالي الجديد والنطاق التسلسلي الذي سيتم فتحه تلقائياً.
+            </div>
+            <button type="button" onclick="addNewHeadsetsSupply()"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow">
+              <i class="fa-solid fa-plus-circle"></i> اعتماد وإضافة دفعة التوريد
+            </button>
+          </div>
+
+          <!-- Supply Batch History Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200 pt-1">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2 px-3">#</th>
+                  <th class="py-2 px-3">التاريخ</th>
+                  <th class="py-2 px-3">رقم أمر التوريد</th>
+                  <th class="py-2 px-3 text-center">الكمية</th>
+                  <th class="py-2 px-3">النوع</th>
+                  <th class="py-2 px-3">النطاق التسلسلي</th>
+                  <th class="py-2 px-3">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="supply-history-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Admin & Supervisor PIN Settings (Hidden from UI) -->
         <div class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
@@ -1469,6 +1546,7 @@
       ],
       losses: [],
       returnedArchive: [],
+      supplyHistory: [],
       auditLog: [],
       hiddenAuditArchive: []
     };
@@ -1945,6 +2023,7 @@
             damages: Array.isArray(parsed.damages) ? parsed.damages : window.state.damages,
             losses: Array.isArray(parsed.losses) ? parsed.losses : [],
             returnedArchive: Array.isArray(parsed.returnedArchive) ? parsed.returnedArchive : [],
+            supplyHistory: Array.isArray(parsed.supplyHistory) ? parsed.supplyHistory : [],
             auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
             hiddenAuditArchive: Array.isArray(parsed.hiddenAuditArchive) ? parsed.hiddenAuditArchive : []
           };
@@ -2129,7 +2208,110 @@
         document.getElementById('cfg-pin').value = '';
         if (document.getElementById('cfg-supervisor-pin')) document.getElementById('cfg-supervisor-pin').value = '';
         document.getElementById('cfg-fb-url').value = window.state.firebaseUrl || '';
+        const sDate = document.getElementById('supply-date');
+        if (sDate && !sDate.value) sDate.value = getTodayISO();
+        updateSupplyPreview();
+        renderSupplyHistory();
       }
+    }
+
+    // تحديث معاينة دفعة التوريد الجديدة قبل الاعتماد
+    function updateSupplyPreview() {
+      const qty = parseInt(document.getElementById('supply-qty')?.value || '0', 10);
+      const type = document.getElementById('supply-type')?.value || 'withMic';
+      const badge = document.getElementById('supply-preview-badge');
+      const detail = document.getElementById('supply-preview-detail');
+      if (!badge || !detail) return;
+
+      const curTotal = Number(window.state.total) || 70;
+      if (!qty || qty <= 0) {
+        badge.textContent = 'النطاق الجديد: —';
+        detail.textContent = `الإجمالي الحالي: ${curTotal} سماعة — أدخل العدد لعرض النطاق التسلسلي الجديد.`;
+        return;
+      }
+
+      const startSeq = curTotal + 1;
+      const endSeq = curTotal + qty;
+      const startCode = `HS-${String(startSeq).padStart(2, '0')}`;
+      const endCode = `HS-${String(endSeq).padStart(2, '0')}`;
+      const typeLabel = type === 'withMic' ? 'بالمايك (ERT)' : 'بدون مايك (Access)';
+
+      badge.textContent = `النطاق الجديد: ${startCode} ← ${endCode}`;
+      detail.innerHTML = `سيتم رفع الإجمالي من <strong>${curTotal}</strong> إلى <strong class="text-emerald-700">${endSeq}</strong> سماعة (+${qty} ${typeLabel}) وإتاحتها فوراً في قائمة التسليم.`;
+    }
+
+    // اعتماد دفعة توريد / شراء سماعات جديدة بشكل رسمي وموثق
+    function addNewHeadsetsSupply() {
+      if (!window.isAdmin) {
+        showToast('هذا الإجراء متاح للأدمن فقط', 'warn');
+        return;
+      }
+      const qtyInput = document.getElementById('supply-qty');
+      const qty = parseInt(qtyInput?.value || '0', 10);
+      if (!qty || qty <= 0) {
+        showToast('يرجى إدخال كمية صحيحة أكبر من صفر', 'warn');
+        qtyInput?.focus();
+        return;
+      }
+
+      const type = document.getElementById('supply-type')?.value || 'withMic';
+      const ref = (document.getElementById('supply-ref')?.value || '').trim() || '-';
+      const date = document.getElementById('supply-date')?.value || getTodayISO();
+      const notes = (document.getElementById('supply-notes')?.value || '').trim() || '-';
+
+      const oldTotal = Number(window.state.total) || 70;
+      const startCode = `HS-${String(oldTotal + 1).padStart(2, '0')}`;
+      const endCode = `HS-${String(oldTotal + qty).padStart(2, '0')}`;
+      const rangeStr = qty === 1 ? startCode : `${startCode} ← ${endCode}`;
+
+      window.state.total = oldTotal + qty;
+      if (type === 'withMic') {
+        window.state.withMicTotal = (Number(window.state.withMicTotal) || 0) + qty;
+      } else {
+        window.state.withoutMicTotal = (Number(window.state.withoutMicTotal) || 0) + qty;
+      }
+
+      if (!Array.isArray(window.state.supplyHistory)) window.state.supplyHistory = [];
+      window.state.supplyHistory.unshift({
+        id: Date.now(),
+        date,
+        ref,
+        qty,
+        type: type === 'withMic' ? 'بالمايك (ERT)' : 'بدون مايك (Access)',
+        range: rangeStr,
+        notes
+      });
+
+      addAuditLog('توريد جديد', `إضافة دفعة (${qty}) سماعة (${type === 'withMic' ? 'بالمايك' : 'بدون مايك'}) — النطاق: ${rangeStr} | المرجع: ${ref} | الإجمالي: ${oldTotal} ← ${window.state.total}`);
+      saveState();
+      populateAvailableSerialSelects();
+      updateDashboard();
+      renderSupplyHistory();
+
+      if (qtyInput) qtyInput.value = '';
+      if (document.getElementById('supply-ref')) document.getElementById('supply-ref').value = '';
+      if (document.getElementById('supply-notes')) document.getElementById('supply-notes').value = '';
+      updateSupplyPreview();
+      showToast(`تم اعتماد دفعة التوريد (+${qty}) وفتح الأرقام ${rangeStr} بنجاح ✓`, 'success');
+    }
+
+    // عرض سجل دفعات التوريد والشراء
+    function renderSupplyHistory() {
+      const tbody = document.getElementById('supply-history-tbody');
+      if (!tbody) return;
+      const list = Array.isArray(window.state.supplyHistory) ? window.state.supplyHistory : [];
+      tbody.innerHTML = list.length
+        ? list.map((s, i) => `
+          <tr class="hover:bg-emerald-50/40">
+            <td class="py-2 px-3 font-bold">${i + 1}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${s.date || '-'}</td>
+            <td class="py-2 px-3 font-bold text-slate-800">${s.ref || '-'}</td>
+            <td class="py-2 px-3 text-center"><span class="bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-lg">+${s.qty}</span></td>
+            <td class="py-2 px-3">${s.type || '-'}</td>
+            <td class="py-2 px-3 font-bold text-indigo-700">${s.range || '-'}</td>
+            <td class="py-2 px-3 text-slate-600">${s.notes || '-'}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد دفعات توريد جديدة مسجلة بعد — الجرد الأساسي (70 سماعة)</td></tr>`;
     }
 
     async function saveSecurityConfig() {
@@ -3531,6 +3713,7 @@
               damages: Array.isArray(remoteData.damages) ? remoteData.damages : window.state.damages,
               losses: Array.isArray(remoteData.losses) ? remoteData.losses : (window.state.losses || []),
               returnedArchive: Array.isArray(remoteData.returnedArchive) ? remoteData.returnedArchive : (window.state.returnedArchive || []),
+              supplyHistory: Array.isArray(remoteData.supplyHistory) ? remoteData.supplyHistory : (window.state.supplyHistory || []),
               auditLog: Array.isArray(remoteData.auditLog) ? remoteData.auditLog : (window.state.auditLog || []),
               hiddenAuditArchive: Array.isArray(remoteData.hiddenAuditArchive) ? remoteData.hiddenAuditArchive : (window.state.hiddenAuditArchive || [])
             };
