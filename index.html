@@ -2425,6 +2425,126 @@
 
     function closeSerialHistoryModal() { document.getElementById('serial-history-modal').classList.add('hidden'); }
 
+    function buildQuickWAText() {
+      const c = getCounts();
+      const today = getTodayAR();
+      return `📊 *التقرير السريع لحالة السماعات اللاسلكية*\n` +
+        `City Centre Almaza & G4S\n` +
+        `التاريخ: ${today}\n` +
+        `──────────────\n` +
+        `• إجمالي السماعات: ${c.total} (${c.withMic} بالمايك + ${c.withoutMic} بدون مايك)\n` +
+        `• المتاح للتسليم: ${c.available} (${c.inStore} بالمخزن + ${c.dailyAccess} أكسس يومي)\n` +
+        `• قطاع الأكسس: ${c.access}\n` +
+        `• قطاع ERT: ${c.ert}\n` +
+        `• السماعات المعطلة: ${c.broken}\n` +
+        `• السماعات المفقودة: ${c.lost}\n` +
+        `──────────────\n` +
+        `غرفة التحكم — City Centre Almaza`;
+    }
+
+    function sendWAToPhone(phone) {
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      const intlPhone = cleanPhone.startsWith('0') ? `2${cleanPhone}` : cleanPhone;
+      const text = encodeURIComponent(buildQuickWAText());
+      window.open(`https://wa.me/${intlPhone}?text=${text}`, '_blank', 'noopener');
+      addAuditLog('واتساب', `تم فتح محادثة واتساب لإرسال التقرير السريع إلى الرقم (${phone})`);
+      saveState();
+    }
+
+    function renderWhatsAppContacts() {
+      const grid = document.getElementById('wa-contacts-grid');
+      if (!grid) return;
+      grid.innerHTML = OFFICIAL_CONTACTS.map(c => `
+        <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:shadow-sm transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-700">${c.role}</div>
+              <div class="font-black text-slate-900 text-sm mt-0.5">${c.name}</div>
+              <div class="text-xs font-bold text-slate-600 mt-1" dir="ltr">${c.phone}</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+          </div>
+          <button onclick="sendWAToPhone('${c.phone}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-brands fa-whatsapp text-sm"></i> إرسال التقرير السريع
+          </button>
+        </div>`).join('');
+    }
+
+    function openQuickWAModal() {
+      const list = document.getElementById('wa-modal-list');
+      if (list) {
+        list.innerHTML = OFFICIAL_CONTACTS.map(c => `
+          <button onclick="sendWAToPhone('${c.phone}'); closeQuickWAModal();" class="w-full text-right border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 rounded-xl p-3 flex items-center justify-between gap-3 transition">
+            <div>
+              <div class="font-black text-slate-900 text-xs sm:text-sm">${c.name} <span class="text-[11px] font-bold text-emerald-700">(${c.role})</span></div>
+              <div class="text-[11px] text-slate-500 font-bold mt-0.5" dir="ltr">${c.phone}</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0">
+              <i class="fa-brands fa-whatsapp"></i>
+            </span>
+          </button>`).join('');
+      }
+      document.getElementById('wa-modal')?.classList.remove('hidden');
+    }
+
+    function closeQuickWAModal() {
+      document.getElementById('wa-modal')?.classList.add('hidden');
+    }
+
+    function renderArchive() {
+      const list = Array.isArray(window.state.returnedArchive) ? window.state.returnedArchive : [];
+      const countEl = document.getElementById('archive-count');
+      if (countEl) countEl.textContent = list.length;
+      const tbody = document.getElementById('archive-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.length
+        ? list.map((a, i) => {
+            const st = a.returnStatus || 'سليمة';
+            const badgeCls = st === 'معطلة' ? 'bg-amber-100 text-amber-800' : (st === 'مفقودة' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">${i + 1}</td>
+                <td class="p-2.5 font-bold">${a.name || '-'}</td>
+                <td class="p-2.5">${a.serial && a.serial !== '-' ? `<button onclick="openSerialHistoryModal('${String(a.serial).replace(/'/g, "\\'")}')" class="font-bold text-emerald-700 hover:underline bg-emerald-50 px-2 py-0.5 rounded-lg">${a.serial}</button>` : '-'}</td>
+                <td class="p-2.5">${a.sector || '-'}</td>
+                <td class="p-2.5"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${st}</span></td>
+                <td class="p-2.5">${a.date || '-'}</td>
+                <td class="p-2.5">${a.returnDate || '-'}</td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد عهد مُرجَعة في الأرشيف بعد</td></tr>`;
+    }
+
+    function renderAuditLog() {
+      const logs = Array.isArray(window.state.auditLog) ? window.state.auditLog : [];
+      const tbody = document.getElementById('audit-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = logs.length
+        ? logs.map((l, i) => `
+          <tr class="hover:bg-indigo-50/40">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 whitespace-nowrap text-slate-600">${l.timestamp || '-'}</td>
+            <td class="p-2.5 font-bold text-indigo-800">${l.actor || '-'}</td>
+            <td class="p-2.5 font-bold">${l.action || '-'}</td>
+            <td class="p-2.5 text-slate-700">${l.details || '-'}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد أحداث مسجلة بعد</td></tr>`;
+    }
+
+    function deleteDamage(id) {
+      const target = (window.state.damages || []).find(d => d.id === id);
+      if (!target) return;
+      window.state.damages = window.state.damages.filter(d => d.id !== id);
+      if (Number(window.state.broken) > 0) window.state.broken = Number(window.state.broken) - 1;
+      addAuditLog('حذف تقرير تلف', `تم حذف تقرير تلف باسم (${target.name}) — سيريال: ${target.serial || '-'}`);
+      saveState();
+      renderRecords();
+      updateDashboard();
+      showToast('تم حذف تقرير التلفيات وتحديث الرصيد تلقائياً', 'info');
+    }
+
     function renderRecords() {
       const searchQ = (document.getElementById('rec-search')?.value || '').trim().toLowerCase();
       const sectorFilter = document.getElementById('rec-filter-sector')?.value || '';
