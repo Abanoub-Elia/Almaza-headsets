@@ -1545,7 +1545,22 @@
         { id: 1010, name: "جرد أولي (تالف)", idNum: "-", phone: "-", job: "جرد السماعات المعطلة", sector: "قطاع الأكسس (بدون مايك)", serial: "DMG-10", empShift: "الوردية الليلية (12:30 ص - 08:30 ص)", date: "2026-12-25" }
       ],
       losses: [],
-      returnedArchive: [],
+      returnedArchive: [
+        {
+          id: 900006,
+          archivedId: 900006,
+          name: "محمد سامي",
+          idNum: "-",
+          phone: "-",
+          job: "مشرف الأكسس",
+          serial: "HS-06",
+          sector: "قطاع ERT (بالمايك)",
+          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
+          date: "2026-12-05",
+          returnDate: "2026-12-05",
+          returnStatus: "مفقودة"
+        }
+      ],
       supplyHistory: [],
       auditLog: [],
       hiddenAuditArchive: []
@@ -2030,6 +2045,42 @@
           autoArchiveOldAuditLogs();
         }
       } catch (e) { console.warn('Failed to load state', e); }
+      ensureMohamedSamyLostEntry();
+    }
+
+    // ضمان وجود السماعة المفقودة رقم (6) باسم محمد سامي في أرشيف المُرجَعات بدون تكرار
+    function ensureMohamedSamyLostEntry() {
+      if (!Array.isArray(window.state.returnedArchive)) window.state.returnedArchive = [];
+      const exists = window.state.returnedArchive.some(
+        item => item.archivedId === 900006 || (String(item.name || '').trim() === 'محمد سامي' && item.date === '2026-12-05')
+      );
+      if (!exists) {
+        const used = typeof getUsedSerialSet === 'function' ? getUsedSerialSet() : new Set();
+        let chosenSerial = 'HS-06';
+        if (used.has(chosenSerial)) {
+          const maxTotal = Number(window.state.total) || 70;
+          for (let i = 1; i <= maxTotal; i++) {
+            const candidate = `HS-${String(i).padStart(2, '0')}`;
+            if (!used.has(candidate)) { chosenSerial = candidate; break; }
+          }
+        }
+        window.state.returnedArchive.push({
+          id: 900006,
+          archivedId: 900006,
+          name: "محمد سامي",
+          idNum: "-",
+          phone: "-",
+          job: "مشرف الأكسس",
+          serial: chosenSerial,
+          sector: "قطاع ERT (بالمايك)",
+          empShift: "الوردية الصباحية (08:30 ص - 04:30 م)",
+          date: "2026-12-05",
+          returnDate: "2026-12-05",
+          returnStatus: "مفقودة"
+        });
+        return true;
+      }
+      return false;
     }
 
     // أرشفة تلقائية مخفية للأحداث التي مرّ عليها أكثر من 6 شهور (180 يوماً)
@@ -3719,6 +3770,7 @@
             };
             delete window.state.pin;
             delete window.state.supervisorPin;
+            const addedLost6 = typeof ensureMohamedSamyLostEntry === 'function' ? ensureMohamedSamyLostEntry() : false;
             if (typeof needsSerialCleanup === 'function' && needsSerialCleanup()) {
               renumberAllHeadsets(false);
             }
@@ -3727,6 +3779,10 @@
             }
             if (typeof autoArchiveOldAuditLogs === 'function') autoArchiveOldAuditLogs();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state));
+            if (addedLost6 && typeof window.fbSaveState === 'function') {
+              isApplyingRemote = false;
+              window.fbSaveState(getSanitizedStateForCloud(window.state));
+            }
             applyLogos();
             updateDashboard();
             if (window.userRole) { renderRecords(); if (typeof renderArchive === 'function') renderArchive(); }
