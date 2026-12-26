@@ -29,6 +29,14 @@
       transform: translateY(-2px);
       box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
     }
+    .a4-paper {
+      direction: rtl;
+      text-align: right;
+    }
+    .a4-paper table {
+      direction: rtl;
+      text-align: right;
+    }
     /* الوضع الليلي */
     body.dark-mode {
       background-color: #0b1120;
@@ -125,7 +133,6 @@
 
       <!-- أزرار التحكم والهيدر -->
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- زر المعلومات -->
         <button type="button" onclick="openInfoModal()" title="دليل الاستخدام"
                 class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition shadow">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -135,7 +142,6 @@
           </svg>
         </button>
 
-        <!-- زر الوضع الليلي / النهاري -->
         <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي / النهاري"
                 class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 flex items-center justify-center transition shadow">
           <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -147,28 +153,24 @@
           </svg>
         </button>
 
-        <!-- زر تبديل اللغة -->
         <button type="button" id="langToggleBtn" onclick="toggleLanguage()"
                 class="h-10 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-extrabold transition shadow flex items-center gap-1.5">
           <span>🌐</span>
           <span id="langBtnText">EN</span>
         </button>
 
-        <!-- زر تثبيت التطبيق -->
         <button type="button" id="installAppBtn" onclick="installPWA()"
                 class="hidden h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow items-center gap-1.5">
           <span>📲</span>
           <span id="uiInstallApp">تثبيت التطبيق</span>
         </button>
 
-        <!-- زر التقرير السريع عبر واتساب -->
         <button type="button" onclick="openQuickReportModal()"
                 class="h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow flex items-center gap-1.5">
           <span>💬</span>
           <span id="uiQuickReport">إرسال التقرير السريع</span>
         </button>
 
-        <!-- زر الدخول / الخروج -->
         <button type="button" id="authBtn" onclick="openAuthModal()"
                 class="h-10 px-4 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition shadow">
           دخول الأدمن / المشرف
@@ -218,13 +220,11 @@
 
     <!-- ==================== 1) تبويب لوحة الإحصائيات ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
-      <!-- تنبيه انخفاض الرصيد -->
       <div id="lowStockAlert" class="hidden bg-amber-50 border-r-4 border-amber-500 text-amber-900 rounded-2xl p-4 shadow-sm">
         <p id="lowStockTitle" class="font-extrabold text-sm">تنبيه انخفاض الرصيد المتاح بالمخزن</p>
         <p id="lowStockText" class="text-xs mt-1"></p>
       </div>
 
-      <!-- بطاقات المؤشرات الرئيسية KPIs -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div class="kpi-card surface-card bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
           <p id="lblKpiTotal" class="text-xs font-bold text-slate-300">إجمالي السماعات</p>
@@ -258,7 +258,6 @@
         </div>
       </div>
 
-      <!-- جدول الجرد اليومي التلقائي -->
       <div class="surface-card bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -296,7 +295,6 @@
         </div>
       </div>
 
-      <!-- بانر التقرير الشهري -->
       <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -312,9 +310,7 @@
         </button>
       </div>
 
-      <!-- الشبكة السفلية: الرسم البياني + مركز التقارير السريع (متساويتا الارتفاع) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- الرسم البياني -->
         <div class="lg:col-span-8 surface-card bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col h-full">
           <div class="flex items-center justify-between mb-4">
             <h3 id="chartTitle" class="font-extrabold text-sm">التوزيع الإحصائي لحالة السماعات</h3>
@@ -324,7 +320,6 @@
           <div id="barChartLabels" class="flex items-center justify-around gap-3 pt-3 text-xs font-bold text-slate-600 text-center"></div>
         </div>
 
-        <!-- مركز التقارير السريع -->
         <div id="admin-quick-reports-card" class="lg:col-span-4 surface-card bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
           <div>
             <h3 id="quickReportsTitle" class="font-extrabold text-sm mb-4">مركز التقارير السريع</h3>
@@ -357,7 +352,6 @@
     <!-- ==================== 2) تبويب إقرار تسليم سماعة ==================== -->
     <section id="tab-handover" class="tab-panel hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- النموذج -->
         <div class="lg:col-span-5 surface-card bg-white rounded-3xl p-5 shadow-sm border border-emerald-200">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-extrabold text-emerald-700" data-i18n-form="handoverTitle">إقرار تسليم سماعة</h2>
@@ -365,39 +359,39 @@
           </div>
           <form id="handoverForm" onsubmit="submitHandover(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-bold mb-1" data-i18n-label="fullName">1. اسم الفرد ثلاثي *</label>
+              <label class="block text-xs font-bold mb-1">1. اسم الفرد ثلاثي *</label>
               <input id="hName" type="text" required oninput="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" placeholder="مثال: أحمد محمد علي" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="nationalId">2. رقم بطاقة الهوية *</label>
+                <label class="block text-xs font-bold mb-1">2. رقم بطاقة الهوية *</label>
                 <input id="hId" type="text" required oninput="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" placeholder="14 رقم" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="phone">3. رقم الهاتف *</label>
+                <label class="block text-xs font-bold mb-1">3. رقم الهاتف *</label>
                 <input id="hPhone" type="tel" required oninput="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" placeholder="01xxxxxxxxx" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="jobTitle">4. الوظيفة *</label>
+                <label class="block text-xs font-bold mb-1">4. الوظيفة *</label>
                 <input id="hJob" type="text" required oninput="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" placeholder="فرد أمن / مشرف" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="serial">الرقم التسلسلي *</label>
+                <label class="block text-xs font-bold mb-1">الرقم التسلسلي *</label>
                 <select id="hSerial" required onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></select>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="sector">5. القطاع / نوع السماعة</label>
+                <label class="block text-xs font-bold mb-1">5. القطاع / نوع السماعة</label>
                 <select id="hSector" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
                   <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="reason">6. سبب استلام السماعة</label>
+                <label class="block text-xs font-bold mb-1">6. سبب استلام السماعة</label>
                 <select id="hReason" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="تعيين جديد">تعيين جديد</option>
                   <option value="استبدال سماعة تالفة">استبدال سماعة تالفة</option>
@@ -406,59 +400,144 @@
                 </select>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="hireDate">تاريخ التعيين</label>
-                <input id="hHireDate" type="date" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1" data-i18n-label="shift">7. وردية العمل</label>
-                <select id="hShift" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
-                  <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
-                  <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
-                </select>
-              </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">تاريخ التعيين</label>
+              <input id="hHireDate" type="date" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">7. وردية عمل الموظف</label>
+              <select id="hShift" onchange="updateHandoverPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
+                <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
+                <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <label class="cursor-pointer border border-dashed border-emerald-400 bg-emerald-50/50 hover:bg-emerald-50 rounded-xl py-2 px-3 text-center text-xs font-bold text-emerald-700 transition">
+                🎧 السماعة المُسلَّمة
+                <input type="file" accept="image/*" class="hidden" onchange="handlePreviewImage(event, 'prevHHeadsetImg')" />
+              </label>
+              <label class="cursor-pointer border border-dashed border-slate-400 bg-slate-50 hover:bg-slate-100 rounded-xl py-2 px-3 text-center text-xs font-bold text-slate-700 transition">
+                🪪 صورة البطاقة
+                <input type="file" accept="image/*" class="hidden" onchange="handlePreviewImage(event, 'prevHIdImg')" />
+              </label>
             </div>
             <div class="pt-2 flex flex-col gap-2">
               <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
-                حفظ إقرار التسليم في السجل
+                💾 حفظ إقرار التسليم في السجل
               </button>
-              <button type="button" onclick="printSection('handover')" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
-                طباعة الإقرار A4 / PDF
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="printSection('handover')" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
+                  🖨️ طباعة A4 / PDF
+                </button>
+                <button type="button" onclick="downloadWordDoc('handover', 'إقرار_تسليم_سماعة')" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">
+                  📄 تحميل Word (.doc)
+                </button>
+              </div>
             </div>
           </form>
         </div>
 
-        <!-- معاينة A4 -->
+        <!-- معاينة A4 الرسمية -->
         <div class="lg:col-span-7 a4-paper bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-slate-900">
-          <div class="bg-slate-100 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
+          <div class="bg-slate-100 border border-slate-200 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
             مقدم إلى السيد مدير الموقع : أحمد حسن
           </div>
           <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4">
-            <span class="font-extrabold text-xs">City Centre Almaza</span>
-            <div class="text-center">
-              <h3 class="text-lg font-extrabold underline">إقرار استلام سماعة</h3>
-              <p class="text-[11px] text-slate-500">التاريخ: <span id="prevHDate"></span></p>
+            <div class="flex items-center gap-2">
+              <img src="./city centar.png" alt="CCA" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+              <span class="font-extrabold text-xs">City Centre Almaza</span>
             </div>
-            <span class="font-extrabold text-xs text-red-600">G4S Security</span>
+            <div class="text-center">
+              <h3 class="text-xl font-extrabold underline">إقرار استلام سماعة</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">التاريخ: <span id="prevHDate"></span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-left">
+                <span class="font-extrabold text-xs text-red-600 block">G4S Security</span>
+                <span class="text-[10px] text-slate-500">غرفة التحكم</span>
+              </div>
+              <img src="./G4S_logotyp.jpg" alt="G4S" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+            </div>
           </div>
           <table class="w-full border-collapse border border-slate-400 text-xs mb-4">
             <tbody>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50 w-1/3">1- اسم الفرد ثلاثي</td><td class="p-2 border border-slate-400" id="prevHName">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">2- رقم بطاقة الهوية</td><td class="p-2 border border-slate-400" id="prevHId">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">3- رقم الهاتف</td><td class="p-2 border border-slate-400" id="prevHPhone">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">4- الوظيفة</td><td class="p-2 border border-slate-400" id="prevHJob">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">الرقم التسلسلي</td><td class="p-2 border border-slate-400 font-extrabold" id="prevHSerial">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">5- القطاع / نوع السماعة</td><td class="p-2 border border-slate-400" id="prevHSector">قطاع الأكسس (بدون مايك)</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">6- سبب الاستلام</td><td class="p-2 border border-slate-400" id="prevHReason">تعيين جديد</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">7- وردية العمل</td><td class="p-2 border border-slate-400" id="prevHShift">الوردية الصباحية</td></tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 w-2/5 text-right">1- اسم الفرد ثلاثي</td>
+                <td class="p-2.5 border border-slate-400 font-bold text-right" id="prevHName">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">2- رقم بطاقة الهوية</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHId">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">3- رقم الهاتف</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHPhone">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">4- الوظيفة</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHJob">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">الرقم التسلسلي</td>
+                <td class="p-2.5 border border-slate-400 font-extrabold text-emerald-700 text-right" id="prevHSerial">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">5- القطاع / نوع السماعة</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHSector">قطاع الأكسس (بدون مايك)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">6- سبب استلام السماعة</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHReason">تعيين جديد</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">تاريخ التعيين</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHHireDate">----/--/--</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">7- وردية عمل الموظف</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevHShift">الوردية الصباحية (08:30 ص - 04:30 م)</td>
+              </tr>
             </tbody>
           </table>
-          <div class="border border-slate-400 rounded-xl p-3 text-xs leading-relaxed">
-            أقرّ أنا الموقع أدناه / <strong id="prevHSignName">................</strong>، بأنني استلمت السماعة اللاسلكية الموضحة بياناتها أعلاه بحالة جيدة وسليمة كعهدة شخصية، وأتعهد بالمحافظة عليها وإعادتها عند الطلب أو عند انتهاء عملي بالموقع.
+          <div class="border border-slate-400 rounded-xl p-3 text-xs leading-relaxed mb-4 text-right">
+            <p class="mb-3">
+              أقرّ أنا الموقع أدناه / <strong id="prevHSignName">................</strong>، بأنني قد استلمت من غرفة التحكم سماعة لاسلكية (عهدة شخصية سليمة وصالحة للاستخدام)، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية. وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقرّ بمسؤوليتي الكاملة عنها؛ وفي حالة فقدان السماعة أو تلفها أو حدوث أي عطل بها نتيجة الإهمال أو سوء الاستخدام، فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض أو حاجة إلى تنبيه أو إنذار مسبق، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.
+            </p>
+            <table class="w-full border-collapse border border-slate-400 text-center text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="p-2 border border-slate-400 font-bold">الاسم (تلقائي)</th>
+                  <th class="p-2 border border-slate-400 font-bold">التوقيع</th>
+                  <th class="p-2 border border-slate-400 font-bold w-28">التاريخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-3 border border-slate-400 font-bold" id="prevHTableName">----------------</td>
+                  <td class="p-3 border border-slate-400">................</td>
+                  <td class="p-3 border border-slate-400" id="prevHSignDate"></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+          <div class="grid grid-cols-2 gap-3 text-center text-[11px]">
+            <div class="border border-dashed border-slate-300 rounded-xl p-2 min-h-[110px] flex flex-col items-center justify-center">
+              <span class="font-bold text-slate-500 mb-1">صورة السماعة المُسلَّمة</span>
+              <img id="prevHHeadsetImg" class="hidden max-h-28 mx-auto rounded-lg object-contain" alt="headset" />
+            </div>
+            <div class="border border-dashed border-slate-300 rounded-xl p-2 min-h-[110px] flex flex-col items-center justify-center">
+              <span class="font-bold text-slate-500 mb-1">صورة البطاقة الشخصية</span>
+              <img id="prevHIdImg" class="hidden max-h-28 mx-auto rounded-lg object-contain" alt="id" />
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center text-[10px] mt-4">
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مسؤول المعدات الأمنية</p><p class="mt-3 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مشرف القطاع</p><p class="mt-3 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مدير / مشرف غرفة التحكم</p><p class="mt-3 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مدير الموقع / العمليات</p><p class="mt-3 text-slate-400">التوقيع: ............</p></div>
+          </div>
+          <p class="text-center text-[10px] text-slate-400 mt-4 pt-2 border-t border-slate-200">غرفة التحكم — City Centre Almaza</p>
         </div>
       </div>
     </section>
@@ -474,25 +553,25 @@
           <form id="damageForm" onsubmit="submitDamage(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold mb-1">1. اسم الفرد ثلاثي *</label>
-              <input id="dName" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+              <input id="dName" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="مثال: أحمد محمد علي" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1">2. رقم بطاقة الهوية</label>
-                <input id="dId" type="text" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+                <label class="block text-xs font-bold mb-1">2. رقم بطاقة الهوية *</label>
+                <input id="dId" type="text" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="14 رقم" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">3. رقم الهاتف</label>
-                <input id="dPhone" type="tel" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+                <label class="block text-xs font-bold mb-1">3. رقم الهاتف *</label>
+                <input id="dPhone" type="tel" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="01xxxxxxxxx" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1">4. الوظيفة</label>
-                <input id="dJob" type="text" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" />
+                <label class="block text-xs font-bold mb-1">4. الوظيفة *</label>
+                <input id="dJob" type="text" oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="مثال: فرد أمن" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">5. القطاع *</label>
+                <label class="block text-xs font-bold mb-1">5. القطاع / نوع السماعة</label>
                 <select id="dSector" onchange="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500">
                   <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
                   <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
@@ -503,47 +582,113 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold mb-1">6. الرقم التسلسلي *</label>
-                <input id="dSerial" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="HS-12" />
+                <input id="dSerial" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="مثال: HS-12" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">7. سبب التلف *</label>
-                <input id="dReason" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="قطع بالسلك / المايك" />
+                <label class="block text-xs font-bold mb-1">7. وردية عمل الموظف</label>
+                <select id="dShift" onchange="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="الوردية الصباحية (08:30 ص - 04:30 م)">الوردية الصباحية (08:30 ص - 04:30 م)</option>
+                  <option value="الوردية المسائية (04:30 م - 12:30 ص)">الوردية المسائية (04:30 م - 12:30 ص)</option>
+                  <option value="الوردية الليلية (12:30 ص - 08:30 ص)">الوردية الليلية (12:30 ص - 08:30 ص)</option>
+                </select>
               </div>
             </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">سبب التلف *</label>
+              <input id="dReason" type="text" required oninput="updateDamagePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="مثال: قطع بالسلك / المايك لا يعمل" />
+            </div>
+            <label class="block cursor-pointer border border-dashed border-rose-300 bg-rose-50/50 hover:bg-rose-50 rounded-xl py-2.5 px-3 text-center text-xs font-bold text-rose-700 transition">
+              📷 رفع صورة السماعة التالفة
+              <input type="file" accept="image/*" class="hidden" onchange="handlePreviewImage(event, 'prevDDamageImg')" />
+            </label>
             <div class="pt-2 flex flex-col gap-2">
               <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow transition">
-                حفظ تقرير التلفيات في السجل
+                💾 حفظ تقرير التلفيات في السجل
               </button>
-              <button type="button" onclick="printSection('damage')" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
-                طباعة التقرير A4 / PDF
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="printSection('damage')" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
+                  🖨️ طباعة A4 / PDF
+                </button>
+                <button type="button" onclick="downloadWordDoc('damage', 'تقرير_تلفيات_سماعة')" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">
+                  📄 تحميل Word (.doc)
+                </button>
+              </div>
             </div>
           </form>
         </div>
 
         <div class="lg:col-span-7 a4-paper bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-slate-900">
-          <div class="bg-rose-50 text-rose-800 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
+          <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
             مقدم إلى السيد مدير الموقع : أحمد حسن
           </div>
-          <div class="flex items-center justify-between border-b-2 border-rose-700 pb-3 mb-4">
-            <span class="font-extrabold text-xs">City Centre Almaza</span>
-            <div class="text-center">
-              <h3 class="text-lg font-extrabold text-rose-700 underline">تقرير تلفيات سماعة</h3>
-              <p class="text-[11px] text-slate-500">التاريخ: <span id="prevDDate"></span></p>
+          <div class="flex items-center justify-between border-b-2 border-rose-700 pb-3 mb-3">
+            <div class="flex items-center gap-2">
+              <img src="./city centar.png" alt="CCA" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+              <span class="font-extrabold text-xs">City Centre Almaza</span>
             </div>
-            <span class="font-extrabold text-xs text-red-600">G4S Security</span>
+            <div class="text-center">
+              <h3 class="text-xl font-extrabold text-rose-700 underline">تقرير تلفيات سماعة</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">التاريخ: <span id="prevDDate"></span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-left">
+                <span class="font-extrabold text-xs text-red-600 block">G4S Security</span>
+                <span class="text-[10px] text-slate-500">غرفة التحكم</span>
+              </div>
+              <img src="./G4S_logotyp.jpg" alt="G4S" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+            </div>
           </div>
-          <table class="w-full border-collapse border border-slate-400 text-xs mb-4">
+          <p class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-700 text-center mb-3 leading-relaxed">
+            بالإشارة إلى أعمال المتابعة اليومية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، نرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه، وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
+          </p>
+          <table class="w-full border-collapse border border-slate-400 text-xs mb-3">
             <tbody>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50 w-1/3">1- اسم الفرد ثلاثي</td><td class="p-2 border border-slate-400" id="prevDName">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">2- رقم بطاقة الهوية</td><td class="p-2 border border-slate-400" id="prevDId">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">3- رقم الهاتف</td><td class="p-2 border border-slate-400" id="prevDPhone">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">4- الوظيفة</td><td class="p-2 border border-slate-400" id="prevDJob">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">5- القطاع</td><td class="p-2 border border-slate-400" id="prevDSector">قطاع الأكسس (بدون مايك)</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">6- الرقم التسلسلي</td><td class="p-2 border border-slate-400 font-extrabold" id="prevDSerial">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">7- سبب التلف</td><td class="p-2 border border-slate-400" id="prevDReason">----------------</td></tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 w-2/5 text-right">1- اسم الفرد ثلاثي</td>
+                <td class="p-2 border border-slate-400 font-bold text-right" id="prevDName">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">2- رقم بطاقة الهوية</td>
+                <td class="p-2 border border-slate-400 text-right" id="prevDId">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">3- رقم الهاتف</td>
+                <td class="p-2 border border-slate-400 text-right" id="prevDPhone">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">4- الوظيفة</td>
+                <td class="p-2 border border-slate-400 text-right" id="prevDJob">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">5- القطاع / نوع السماعة</td>
+                <td class="p-2 border border-slate-400 text-right" id="prevDSector">قطاع الأكسس (بدون مايك)</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">6- الرقم التسلسلي للسماعة</td>
+                <td class="p-2 border border-slate-400 font-extrabold text-rose-700 text-right" id="prevDSerial">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2 border border-slate-400 font-bold bg-slate-50 text-right">7- وردية عمل الموظف</td>
+                <td class="p-2 border border-slate-400 text-right" id="prevDShift">الوردية الصباحية (08:30 ص - 04:30 م)</td>
+              </tr>
             </tbody>
           </table>
+          <div class="border border-slate-400 rounded-xl p-3 mb-3 min-h-[70px] text-right">
+            <p class="text-[11px] font-bold text-rose-800 mb-1">سبب التلف:</p>
+            <p id="prevDReason" class="text-xs text-slate-800 border-b border-dotted border-slate-400 pb-2">----------------</p>
+          </div>
+          <div class="border border-dashed border-rose-300 bg-rose-50/40 rounded-xl p-3 text-center mb-4 min-h-[110px] flex flex-col items-center justify-center">
+            <span class="text-[11px] font-bold text-rose-700 mb-1">صورة السماعة التالفة</span>
+            <img id="prevDDamageImg" class="hidden max-h-32 mx-auto rounded-lg object-contain" alt="damaged headset" />
+            <span id="prevDDamagePlaceholder" class="text-[10px] text-rose-400">لم يتم رفع صورة</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center text-[10px]">
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مسؤول المعدات الأمنية</p><p class="mt-4 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مشرف القطاع</p><p class="mt-4 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مدير / مشرف غرفة التحكم</p><p class="mt-4 text-slate-400">التوقيع: ............</p></div>
+            <div class="border border-slate-300 rounded-lg p-2"><p class="font-bold">مدير الموقع / العمليات</p><p class="mt-4 text-slate-400">التوقيع: ............</p></div>
+          </div>
+          <p class="text-center text-[10px] text-slate-400 mt-3 pt-2 border-t border-slate-200">غرفة التحكم — City Centre Almaza</p>
         </div>
       </div>
     </section>
@@ -559,29 +704,31 @@
           <form id="lossForm" onsubmit="submitLoss(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold mb-1">1. اسم الفرد ثلاثي *</label>
-              <input id="lName" type="text" required oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" />
+              <input id="lName" type="text" required oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="مثال: أحمد محمد علي" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold mb-1">2. رقم بطاقة الهوية</label>
-                <input id="lId" type="text" oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" />
+                <label class="block text-xs font-bold mb-1">2. رقم بطاقة الهوية *</label>
+                <input id="lId" type="text" oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="14 رقم" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">3. رقم الهاتف</label>
-                <input id="lPhone" type="tel" oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" />
+                <label class="block text-xs font-bold mb-1">3. رقم الهاتف *</label>
+                <input id="lPhone" type="tel" oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="01xxxxxxxxx" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold mb-1">4. القطاع / الوظيفة</label>
                 <select id="lSector" onchange="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                  <option value="Access">Access</option>
+                  <option value="ERT">ERT</option>
                   <option value="قطاع ERT (بالمايك)">قطاع ERT (بالمايك)</option>
                   <option value="قطاع الأكسس (بدون مايك)">قطاع الأكسس (بدون مايك)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">5. الرقم التسلسلي *</label>
-                <input id="lSerial" type="text" required oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="HS-30" />
+                <label class="block text-xs font-bold mb-1">5. رقم السماعة التسلسلي *</label>
+                <input id="lSerial" type="text" required oninput="updateLossPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="مثال: HS-30" />
               </div>
             </div>
             <div>
@@ -594,37 +741,91 @@
             </div>
             <div class="pt-2 flex flex-col gap-2">
               <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm shadow transition">
-                حفظ تقرير الفقد في السجل
+                💾 حفظ تقرير الفقد في السجل
               </button>
-              <button type="button" onclick="printSection('loss')" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
-                طباعة الإقرار A4 / PDF
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="printSection('loss')" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
+                  🖨️ طباعة A4 / PDF
+                </button>
+                <button type="button" onclick="downloadWordDoc('loss', 'إقرار_فقدان_سماعة')" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition">
+                  📄 تحميل Word (.doc)
+                </button>
+              </div>
             </div>
           </form>
         </div>
 
         <div class="lg:col-span-7 a4-paper bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-slate-900">
-          <div class="bg-purple-50 text-purple-800 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
+          <div class="bg-purple-50 border border-purple-200 text-purple-800 rounded-xl py-2 px-4 text-center text-xs font-bold mb-4">
             مقدم إلى السيد مدير الموقع : أحمد حسن
           </div>
           <div class="flex items-center justify-between border-b-2 border-purple-700 pb-3 mb-4">
-            <span class="font-extrabold text-xs">City Centre Almaza</span>
-            <div class="text-center">
-              <h3 class="text-lg font-extrabold text-purple-700 underline">إقرار فقدان سماعة</h3>
-              <p class="text-[11px] text-slate-500">التاريخ: <span id="prevLDate"></span></p>
+            <div class="flex items-center gap-2">
+              <img src="./city centar.png" alt="CCA" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+              <span class="font-extrabold text-xs">City Centre Almaza</span>
             </div>
-            <span class="font-extrabold text-xs text-red-600">G4S Security</span>
+            <div class="text-center">
+              <h3 class="text-xl font-extrabold text-purple-700 underline">إقرار فقدان سماعة</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">التاريخ: <span id="prevLDate"></span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-left">
+                <span class="font-extrabold text-xs text-red-600 block">G4S Security</span>
+                <span class="text-[10px] text-slate-500">غرفة التحكم</span>
+              </div>
+              <img src="./G4S_logotyp.jpg" alt="G4S" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+            </div>
           </div>
           <table class="w-full border-collapse border border-slate-400 text-xs mb-4">
             <tbody>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50 w-1/3">1- اسم الفرد ثلاثي</td><td class="p-2 border border-slate-400" id="prevLName">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">2- رقم بطاقة الهوية</td><td class="p-2 border border-slate-400" id="prevLId">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">3- رقم الهاتف</td><td class="p-2 border border-slate-400" id="prevLPhone">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">4- القطاع</td><td class="p-2 border border-slate-400" id="prevLSector">قطاع ERT (بالمايك)</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">5- الرقم التسلسلي</td><td class="p-2 border border-slate-400 font-extrabold" id="prevLSerial">----------------</td></tr>
-              <tr><td class="p-2 border border-slate-400 font-bold bg-slate-50">6- سبب الفقدان</td><td class="p-2 border border-slate-400 text-purple-700 font-bold" id="prevLReason">استقالة</td></tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 w-2/5 text-right">1- اسم الفرد ثلاثي</td>
+                <td class="p-2.5 border border-slate-400 font-bold text-right" id="prevLName">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">2- رقم بطاقة الهوية</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevLId">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">3- رقم الهاتف</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevLPhone">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">4- الوظيفة / القطاع</td>
+                <td class="p-2.5 border border-slate-400 text-right" id="prevLSector">Access</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">5- رقم السماعة التسلسلي</td>
+                <td class="p-2.5 border border-slate-400 font-extrabold text-purple-700 text-right" id="prevLSerial">----------------</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-400 font-bold bg-slate-50 text-right">6- سبب الفقدان</td>
+                <td class="p-2.5 border border-slate-400 text-purple-700 font-bold text-right" id="prevLReason">استقالة</td>
+              </tr>
             </tbody>
           </table>
+          <div class="border border-slate-400 rounded-xl p-4 text-xs leading-relaxed text-right">
+            <p class="mb-3">
+              أقرّ أنا الموقع أدناه / <strong id="prevLSignName">................</strong>، بأن السماعة اللاسلكية المسلّمة لي كعهدة شخصية برقم تسلسلي (<strong id="prevLSignSerial">................</strong>) قد فُقدت بسبب: <strong id="prevLSignReason" class="text-purple-700">استقالة</strong>.<br/>
+              وأتحمل المسؤولية الكاملة عن العهدة المسلّمة لي، وموافقتي الصريحة والنهائية على اتخاذ الإجراءات الإدارية والمالية اللازمة وخصم قيمة السماعة من مستحقاتي أو راتبي الشهري وفقاً للوائح الشركة دون أدنى اعتراض.<br/>
+              <span class="block text-center font-bold mt-2">وهذا إقرار مني بذلك للعرض على إدارة الموقع</span>
+            </p>
+            <table class="w-full border-collapse border border-slate-400 text-center text-xs mt-3">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="p-2 border border-slate-400 font-bold">الاسم (تلقائي)</th>
+                  <th class="p-2 border border-slate-400 font-bold">التوقيع</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-3 border border-slate-400 font-bold" id="prevLTableName">----------------</td>
+                  <td class="p-3 border border-slate-400">................</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-center text-[10px] text-slate-400 mt-4 pt-2 border-t border-slate-200">غرفة التحكم — City Centre Almaza</p>
         </div>
       </div>
     </section>
@@ -633,11 +834,24 @@
     <section id="tab-records" class="tab-panel hidden">
       <div class="surface-card bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="recordsTitle" class="text-lg font-extrabold">سجل الإقرارات والتسليمات (<span id="recordsCount">0</span>)</h2>
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 id="recordsTitle" class="text-lg font-extrabold">سجل الإقرارات والتسليمات (<span id="recordsCount">0</span>)</h2>
+            <select id="filterSectorRecords" onchange="renderRecords()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none">
+              <option value="">كل القطاعات</option>
+              <option value="ERT">قطاع ERT (بالمايك)</option>
+              <option value="الأكسس">قطاع الأكسس</option>
+            </select>
+          </div>
           <div class="flex items-center gap-2 flex-wrap">
             <input id="searchRecords" type="text" oninput="renderRecords()" placeholder="بحث بالاسم أو السيريال..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-56 outline-none" />
-            <button onclick="exportMonthlyCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-              تصدير Excel
+            <button onclick="printRecordsTable()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
+              🖨️ طباعة السجل
+            </button>
+            <button onclick="exportMonthlyCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+              📊 تصدير Excel
+            </button>
+            <button onclick="clearRecordsWithConfirm()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow transition">
+              🗑️ تفريغ السجلات
             </button>
           </div>
         </div>
@@ -651,7 +865,7 @@
                 <th class="p-3 text-start">القطاع</th>
                 <th class="p-3 text-start">الوردية</th>
                 <th class="p-3 text-center">التاريخ</th>
-                <th class="p-3 text-center">إجراء</th>
+                <th class="p-3 text-center">الإجراءات</th>
               </tr>
             </thead>
             <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
@@ -718,7 +932,6 @@
 
     <!-- ==================== 9) تبويب الإعدادات والتوريد ==================== -->
     <section id="tab-settings" class="tab-panel hidden space-y-5">
-      <!-- أرصدة السماعات -->
       <div class="surface-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
@@ -749,7 +962,6 @@
         </div>
       </div>
 
-      <!-- إدارة التوريد والشراء الجديد -->
       <div class="surface-card bg-white rounded-3xl p-6 shadow-sm border border-emerald-200">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
@@ -808,7 +1020,6 @@
         </div>
       </div>
 
-      <!-- النسخ الاحتياطي JSON -->
       <div class="surface-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
         <h2 class="text-lg font-extrabold mb-2">نسخة احتياطية كاملة (JSON) واستعادتها</h2>
         <p class="text-xs text-slate-500 mb-4">احفظ نسخة احتياطية شاملة من جميع السجلات والأرصدة والإعدادات على جهازك، أو استعد نسخة سابقة.</p>
@@ -892,7 +1103,6 @@
       appId: "1:527473123205:web:c38923cfd5891ca7656eec"
     };
 
-    // جهات الاتصال الرسمية (الأرقام الأربعة الفعلية)
     const OFFICIAL_CONTACTS = [
       { role: 'مدير الموقع', roleEn: 'Site Manager', name: 'أحمد حسن', nameEn: 'Ahmed Hassan', phone: '01064624600' },
       { role: 'مدير غرفة التحكم', roleEn: 'Control Room Manager', name: 'أحمد محمد', nameEn: 'Ahmed Mohamed', phone: '01289041706' },
@@ -900,7 +1110,6 @@
       { role: 'مسؤول معدات الأمن', roleEn: 'Security Equipment Officer', name: 'أبانوب إيليا', nameEn: 'Abanoub Elia', phone: '01112647503' }
     ];
 
-    // نصوص الترجمة ودليل الاستخدام (بدون أي إشارة للمزامنة أو السحابة)
     const I18N_UI = {
       ar: {
         appTitle: 'نظام توزيع ومتابعة السماعات',
@@ -969,6 +1178,18 @@
     };
 
     const STORAGE_KEY = 'almaza_headsets_state_v2';
+    const INITIAL_RECORDS = [
+      { name: 'احمد محمد سيد محمد عبد الوهاب', serial: 'HS-37', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-24' },
+      { name: 'أكرم محمود محمد طه.', serial: 'HS-30', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-17' },
+      { name: 'مصطفي محمد كمال', serial: 'HS-29', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-14' },
+      { name: 'شادي محمد عبد المنعم', serial: 'HS-28', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09' },
+      { name: 'مؤمن سيد عدلي', serial: 'HS-27', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09' },
+      { name: 'علي محسن محروس', serial: 'HS-26', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-08' },
+      { name: 'جمال محمد', serial: 'HS-25', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-06' },
+      { name: 'Access', serial: 'HS-23', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' },
+      { name: 'Access', serial: 'HS-22', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' },
+      { name: 'Access', serial: 'HS-21', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' }
+    ];
     const DEFAULT_STATE = {
       total: 70,
       withMic: 67,
@@ -981,7 +1202,7 @@
       broken: 13,
       lost: 6,
       lowStockThreshold: 20,
-      records: [],
+      records: INITIAL_RECORDS,
       returnedArchive: [
         { name: 'احمد سيد', serial: 'HS-03', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-14', returnDate: '2026-12-24' },
         { name: 'كريم عبد الناصر', serial: 'HS-05', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-29', returnDate: '2026-12-24' },
@@ -997,7 +1218,7 @@
     };
 
     window.state = loadLocalState();
-    let currentRole = 'viewer'; // viewer | supervisor | admin
+    let currentRole = 'viewer';
     let currentLang = localStorage.getItem('almaza_lang') || 'ar';
     let currentTheme = localStorage.getItem('almaza_theme') || 'light';
     let deferredPrompt = null;
@@ -1008,7 +1229,11 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.records) || parsed.records.length === 0) {
+            parsed.records = structuredClone(INITIAL_RECORDS);
+          }
+          return { ...structuredClone(DEFAULT_STATE), ...parsed };
         }
       } catch (e) {}
       return structuredClone(DEFAULT_STATE);
@@ -1037,9 +1262,7 @@
             renderAll();
           }
         }, () => {});
-      } catch (e) {
-        // العمل محلياً بسلاسة في حال عدم توفر اتصال
-      }
+      } catch (e) {}
     }
 
     function showToast(msg, color = 'bg-emerald-600') {
@@ -1163,7 +1386,6 @@
         `).join('');
       }
 
-      // الرسم البياني
       const chartData = [
         { label: isEn ? 'Available' : 'المتاح', val: totalAvail, color: 'bg-emerald-500' },
         { label: isEn ? 'Access' : 'الأكسس', val: s.accessNoMic, color: 'bg-blue-500' },
@@ -1187,14 +1409,17 @@
 
     function renderRecords() {
       const q = (document.getElementById('searchRecords')?.value || '').trim().toLowerCase();
-      const filtered = (window.state.records || []).filter(r =>
-        !q || (r.name || '').toLowerCase().includes(q) || (r.serial || '').toLowerCase().includes(q)
-      );
+      const sectorFilter = (document.getElementById('filterSectorRecords')?.value || '').trim();
+      const filtered = (window.state.records || []).filter(r => {
+        const matchText = !q || (r.name || '').toLowerCase().includes(q) || (r.serial || '').toLowerCase().includes(q);
+        const matchSector = !sectorFilter || (r.sector || '').includes(sectorFilter);
+        return matchText && matchSector;
+      });
       setText('recordsCount', filtered.length);
       const body = document.getElementById('recordsTableBody');
       if (!body) return;
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">${currentLang === 'en' ? 'No handover records yet.' : 'لا توجد سجلات تسليم حالية.'}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">${currentLang === 'en' ? 'No handover records match.' : 'لا توجد سجلات مطابقة للبحث.'}</td></tr>`;
         return;
       }
       body.innerHTML = filtered.map((r, i) => `
@@ -1206,13 +1431,110 @@
           <td class="p-3 text-xs">${r.shift || '-'}</td>
           <td class="p-3 text-center text-xs text-slate-500">${r.date || '-'}</td>
           <td class="p-3 text-center">
-            <button onclick="returnRecord('${r.serial}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-              ${currentLang === 'en' ? 'Return' : 'إرجاع'}
-            </button>
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              <button onclick="viewRecordDeclaration('${r.serial}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">معاينة</button>
+              <button onclick="editRecordName('${r.serial}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">تعديل</button>
+              <button onclick="returnRecord('${r.serial}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">إرجاع</button>
+              <button onclick="deleteRecordItem('${r.serial}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">حذف</button>
+            </div>
           </td>
         </tr>
       `).join('');
     }
+
+    window.viewRecordDeclaration = function(serial) {
+      const rec = (window.state.records || []).find(r => r.serial === serial);
+      if (!rec) return;
+      switchTab('handover');
+      document.getElementById('hName').value = rec.name || '';
+      document.getElementById('hSector').value = rec.sector || 'قطاع الأكسس (بدون مايك)';
+      populateSerialSelect();
+      const sel = document.getElementById('hSerial');
+      if (sel) {
+        if (!Array.from(sel.options).some(o => o.value === rec.serial)) {
+          const opt = document.createElement('option');
+          opt.value = rec.serial;
+          opt.textContent = rec.serial;
+          sel.prepend(opt);
+        }
+        sel.value = rec.serial;
+      }
+      updateHandoverPreview();
+      showToast(`تم تحميل إقرار ${rec.serial} في المعاينة`);
+    };
+
+    window.editRecordName = function(serial) {
+      const rec = (window.state.records || []).find(r => r.serial === serial);
+      if (!rec) return;
+      const updated = prompt('تعديل اسم المستلم للسماعة ' + serial + ':', rec.name);
+      if (updated && updated.trim()) {
+        rec.name = updated.trim();
+        addAudit('تعديل سجل', `تعديل اسم المستلم للسماعة ${serial} إلى ${rec.name}`);
+        saveState();
+        renderRecords();
+        showToast('تم تحديث اسم المستلم بنجاح');
+      }
+    };
+
+    window.deleteRecordItem = function(serial) {
+      const idx = (window.state.records || []).findIndex(r => r.serial === serial);
+      if (idx === -1) return;
+      const rec = window.state.records[idx];
+      if (rec.sector.includes('ERT') && window.state.ertCount > 0) window.state.ertCount -= 1;
+      else if (rec.sector.includes('الأكسس') && window.state.accessNoMic > 0) window.state.accessNoMic -= 1;
+      window.state.available += 1;
+      window.state.records.splice(idx, 1);
+      addAudit('حذف سجل', `حذف سجل التسليم ${serial} (${rec.name}) وإعادة السماعة للمتاح`);
+      saveState();
+      renderAll();
+      showToast(`تم حذف سجل ${serial}`);
+    };
+
+    window.clearRecordsWithConfirm = function() {
+      if (!window.state.records || !window.state.records.length) return;
+      if (!confirm('هل تريد تفريغ جميع سجلات التسليم الحالية؟')) return;
+      window.state.records = [];
+      addAudit('تفريغ السجلات', 'تم تفريغ جدول السجلات');
+      saveState();
+      renderRecords();
+      showToast('تم تفريغ السجلات', 'bg-slate-700');
+    };
+
+    window.printRecordsTable = function() {
+      const area = document.getElementById('printArea');
+      const rows = (window.state.records || []).map((r, i) => `
+        <tr>
+          <td class="p-2.5 border border-slate-400 text-center">${i + 1}</td>
+          <td class="p-2.5 border border-slate-400 font-bold text-right">${r.name}</td>
+          <td class="p-2.5 border border-slate-400 text-center font-bold">${r.serial}</td>
+          <td class="p-2.5 border border-slate-400 text-right">${r.sector}</td>
+          <td class="p-2.5 border border-slate-400 text-center">${r.shift || '-'}</td>
+          <td class="p-2.5 border border-slate-400 text-center">${r.date || '-'}</td>
+        </tr>
+      `).join('');
+      area.innerHTML = `
+        <div dir="rtl" class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+          <h1 class="text-xl font-extrabold">سجل الإقرارات والتسليمات — City Centre Almaza &amp; G4S</h1>
+          <p class="text-xs text-slate-500 mt-1">${new Date().toLocaleDateString('ar-EG')}</p>
+        </div>
+        <table dir="rtl" class="w-full border-collapse border border-slate-400 text-xs">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-2.5 border border-slate-400">#</th>
+              <th class="p-2.5 border border-slate-400 text-right">الاسم</th>
+              <th class="p-2.5 border border-slate-400 text-center">السيريال</th>
+              <th class="p-2.5 border border-slate-400 text-right">القطاع</th>
+              <th class="p-2.5 border border-slate-400 text-center">الوردية</th>
+              <th class="p-2.5 border border-slate-400 text-center">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      area.classList.remove('hidden');
+      window.print();
+      setTimeout(() => area.classList.add('hidden'), 400);
+    };
 
     function renderArchive() {
       const list = window.state.returnedArchive || [];
@@ -1334,18 +1656,53 @@
       }
     };
 
-    // معالجات النماذج والمعاينات
+    window.handlePreviewImage = function(event, imgId) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById(imgId);
+        if (img) {
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+        }
+        if (imgId === 'prevDDamageImg') {
+          document.getElementById('prevDDamagePlaceholder')?.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.downloadWordDoc = function(type, filename) {
+      const paper = document.querySelector(`#tab-${type} .a4-paper`);
+      if (!paper) return;
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${filename}</title></head>
+        <body dir="rtl" style="font-family:Arial,sans-serif; padding:20px;">${paper.innerHTML}</body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filename}_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+      showToast('تم تحميل ملف Word بنجاح');
+    };
+
     window.updateHandoverPreview = function() {
-      setText('prevHDate', new Date().toLocaleDateString('ar-EG'));
-      setText('prevHName', document.getElementById('hName')?.value || '----------------');
-      setText('prevHSignName', document.getElementById('hName')?.value || '................');
+      const todayStr = new Date().toLocaleDateString('ar-EG');
+      const nameVal = document.getElementById('hName')?.value || '';
+      setText('prevHDate', todayStr);
+      setText('prevHSignDate', todayStr);
+      setText('prevHName', nameVal || '----------------');
+      setText('prevHSignName', nameVal || '................');
+      setText('prevHTableName', nameVal || '----------------');
       setText('prevHId', document.getElementById('hId')?.value || '----------------');
       setText('prevHPhone', document.getElementById('hPhone')?.value || '----------------');
       setText('prevHJob', document.getElementById('hJob')?.value || '----------------');
       setText('prevHSerial', document.getElementById('hSerial')?.value || '----------------');
       setText('prevHSector', document.getElementById('hSector')?.value || 'قطاع الأكسس (بدون مايك)');
       setText('prevHReason', document.getElementById('hReason')?.value || 'تعيين جديد');
-      setText('prevHShift', document.getElementById('hShift')?.value || 'الوردية الصباحية');
+      setText('prevHHireDate', document.getElementById('hHireDate')?.value || '----/--/--');
+      setText('prevHShift', document.getElementById('hShift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)');
     };
 
     window.submitHandover = function(e) {
@@ -1379,6 +1736,7 @@
       setText('prevDJob', document.getElementById('dJob')?.value || '----------------');
       setText('prevDSector', document.getElementById('dSector')?.value || 'قطاع الأكسس (بدون مايك)');
       setText('prevDSerial', document.getElementById('dSerial')?.value || '----------------');
+      setText('prevDShift', document.getElementById('dShift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)');
       setText('prevDReason', document.getElementById('dReason')?.value || '----------------');
     };
 
@@ -1405,13 +1763,20 @@
     };
 
     window.updateLossPreview = function() {
+      const nameVal = document.getElementById('lName')?.value || '';
+      const serialVal = document.getElementById('lSerial')?.value || '';
+      const reasonVal = document.getElementById('lReason')?.value || 'استقالة';
       setText('prevLDate', new Date().toLocaleDateString('ar-EG'));
-      setText('prevLName', document.getElementById('lName')?.value || '----------------');
+      setText('prevLName', nameVal || '----------------');
+      setText('prevLSignName', nameVal || '................');
+      setText('prevLTableName', nameVal || '----------------');
       setText('prevLId', document.getElementById('lId')?.value || '----------------');
       setText('prevLPhone', document.getElementById('lPhone')?.value || '----------------');
-      setText('prevLSector', document.getElementById('lSector')?.value || 'قطاع ERT (بالمايك)');
-      setText('prevLSerial', document.getElementById('lSerial')?.value || '----------------');
-      setText('prevLReason', document.getElementById('lReason')?.value || 'استقالة');
+      setText('prevLSector', document.getElementById('lSector')?.value || 'Access');
+      setText('prevLSerial', serialVal || '----------------');
+      setText('prevLSignSerial', serialVal || '................');
+      setText('prevLReason', reasonVal);
+      setText('prevLSignReason', reasonVal);
     };
 
     window.submitLoss = function(e) {
@@ -1457,26 +1822,25 @@
       showToast(`تم إرجاع ${rec.serial} إلى المتاح بنجاح`);
     };
 
-    // الطباعة والتصدير
     window.printInventoryReport = function() {
       const s = window.state;
       const totalAvail = s.available + s.accessDaily;
       const area = document.getElementById('printArea');
       area.innerHTML = `
-        <div class="text-center border-b-2 border-slate-900 pb-4 mb-6">
+        <div dir="rtl" class="text-center border-b-2 border-slate-900 pb-4 mb-6">
           <div class="inline-block bg-slate-100 rounded-xl px-6 py-2 text-xs font-bold mb-2">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
           <h1 class="text-2xl font-extrabold">التقرير الإحصائي لحالة السماعات اللاسلكية</h1>
           <p class="text-xs text-slate-500 mt-1">City Centre Almaza &amp; G4S | ${new Date().toLocaleDateString('ar-EG')}</p>
         </div>
-        <table class="w-full border-collapse border border-slate-400 text-sm">
+        <table dir="rtl" class="w-full border-collapse border border-slate-400 text-sm">
           <thead><tr class="bg-slate-900 text-white"><th class="p-3 border border-slate-400 text-right">البيان</th><th class="p-3 border border-slate-400 text-center w-28">العدد</th></tr></thead>
           <tbody>
-            <tr><td class="p-3 border border-slate-400 font-bold">إجمالي السماعات</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.total}</td></tr>
-            <tr><td class="p-3 border border-slate-400 font-bold">المتاح للتسليم</td><td class="p-3 border border-slate-400 text-center font-extrabold">${totalAvail}</td></tr>
-            <tr><td class="p-3 border border-slate-400 font-bold">قطاع الأكسس (بدون مايك)</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.accessNoMic}</td></tr>
-            <tr><td class="p-3 border border-slate-400 font-bold">قطاع ERT (بالمايك)</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.ertCount}</td></tr>
-            <tr><td class="p-3 border border-slate-400 font-bold">السماعات المعطلة</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.broken}</td></tr>
-            <tr><td class="p-3 border border-slate-400 font-bold">السماعات المفقودة</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.lost}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">إجمالي السماعات</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.total}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">المتاح للتسليم</td><td class="p-3 border border-slate-400 text-center font-extrabold">${totalAvail}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">قطاع الأكسس (بدون مايك)</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.accessNoMic}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">قطاع ERT (بالمايك)</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.ertCount}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">السماعات المعطلة</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.broken}</td></tr>
+            <tr><td class="p-3 border border-slate-400 font-bold text-right">السماعات المفقودة</td><td class="p-3 border border-slate-400 text-center font-extrabold">${s.lost}</td></tr>
           </tbody>
         </table>
       `;
@@ -1489,7 +1853,7 @@
       const area = document.getElementById('printArea');
       const paper = document.querySelector(`#tab-${type} .a4-paper`);
       if (!paper) return;
-      area.innerHTML = paper.innerHTML;
+      area.innerHTML = `<div dir="rtl">${paper.innerHTML}</div>`;
       area.classList.remove('hidden');
       window.print();
       setTimeout(() => area.classList.add('hidden'), 400);
@@ -1544,7 +1908,6 @@
       reader.readAsText(file);
     };
 
-    // واتساب والتقرير السريع
     function buildSummaryMessage() {
       const s = window.state;
       return `تقرير حالة السماعات اللاسلكية - City Centre Almaza & G4S\n` +
@@ -1579,7 +1942,6 @@
       document.getElementById('quickReportModal').classList.add('hidden');
     };
 
-    // دليل الاستخدام، الوضع الليلي، اللغة
     window.openInfoModal = function() {
       const t = I18N_UI[currentLang];
       setText('infoModalTitle', t.infoTitle);
@@ -1654,7 +2016,6 @@
       applyLanguage();
     };
 
-    // الصلاحيات والدخول
     window.openAuthModal = function() {
       document.getElementById('pinInput').value = '';
       document.getElementById('authModal').classList.remove('hidden');
@@ -1696,7 +2057,6 @@
       setText('authBtn', currentRole === 'admin' ? t.logoutAdmin : currentRole === 'supervisor' ? t.logoutSup : t.loginBtn);
     }
 
-    // تثبيت التطبيق PWA
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -1724,7 +2084,6 @@
       updateLossPreview();
     }
 
-    // التشغيل الأولي
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
