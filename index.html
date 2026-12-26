@@ -81,24 +81,36 @@
     }
     /* تنسيق الطباعة A4 */
     @media print {
-      body {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      html, body {
         background: #ffffff !important;
         color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      body * {
-        visibility: hidden;
-      }
-      #printArea, #printArea * {
-        visibility: visible;
+      body > :not(#printArea) {
+        display: none !important;
       }
       #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
         background: #ffffff !important;
         color: #0f172a !important;
-        padding: 20px;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      #printArea * {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
   </style>
