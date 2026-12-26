@@ -995,6 +995,190 @@
           </div>
         </div>
 
+        <!-- Search & Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4 text-xs">
+          <input id="rec-search" type="text" oninput="renderRecords()" placeholder="🔍 بحث بالاسم، الهوية، الهاتف، أو السيريال..." class="border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          <select id="rec-filter-sector" onchange="renderRecords()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">كل القطاعات</option>
+            <option value="الأكسس">قطاع الأكسس</option>
+            <option value="ERT">قطاع ERT</option>
+          </select>
+          <select id="rec-filter-shift" onchange="renderRecords()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">كل الورديات</option>
+            <option value="الصباحية">الوردية الصباحية</option>
+            <option value="المسائية">الوردية المسائية</option>
+            <option value="الليلية">الوردية الليلية</option>
+          </select>
+          <select id="rec-filter-status" onchange="renderRecords()" class="border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="">كل الحالات</option>
+            <option value="active">نشط بالعمل</option>
+            <option value="overdue">متأخر (مستقيل - لم يُسلّم)</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">الهوية</th>
+                <th class="p-2.5">الهاتف</th>
+                <th class="p-2.5">الوظيفة</th>
+                <th class="p-2.5">السيريال</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">السبب</th>
+                <th class="p-2.5">وردية العمل</th>
+                <th class="p-2.5">التاريخ</th>
+                <th class="p-2.5 text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Damages Log Table -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
+        <h2 class="font-black text-rose-900 text-base mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-file-circle-exclamation text-rose-600"></i>
+          سجل تقارير التلفيات (<span id="dmg-count">0</span>)
+        </h2>
+        <div class="overflow-x-auto rounded-xl border border-rose-200">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-rose-900 text-white">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">الهوية</th>
+                <th class="p-2.5">الوظيفة</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">السيريال</th>
+                <th class="p-2.5">وردية العمل</th>
+                <th class="p-2.5">التاريخ</th>
+                <th class="p-2.5 text-center">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="damages-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RETURNED ARCHIVE ==================== -->
+    <section id="tab-archive" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-emerald-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-box-archive text-emerald-600"></i>
+            أرشيف العهد المُرجَعة (<span id="archive-count">0</span>)
+          </h2>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-emerald-900 text-white">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">الاسم</th>
+                <th class="p-2.5">السيريال</th>
+                <th class="p-2.5">القطاع</th>
+                <th class="p-2.5">حالة الإرجاع</th>
+                <th class="p-2.5">تاريخ التسليم</th>
+                <th class="p-2.5">تاريخ الإرجاع</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: AUDIT LOG ==================== -->
+    <section id="tab-audit" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-indigo-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-indigo-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+            سجل الأحداث والتعديلات (Audit Log)
+          </h2>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-indigo-950 text-white">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">التاريخ والوقت</th>
+                <th class="p-2.5">المستخدم</th>
+                <th class="p-2.5">الحركة</th>
+                <th class="p-2.5">التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: WHATSAPP CONTACTS ==================== -->
+    <section id="tab-whatsapp" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-4">
+        <h2 class="font-black text-emerald-900 text-base flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>
+          جهات الاتصال الرسمية لإرسال تقارير الواتساب
+        </h2>
+        <div id="wa-contacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: SETTINGS & CLOUD ==================== -->
+    <section id="tab-settings" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Read-Only Balances Card -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-slate-700"></i>
+                أرصدة السماعات (للقراءة فقط — تحديث تلقائي 🔒)
+              </h2>
+              <p class="text-xs text-slate-500">الأرصدة محمية ويُحدّثها النظام ديناميكياً مع كل حركة تسليم أو تلف أو فقد أو إرجاع.</p>
+            </div>
+            <button onclick="exportSummaryPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i> تصدير PDF
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">إجمالي السماعات 🔒</label>
+              <input id="cfg-total" type="number" readonly class="w-full border border-slate-300 bg-slate-100 rounded-xl px-3 py-2 font-black cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-700 mb-1">المعطلة 🔒</label>
+              <input id="cfg-broken" type="number" readonly class="w-full border border-amber-300 bg-amber-50 rounded-xl px-3 py-2 font-black text-amber-800 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block font-bold text-rose-700 mb-1">المفقودة 🔒</label>
+              <input id="cfg-lost" type="number" readonly class="w-full border border-rose-300 bg-rose-50 rounded-xl px-3 py-2 font-black text-rose-800 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block font-bold text-emerald-700 mb-1">حد تنبيه انخفاض الرصيد</label>
+              <input id="cfg-low-threshold" type="number" min="0" class="w-full border border-emerald-300 rounded-xl px-3 py-2 font-bold" />
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2.5 px-4">البيان</th>
+                  <th class="py-2.5 px-3 text-center w-24">العدد</th>
+                  <th class="py-2.5 px-4 hidden sm:table-cell">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="settings-inventory-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Admin & Supervisor PIN Settings (Hidden from UI) -->
         <div class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
           <h2 class="font-black text-slate-900 text-base flex items-center gap-2">
