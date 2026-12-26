@@ -1579,6 +1579,13 @@
     const LANG_KEY = 'almaza_headsets_lang';
     window.currentLang = localStorage.getItem(LANG_KEY) || 'ar';
 
+    // جهات الاتصال الرسمية لإرسال تقارير الواتساب (عدّل الأرقام والأسماء حسب موقعك)
+    const OFFICIAL_CONTACTS = [
+      { role: 'مدير الموقع', name: 'أ. أحمد حسن', phone: '01000000001' },
+      { role: 'مسؤول المعدات الأمنية', name: 'أ. أبانوب إيليا', phone: '01000000002' },
+      { role: 'مشرف غرفة التحكم', name: 'غرفة التحكم - Almaza', phone: '01000000003' }
+    ];
+
     window.state = {
       total: 70,
       broken: 13,
@@ -3377,6 +3384,65 @@
           : '<i class="fa-solid fa-chart-column text-indigo-600"></i> التوزيع الإحصائي لحالة السماعات';
       }
 
+      // ترجمة بانر التقرير الشهري ومركز التقارير السريع
+      const monthlyBanner = document.getElementById('admin-monthly-banner');
+      if (monthlyBanner) {
+        const mbTitle = monthlyBanner.querySelector('h3');
+        if (mbTitle) mbTitle.textContent = isEn ? 'Monthly Headsets Status Report' : 'التقرير الشهري لحالة السماعات';
+        const mbBadge = monthlyBanner.querySelector('h3 + span');
+        if (mbBadge) mbBadge.textContent = isEn ? '1st of every month' : 'يوم (1) من كل شهر';
+        const mbDesc = monthlyBanner.querySelector('p');
+        if (mbDesc) {
+          mbDesc.textContent = isEn
+            ? 'Print-ready multi-sheet Excel report (Monthly Summary + Handover Log) — Submitted to Site Manager: Ahmed Hassan.'
+            : 'شيت Excel احترافي متعدد الأوراق جاهز للطباعة (الملخص الشهري + سجل التسليمات) — مقدم إلى السيد مدير الموقع : أحمد حسن.';
+        }
+        const mbBtnSpan = monthlyBanner.querySelector('button span');
+        if (mbBtnSpan) {
+          mbBtnSpan.textContent = isEn
+            ? 'Export Monthly Report (Pro Excel - Day 1)'
+            : 'تصدير التقرير الشهري (Excel احترافي - يوم 1)';
+        }
+      }
+
+      const quickCard = document.getElementById('admin-quick-reports-card');
+      if (quickCard) {
+        const qcTitle = quickCard.querySelector('h3');
+        if (qcTitle) {
+          qcTitle.innerHTML = isEn
+            ? '<i class="fa-solid fa-file-export text-blue-600"></i> Quick Reports Center'
+            : '<i class="fa-solid fa-file-export text-blue-600"></i> مركز التقارير السريع';
+        }
+        const qcBtns = quickCard.querySelectorAll('button');
+        if (qcBtns[0]) qcBtns[0].innerHTML = isEn ? '<i class="fa-solid fa-file-excel"></i> Monthly Excel Report (Day 1)' : '<i class="fa-solid fa-file-excel"></i> تقرير شهري Excel (يوم 1)';
+        if (qcBtns[1]) qcBtns[1].innerHTML = isEn ? '<i class="fa-solid fa-file-pdf"></i> Statistical PDF Report' : '<i class="fa-solid fa-file-pdf"></i> تقرير إحصائي PDF';
+        if (qcBtns[2]) qcBtns[2].innerHTML = isEn ? '<i class="fa-solid fa-file-signature text-emerald-400"></i> New Handover Declaration' : '<i class="fa-solid fa-file-signature text-emerald-400"></i> إقرار تسليم سماعة جديد';
+        if (qcBtns[3]) qcBtns[3].innerHTML = isEn ? '<i class="fa-solid fa-file-circle-exclamation"></i> Create Damage Report' : '<i class="fa-solid fa-file-circle-exclamation"></i> إنشاء تقرير تلفيات';
+        if (qcBtns[4]) qcBtns[4].innerHTML = isEn ? '<i class="fa-solid fa-magnifying-glass-minus"></i> Create Loss Report' : '<i class="fa-solid fa-magnifying-glass-minus"></i> إنشاء تقرير فقد';
+        const lastUpdLabel = quickCard.querySelector('.border-t span:first-child');
+        if (lastUpdLabel) lastUpdLabel.textContent = isEn ? 'Last updated:' : 'آخر تحديث:';
+      }
+
+      // ترجمة رأس جدول الإعدادات
+      const settingsTable = document.getElementById('settings-inventory-tbody')?.closest('table');
+      if (settingsTable) {
+        settingsTable.classList.toggle('text-left', isEn);
+        settingsTable.classList.toggle('text-right', !isEn);
+        const sThs = settingsTable.querySelectorAll('thead th');
+        if (sThs[0]) sThs[0].textContent = isEn ? 'Item' : 'البيان';
+        if (sThs[1]) sThs[1].textContent = isEn ? 'Count' : 'العدد';
+        if (sThs[2]) sThs[2].textContent = isEn ? 'Notes' : 'ملاحظات';
+      }
+
+      // ضبط اتجاه جميع التبويبات تلقائياً (RTL للعربية و LTR للإنجليزية)
+      ['tab-handover', 'tab-damage', 'tab-loss', 'tab-records', 'tab-archive', 'tab-audit', 'tab-whatsapp', 'tab-settings'].forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec) sec.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+      });
+
+      // ترجمة شاملة لكل التبويبات والنوافذ المنبثقة
+      translateAllTabsAndModals(isEn);
+
       // الفوتر
       const footerSpan = document.querySelector('footer span');
       if (footerSpan) {
@@ -3395,6 +3461,173 @@
 
       // إعادة رسم لوحة الإحصائيات والرسوم البيانية باللغة الجديدة
       if (typeof updateDashboard === 'function') updateDashboard();
+      if (typeof renderRecords === 'function' && window.userRole) renderRecords();
+      if (typeof renderArchive === 'function' && window.userRole) renderArchive();
+      if (typeof renderAuditLog === 'function' && window.isAdmin) renderAuditLog();
+      if (typeof renderWhatsAppContacts === 'function' && window.isAdmin) renderWhatsAppContacts();
+      if (typeof renderSupplyHistory === 'function' && window.isAdmin) renderSupplyHistory();
+    }
+
+    // ترجمة كاملة لجميع التبويبات (تسليم، تلفيات، فقد، سجلات، أرشيف، سجل أحداث، واتساب، إعدادات) والنوافذ
+    function translateAllTabsAndModals(isEn) {
+      const setHtml = (sel, ar, en) => {
+        const el = document.querySelector(sel);
+        if (el) el.innerHTML = isEn ? en : ar;
+      };
+      const setText = (sel, ar, en) => {
+        const el = document.querySelector(sel);
+        if (el) el.textContent = isEn ? en : ar;
+      };
+      const setPlaceholder = (id, ar, en) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = isEn ? en : ar;
+      };
+      const setLabel = (forId, ar, en) => {
+        const el = document.getElementById(forId);
+        if (!el) return;
+        const lbl = el.parentElement?.querySelector('label');
+        if (lbl) lbl.innerHTML = isEn ? en : ar;
+      };
+      const setTableHeaders = (selector, arHeaders, enHeaders) => {
+        const tbl = document.querySelector(selector);
+        if (!tbl) return;
+        tbl.classList.toggle('text-left', isEn);
+        tbl.classList.toggle('text-right', !isEn);
+        const list = isEn ? enHeaders : arHeaders;
+        tbl.querySelectorAll('thead th').forEach((th, i) => {
+          if (list[i] !== undefined) th.textContent = list[i];
+        });
+      };
+
+      // ---- 1) تبويب إقرار تسليم سماعة ----
+      setHtml('#tab-handover h2', '<i class="fa-solid fa-file-signature text-emerald-600"></i> إقرار تسليم سماعة', '<i class="fa-solid fa-file-signature text-emerald-600"></i> Headset Handover Declaration');
+      setText('#tab-handover span.bg-emerald-50', 'معتمد إدارياً', 'Officially Approved');
+      setLabel('dec-name', '1. اسم الفرد ثلاثي <span class="text-rose-500">*</span>', '1. Full Name <span class="text-rose-500">*</span>');
+      setLabel('dec-id', '2. رقم بطاقة الهوية <span class="text-rose-500">*</span>', '2. National ID <span class="text-rose-500">*</span>');
+      setLabel('dec-phone', '3. رقم الهاتف <span class="text-rose-500">*</span>', '3. Phone Number <span class="text-rose-500">*</span>');
+      setLabel('dec-job', '4. الوظيفة <span class="text-rose-500">*</span>', '4. Job Title <span class="text-rose-500">*</span>');
+      setLabel('dec-serial', 'الرقم التسلسلي', 'Serial Number');
+      setLabel('dec-sector', '5. القطاع / نوع السماعة', '5. Sector / Headset Type');
+      setLabel('dec-reason', '6. سبب استلام السماعة', '6. Handover Reason');
+      setLabel('dec-hire-date', 'تاريخ التعيين', 'Hire Date');
+      setLabel('dec-emp-shift', '7. وردية عمل الموظف', '7. Employee Shift');
+      setPlaceholder('dec-name', 'مثال: أحمد محمد علي', 'e.g. Ahmed Mohamed Ali');
+      setPlaceholder('dec-id', '14 رقم', '14 digits');
+      setPlaceholder('dec-job', 'مثال: فرد أمن / مشرف', 'e.g. Security Guard / Supervisor');
+
+      setHtml('#tab-handover button[onclick="applyAIScanToID()"]', '<i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> تحسين وضوح صورة البطاقة (AI Scan)', '<i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Enhance ID Photo (AI Scan)');
+      setHtml('#tab-handover button[onclick="saveDeclaration()"]', '<i class="fa-solid fa-floppy-disk"></i> حفظ إقرار التسليم في السجل', '<i class="fa-solid fa-floppy-disk"></i> Save Handover Declaration');
+      setHtml('#tab-handover button[onclick*="printable-declaration\')"]', '<i class="fa-solid fa-print"></i> طباعة فورية A4', '<i class="fa-solid fa-print"></i> Print A4');
+      setHtml('#tab-handover button[onclick*="downloadPDF(\'printable-declaration\'"]', '<i class="fa-solid fa-file-pdf"></i> تحميل PDF', '<i class="fa-solid fa-file-pdf"></i> Download PDF');
+      setHtml('#tab-handover button[onclick="downloadWord(\'handover\')"]', '<i class="fa-solid fa-file-word"></i> تحميل Word (.doc)', '<i class="fa-solid fa-file-word"></i> Download Word (.doc)');
+
+      // ---- 2) تبويب تقرير التلفيات ----
+      setHtml('#tab-damage h2', '<i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> تقرير تلفيات سماعة', '<i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> Headset Damage Report');
+      setText('#tab-damage span.bg-rose-50', 'معتمد إدارياً', 'Officially Approved');
+      setLabel('dmg-name', '1. اسم الفرد ثلاثي <span class="text-rose-500">*</span>', '1. Full Name <span class="text-rose-500">*</span>');
+      setLabel('dmg-id', '2. رقم بطاقة الهوية <span class="text-rose-500">*</span>', '2. National ID <span class="text-rose-500">*</span>');
+      setLabel('dmg-phone', '3. رقم الهاتف <span class="text-rose-500">*</span>', '3. Phone Number <span class="text-rose-500">*</span>');
+      setLabel('dmg-job', '4. الوظيفة <span class="text-rose-500">*</span>', '4. Job Title <span class="text-rose-500">*</span>');
+      setLabel('dmg-sector', '5. القطاع / نوع السماعة', '5. Sector / Headset Type');
+      setLabel('dmg-serial', '6. الرقم التسلسلي', '6. Serial Number');
+      setLabel('dmg-emp-shift', '7. وردية عمل الموظف', '7. Employee Shift');
+      setPlaceholder('dmg-name', 'مثال: أحمد محمد علي', 'e.g. Ahmed Mohamed Ali');
+      setPlaceholder('dmg-id', '14 رقم', '14 digits');
+      setPlaceholder('dmg-job', 'مثال: فرد أمن', 'e.g. Security Guard');
+      setPlaceholder('dmg-serial', 'مثال: HS-12', 'e.g. HS-12');
+      setHtml('#tab-damage button[onclick="saveDamageReport()"]', '<i class="fa-solid fa-floppy-disk"></i> حفظ تقرير التلفيات في السجل', '<i class="fa-solid fa-floppy-disk"></i> Save Damage Report');
+      setHtml('#tab-damage button[onclick*="printable-damage\')"]', '<i class="fa-solid fa-print"></i> طباعة فورية A4', '<i class="fa-solid fa-print"></i> Print A4');
+      setHtml('#tab-damage button[onclick*="downloadPDF(\'printable-damage\'"]', '<i class="fa-solid fa-file-pdf"></i> تحميل PDF', '<i class="fa-solid fa-file-pdf"></i> Download PDF');
+      setHtml('#tab-damage button[onclick="downloadWord(\'damage\')"]', '<i class="fa-solid fa-file-word"></i> تحميل Word (.doc)', '<i class="fa-solid fa-file-word"></i> Download Word (.doc)');
+
+      // ---- 3) تبويب تقرير الفقد ----
+      setHtml('#tab-loss h2', '<i class="fa-solid fa-magnifying-glass-minus text-purple-600"></i> تقرير فقد (إقرار فقدان سماعة)', '<i class="fa-solid fa-magnifying-glass-minus text-purple-600"></i> Loss Report (Declaration)');
+      setText('#tab-loss span.bg-purple-50', 'معتمد إدارياً', 'Officially Approved');
+      setLabel('loss-name', '1. اسم الفرد ثلاثي <span class="text-rose-500">*</span>', '1. Full Name <span class="text-rose-500">*</span>');
+      setLabel('loss-id', '2. رقم بطاقة الهوية <span class="text-rose-500">*</span>', '2. National ID <span class="text-rose-500">*</span>');
+      setLabel('loss-phone', '3. رقم الهاتف <span class="text-rose-500">*</span>', '3. Phone Number <span class="text-rose-500">*</span>');
+      setLabel('loss-job', '4. الوظيفة <span class="text-rose-500">*</span>', '4. Job Title <span class="text-rose-500">*</span>');
+      setLabel('loss-serial', '5. رقم السماعة التسلسلي <span class="text-rose-500">*</span>', '5. Serial Number <span class="text-rose-500">*</span>');
+      setLabel('loss-reason', '6. سبب الفقدان <span class="text-rose-500">*</span>', '6. Loss Reason <span class="text-rose-500">*</span>');
+      setPlaceholder('loss-name', 'مثال: أحمد محمد علي', 'e.g. Ahmed Mohamed Ali');
+      setPlaceholder('loss-id', '14 رقم', '14 digits');
+      setPlaceholder('loss-serial', 'مثال: HS-30', 'e.g. HS-30');
+      setHtml('#tab-loss button[onclick="saveLossReport()"]', '<i class="fa-solid fa-floppy-disk"></i> حفظ تقرير الفقد في السجل', '<i class="fa-solid fa-floppy-disk"></i> Save Loss Report');
+      setHtml('#tab-loss button[onclick*="printable-loss\')"]', '<i class="fa-solid fa-print"></i> طباعة فورية A4', '<i class="fa-solid fa-print"></i> Print A4');
+      setHtml('#tab-loss button[onclick*="downloadPDF(\'printable-loss\'"]', '<i class="fa-solid fa-file-pdf"></i> تحميل PDF', '<i class="fa-solid fa-file-pdf"></i> Download PDF');
+      setHtml('#tab-loss button[onclick="downloadWord(\'loss\')"]', '<i class="fa-solid fa-file-word"></i> تحميل Word (.doc)', '<i class="fa-solid fa-file-word"></i> Download Word (.doc)');
+
+      // ---- 4) تبويب السجلات ----
+      setHtml('#btn-renumber-all', '<i class="fa-solid fa-arrow-down-1-9"></i> ترقيم الكل (HS-01 ←)', '<i class="fa-solid fa-arrow-down-1-9"></i> Renumber All (HS-01 →)');
+      setHtml('#tab-records button[onclick="exportMonthlyExcel()"]', '<i class="fa-solid fa-file-excel"></i> تصدير Excel احترافي', '<i class="fa-solid fa-file-excel"></i> Export Pro Excel');
+      setPlaceholder('rec-search', '🔍 بحث بالاسم، الهوية، الهاتف، أو السيريال...', '🔍 Search by name, ID, phone, or serial...');
+      setTableHeaders('#records-tbody'.replace('#records-tbody', '#tab-records .border-slate-200 table'),
+        ['#', 'الاسم', 'الهوية', 'الهاتف', 'الوظيفة', 'السيريال', 'القطاع', 'السبب', 'وردية العمل', 'التاريخ', 'إجراء'],
+        ['#', 'Name', 'National ID', 'Phone', 'Job', 'Serial', 'Sector', 'Reason', 'Shift', 'Date', 'Action']
+      );
+      setTableHeaders('#tab-records .border-rose-200 table',
+        ['#', 'الاسم', 'الهوية', 'الوظيفة', 'القطاع', 'السيريال', 'وردية العمل', 'التاريخ', 'حذف'],
+        ['#', 'Name', 'National ID', 'Job', 'Sector', 'Serial', 'Shift', 'Date', 'Delete']
+      );
+
+      const recTitle = document.querySelector('#tab-records h2');
+      if (recTitle) {
+        const cnt = document.getElementById('rec-count')?.textContent || '0';
+        recTitle.innerHTML = isEn
+          ? `<i class="fa-solid fa-list-check text-blue-600"></i> Handover Records (<span id="rec-count">${cnt}</span>)`
+          : `<i class="fa-solid fa-list-check text-blue-600"></i> سجل الإقرارات والتسليمات (<span id="rec-count">${cnt}</span>)`;
+      }
+      const dmgSecTitle = document.querySelectorAll('#tab-records h2')[1];
+      if (dmgSecTitle) {
+        const dCnt = document.getElementById('dmg-count')?.textContent || '0';
+        dmgSecTitle.innerHTML = isEn
+          ? `<i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> Damage Reports Log (<span id="dmg-count">${dCnt}</span>)`
+          : `<i class="fa-solid fa-file-circle-exclamation text-rose-600"></i> سجل تقارير التلفيات (<span id="dmg-count">${dCnt}</span>)`;
+      }
+
+      // ---- 5) تبويب أرشيف المُرجَعات ----
+      const archTitle = document.querySelector('#tab-archive h2');
+      if (archTitle) {
+        const aCnt = document.getElementById('archive-count')?.textContent || '0';
+        archTitle.innerHTML = isEn
+          ? `<i class="fa-solid fa-box-archive text-emerald-600"></i> Returned Custody Archive (<span id="archive-count">${aCnt}</span>)`
+          : `<i class="fa-solid fa-box-archive text-emerald-600"></i> أرشيف العهد المُرجَعة (<span id="archive-count">${aCnt}</span>)`;
+      }
+      setTableHeaders('#tab-archive table',
+        ['#', 'الاسم', 'السيريال', 'القطاع', 'حالة الإرجاع', 'تاريخ التسليم', 'تاريخ الإرجاع'],
+        ['#', 'Name', 'Serial', 'Sector', 'Return Status', 'Handover Date', 'Return Date']
+      );
+
+      // ---- 6) تبويب سجل الأحداث ----
+      setHtml('#tab-audit h2', '<i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> سجل الأحداث والتعديلات (Audit Log)', '<i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Events & Changes Audit Log');
+      setTableHeaders('#tab-audit table',
+        ['#', 'التاريخ والوقت', 'المستخدم', 'الحركة', 'التفاصيل'],
+        ['#', 'Date & Time', 'User', 'Action', 'Details']
+      );
+
+      // ---- 7) تبويب جهات الواتساب ----
+      setHtml('#tab-whatsapp h2', '<i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> جهات الاتصال الرسمية لإرسال تقارير الواتساب', '<i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> Official WhatsApp Contacts for Reports');
+
+      // ---- 8) تبويب الإعدادات والتوريد والنسخ الاحتياطي ----
+      setHtml('#tab-settings .border-emerald-200 h2', '<i class="fa-solid fa-boxes-stacked text-emerald-600"></i> إدارة التوريد والشراء الجديد (إضافة دفعة سماعات)', '<i class="fa-solid fa-boxes-stacked text-emerald-600"></i> New Supply & Purchase Intake');
+      setLabel('supply-qty', 'الكمية المُضافة <span class="text-rose-500">*</span>', 'Added Quantity <span class="text-rose-500">*</span>');
+      setLabel('supply-type', 'نوع السماعات', 'Headset Type');
+      setLabel('supply-ref', 'رقم الفاتورة / أمر التوريد', 'Invoice / PO Number');
+      setLabel('supply-date', 'تاريخ التوريد', 'Supply Date');
+      setLabel('supply-notes', 'ملاحظات الدفعة', 'Batch Notes');
+      setHtml('#tab-settings button[onclick="addNewHeadsetsSupply()"]', '<i class="fa-solid fa-plus-circle"></i> اعتماد وإضافة دفعة التوريد', '<i class="fa-solid fa-plus-circle"></i> Approve & Add Supply Batch');
+      setTableHeaders('#tab-settings .border-emerald-200 table',
+        ['#', 'التاريخ', 'رقم أمر التوريد', 'الكمية', 'النوع', 'النطاق التسلسلي', 'ملاحظات'],
+        ['#', 'Date', 'PO Number', 'Qty', 'Type', 'Serial Range', 'Notes']
+      );
+
+      // ---- 9) النوافذ المنبثقة (تسجيل الدخول، الواتساب، تعديل السجل) ----
+      setHtml('#admin-modal h3', '<i class="fa-solid fa-user-shield text-amber-500"></i> تسجيل دخول النظام', '<i class="fa-solid fa-user-shield text-amber-500"></i> System Login');
+      setHtml('#admin-modal button[onclick="verifyAdminLogin()"]', 'دخول', 'Login');
+      setHtml('#wa-modal h3', '<i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> إرسال التقرير السريع', '<i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> Send Quick Report');
+      setHtml('#edit-record-modal h3', '<i class="fa-solid fa-pen-to-square text-blue-600"></i> تعديل بيانات السجل', '<i class="fa-solid fa-pen-to-square text-blue-600"></i> Edit Record');
+      setHtml('#edit-record-modal button[onclick="saveEditedRecord()"]', '<i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات', '<i class="fa-solid fa-floppy-disk"></i> Save Changes');
+      setHtml('#edit-record-modal button[onclick="closeEditRecordModal()"]', 'إلغاء', 'Cancel');
     }
 
     function toggleLanguage() {
