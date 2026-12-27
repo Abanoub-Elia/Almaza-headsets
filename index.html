@@ -823,10 +823,10 @@
       total: 70,
       contractMin: 65,
       accessDaily: 11,
-      available: 11,
+      available: 12,
       accessNoMic: 3,
       ertCount: 22,
-      broken: 13,
+      broken: 15,
       lost: 7,
       lowStockThreshold: 20,
       role: 'viewer',
@@ -951,6 +951,12 @@
         const parsed = JSON.parse(raw);
         const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
         merged.serialOverrides = Object.assign({}, DEFAULT_STATE.serialOverrides, parsed.serialOverrides || {});
+        // تصحيح القيمة القديمة (13) المحفوظة مسبقاً إلى 15 مع الحفاظ على التوازن
+        if (merged.broken === 13 && merged.total === 70 && merged.lost === 7 && merged.ertCount === 22 && merged.accessNoMic === 3) {
+          merged.broken = 15;
+          merged.available = Math.max(0, (Number(merged.available) || 0) + 1);
+          localStorage.setItem(STATE_KEY, JSON.stringify(merged));
+        }
         return merged;
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
