@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body {
       font-family: 'Cairo', sans-serif;
@@ -1887,24 +1888,109 @@
 
     window.exportMonthlyCSV = function() {
       const s = window.state;
-      const lines = [
-        '\uFEFFالبيان,العدد',
-        `إجمالي السماعات,${s.total}`,
-        `المتاح للتسليم,${s.available + s.accessDaily}`,
-        `قطاع الأكسس,${s.accessNoMic}`,
-        `قطاع ERT,${s.ertCount}`,
-        `السماعات المعطلة,${s.broken}`,
-        `السماعات المفقودة,${s.lost}`,
-        '',
-        'السيريال,الاسم,القطاع,الوردية,التاريخ',
-        ...(s.records || []).map(r => `${r.serial},"${r.name}","${r.sector}","${r.shift || ''}",${r.date || ''}`)
+      const totalAvail = (s.available || 0) + (s.accessDaily || 0);
+      const records = s.records || [];
+      const archive = s.returnedArchive || [];
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // إذا لم تتوفر مكتبة XLSX لأي سبب، نرجع لتصدير CSV كخطة بديلة
+      if (typeof XLSX === 'undefined') {
+        const lines = [
+          '\uFEFFالبيان,العدد',
+          `إجمالي السماعات,${s.total}`,
+          `المتاح للتسليم,${totalAvail}`,
+          `قطاع الأكسس,${s.accessNoMic}`,
+          `قطاع ERT,${s.ertCount}`,
+          `السماعات المعطلة,${s.broken}`,
+          `السماعات المفقودة,${s.lost}`,
+          '',
+          'السيريال,الاسم,القطاع,الوردية,التاريخ',
+          ...records.map(r => `${r.serial},"${r.name}","${r.sector}","${r.shift || ''}",${r.date || ''}`)
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Almaza_Headsets_${todayStr}.csv`;
+        a.click();
+        showToast('تم تصدير ملف CSV (الوضع البديل)');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      // 1) ورقة الملخص الإحصائي (مع دوال Excel حقيقية)
+      const summaryData = [
+        ['تقرير حالة السماعات اللاسلكية - City Centre Almaza & G4S', '', '', ''],
+        [`تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}`, 'مقدم إلى: السيد مدير الموقع / أحمد حسن', '', ''],
+        ['', '', '', ''],
+        ['البيان', 'العدد', 'النسبة من الإجمالي', 'ملاحظات التشغيل'],
+        ['المتاح للتسليم', totalAvail, { f: 'B5/B10', z: '0.0%' }, `${s.available} بالمخزن + ${s.accessDaily} خدمات الأكسس اليومية`],
+        ['قطاع الأكسس (بدون مايك)', s.accessNoMic, { f: 'B6/B10', z: '0.0%' }, 'عهدة مسلّمة لأفراد قطاع الأكسس'],
+        ['قطاع ERT (بالمايك)', s.ertCount, { f: 'B7/B10', z: '0.0%' }, 'عهدة دائمة مسلّمة لأفراد فرق ERT'],
+        ['السماعات المعطلة', s.broken, { f: 'B8/B10', z: '0.0%' }, 'خارج الخدمة / صيانة'],
+        ['السماعات المفقودة', s.lost, { f: 'B9/B10', z: '0.0%' }, 'مبلّغ عنها أو لم تُسلّم عند المغادرة'],
+        ['الإجمالي المحسوب (SUM)', { f: 'SUM(B5:B9)' }, { f: 'SUM(C5:C9)', z: '0.0%' }, `إجمالي العهدة المسجلة بالنظام: ${s.total} سماعة`],
+        ['', '', '', ''],
+        ['مقارنة التعاقد', 'الحد الأدنى', 'الإجمالي الفعلي', 'الفرق (فائض / عجز)'],
+        ['حالة العهدة', s.contractMin || 65, s.total, { f: 'C13-B13' }]
       ];
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Almaza_Headsets_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      showToast('تم تصدير ملف Excel بنجاح');
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+      wsSummary['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 20 }, { wch: 44 }];
+      wsSummary['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
+        { s: { r: 1, c: 1 }, e: { r: 1, c: 3 } }
+      ];
+      wsSummary['!views'] = [{ RTL: true }];
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'الملخص الإحصائي');
+
+      // 2) ورقة سجل التسليمات والعهد الحالية
+      const recordsData = [
+        ['م', 'السيريال', 'الاسم', 'القطاع', 'الوردية', 'التاريخ'],
+        ...records.map((r, i) => [
+          i + 1,
+          r.serial || '',
+          r.name || '',
+          r.sector || '',
+          r.shift || '-',
+          r.date || '-'
+        ]),
+        ['', 'إجمالي السجلات (COUNTA)', { f: `COUNTA(B2:B${records.length + 1})` }, '', '', '']
+      ];
+      const wsRecords = XLSX.utils.aoa_to_sheet(recordsData);
+      wsRecords['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 26 }, { wch: 28 }, { wch: 16 }];
+      wsRecords['!autofilter'] = { ref: `A1:F${records.length + 1}` };
+      wsRecords['!views'] = [{ RTL: true }];
+      XLSX.utils.book_append_sheet(wb, wsRecords, 'سجل التسليمات');
+
+      // 3) ورقة أرشيف المُرجَعات والمفقودات
+      const lostSerials = new Set(['HS-03', 'HS-05', 'HS-08', 'HS-19', 'HS-30', 'HS-31', 'HS-24']);
+      const archiveData = [
+        ['م', 'السيريال', 'الاسم / التفاصيل', 'القطاع', 'الحالة', 'تاريخ التسليم', 'تاريخ الإرجاع / البلاغ'],
+        ...archive.map((a, i) => {
+          let status = a.status || a.type;
+          if (!status || status === 'undefined') {
+            status = lostSerials.has(a.serial) ? 'مفقودة' : 'سليمة';
+          }
+          return [
+            i + 1,
+            a.serial || '',
+            a.name || a.detail || '-',
+            a.sector || '-',
+            status,
+            a.handoverDate || a.date || '-',
+            a.returnDate || a.date || '-'
+          ];
+        }),
+        ['', 'إجمالي الأرشيف', { f: `COUNTA(B2:B${archive.length + 1})` }, '', '', '', '']
+      ];
+      const wsArchive = XLSX.utils.aoa_to_sheet(archiveData);
+      wsArchive['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 26 }, { wch: 14 }, { wch: 16 }, { wch: 20 }];
+      wsArchive['!autofilter'] = { ref: `A1:G${archive.length + 1}` };
+      wsArchive['!views'] = [{ RTL: true }];
+      XLSX.utils.book_append_sheet(wb, wsArchive, 'أرشيف المُرجَعات');
+
+      XLSX.writeFile(wb, `Almaza_Headsets_${todayStr}.xlsx`);
+      showToast('تم تصدير ملف Excel الاحترافي (.xlsx) بنجاح');
     };
 
     window.exportJSONBackup = function() {
