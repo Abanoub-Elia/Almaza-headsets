@@ -403,10 +403,6 @@
             <input type="text" id="delReason" class="field-input" placeholder="تعيين جديد / استبدال عهدة" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم السماعة / السيريال *</label>
-            <input type="text" id="delSerial" required class="field-input" placeholder="مثال: HS-25" />
-          </div>
-          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">القطاع *</label>
             <select id="delSector" required class="field-input">
               <option value="ERT">قطاع ERT (بالمايك)</option>
@@ -430,6 +426,9 @@
             <input type="tel" id="delPhone" class="field-input" placeholder="01xxxxxxxxx" />
           </div>
           <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات</label>
+            <input type="text" id="delNotes" class="field-input" placeholder="اختياري" />
+          </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
               ✅ حفظ الإقرار وخصم السماعة من المخزن تلقائياً
@@ -465,6 +464,9 @@
             <input type="text" id="dmgPerson" class="field-input" placeholder="اختياري" />
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">سبب / وصف التلف *</label>
+            <input type="text" id="dmgReason" required class="field-input" placeholder="مثال: قطع في سلك المايك أو السماعة" />
+          </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm transition">
               ⚠️ تسجيل التلف وإضافته للمعطلة تلقائياً
@@ -500,6 +502,9 @@
             <input type="text" id="lossPerson" required class="field-input" placeholder="اسم الموظف" />
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">سبب الفقدان *</label>
+            <input type="text" id="lossReason" required class="field-input" placeholder="مثال: استقالة دون تسليم العهدة" />
+          </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition">
               🔍 تسجيل الفقد وإضافته للمفقودة تلقائياً
@@ -516,8 +521,24 @@
     <section id="tab-records" class="tab-panel hidden">
       <div class="surface-card overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📋 سجل العهد المسلّمة حالياً</h2>
-          <input type="text" id="searchRecords" oninput="renderRecords()" placeholder="🔍 بحث بالاسم أو السيريال..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-64 outline-none focus:border-sky-500" />
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📋 سجل العهد المسلّمة حالياً</h2>
+            <p class="text-xs text-slate-500 mt-0.5">يمكنك البحث، الفلترة حسب القطاع والوردية، أو تعديل بيانات السجل مباشرة.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="filterRecordSector" onchange="renderRecords()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-sky-500">
+              <option value="all">كل القطاعات</option>
+              <option value="ERT">قطاع ERT</option>
+              <option value="الأكسس">قطاع الأكسس</option>
+            </select>
+            <select id="filterRecordShift" onchange="renderRecords()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-sky-500">
+              <option value="all">كل الورديات</option>
+              <option value="الصباحية">الصباحية</option>
+              <option value="المسائية">المسائية</option>
+              <option value="الليلية">الليلية</option>
+            </select>
+            <input type="text" id="searchRecords" oninput="renderRecords()" placeholder="🔍 بحث بالاسم أو السيريال..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-56 outline-none focus:border-sky-500" />
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-sm min-w-[680px]">
@@ -537,6 +558,66 @@
         </div>
       </div>
     </section>
+
+    <!-- ====== نافذة تعديل سجل عهدة ====== -->
+    <div id="editRecordModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-slate-900">✏️ تعديل بيانات العهدة</h3>
+          <button type="button" onclick="closeEditRecordModal()" class="text-slate-400 hover:text-slate-700 font-bold text-2xl leading-none">×</button>
+        </div>
+        <form id="editRecordForm" onsubmit="saveEditedRecord(event)" class="space-y-3">
+          <input type="hidden" id="erId" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستلم *</label>
+            <input id="erName" type="text" required class="field-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">السيريال *</label>
+            <input id="erSerial" type="text" required class="field-input font-mono" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">القطاع</label>
+              <select id="erSector" class="field-input">
+                <option value="ERT">ERT</option>
+                <option value="الأكسس">الأكسس</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الوردية</label>
+              <select id="erShift" class="field-input">
+                <option value="الصباحية">الصباحية</option>
+                <option value="المسائية">المسائية</option>
+                <option value="الليلية">الليلية</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition">حفظ التعديلات</button>
+            <button type="button" onclick="closeEditRecordModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ====== بطاقة إجراءات سريعة عند الضغط على سماعة في الخريطة ====== -->
+    <div id="serialActionModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 id="samSerialTitle" class="text-lg font-extrabold text-slate-900">HS-1</h3>
+            <p id="samStatusSub" class="text-xs font-bold text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeSerialActionModal()" class="text-slate-400 hover:text-slate-700 font-bold text-2xl leading-none">×</button>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3.5 text-xs space-y-1.5 border border-slate-200/80">
+          <div><span class="font-bold text-slate-500">المستلم / البيان:</span> <span id="samHolderText" class="font-extrabold text-slate-900"></span></div>
+          <div id="samExtraInfo" class="text-slate-600"></div>
+        </div>
+        <div id="samActionButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+      </div>
+    </div>
 
     <!-- 6) أرشيف المُرجَعات -->
     <section id="tab-archive" class="tab-panel hidden">
@@ -1047,9 +1128,11 @@
         }
         badge.textContent = text;
       }
-      if (loginStatus) loginStatus.textContent = mode === 'connected' ? 'Firestore Connected' : 'Local-First';
+      if (loginStatus) {
+        loginStatus.textContent = mode === 'connected' ? 'Firestore Sync' : 'Local-First';
+      }
       if (reportLabel) {
-        reportLabel.textContent = mode === 'connected' ? '☁️ مزامنة سحابية نشطة' : '🔒 حفظ محلي تلقائي';
+        reportLabel.textContent = mode === 'connected' ? '☁️ متزامن سحابياً' : '🔒 تلقائي بالكامل';
       }
     }
 
@@ -1066,6 +1149,12 @@
 
       if (!cfg || !cfg.apiKey || !cfg.projectId) {
         setCloudStatusBadge('local', '💾 حفظ محلي (أدخل Firebase)');
+        return;
+      }
+
+      // Preview / sandbox fallback when running inside restricted preview origins without Firestore rules
+      if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
+        setCloudStatusBadge('local', '💾 وضع المعاينة (حفظ محلي نشط)');
         return;
       }
 
@@ -1844,6 +1933,9 @@
       document.getElementById('setBroken').value = s.broken;
       document.getElementById('setLost').value = s.lost;
 
+      const accountedSum = totalAvailable + s.accessNoMic + s.ertCount + s.broken + s.lost;
+      const balanceDiff = s.total - accountedSum;
+
       const alertBox = document.getElementById('lowStockAlert');
       if (totalAvailable < s.lowStockThreshold) {
         alertBox.classList.remove('hidden');
@@ -1859,7 +1951,13 @@
         { label: 'قطاع الأكسس (بدون مايك)', count: s.accessNoMic, note: 'مسلّمة لأفراد القطاع', cls: 'bg-blue-50 text-blue-800 font-bold' },
         { label: 'قطاع ERT (بالمايك)', count: s.ertCount, note: 'عهدة دائمة مسلّمة للأفراد', cls: 'bg-indigo-50 text-indigo-800 font-bold' },
         { label: 'السماعات المعطلة', count: s.broken, note: 'خارج الخدمة / صيانة', cls: 'bg-amber-50 text-amber-800 font-bold' },
-        { label: 'السماعات المفقودة', count: s.lost, note: 'لم تُسلّم عند مغادرة الموظف', cls: 'bg-rose-50 text-rose-800 font-bold' }
+        { label: 'السماعات المفقودة', count: s.lost, note: 'لم تُسلّم عند مغادرة الموظف', cls: 'bg-rose-50 text-rose-800 font-bold' },
+        {
+          label: 'فحص توازن الجرد',
+          count: `${accountedSum}/${s.total}`,
+          note: balanceDiff === 0 ? '✓ الجرد متوازن بالكامل بدون فروق' : `⚠️ يوجد فرق قدره (${balanceDiff}) يحتاج مراجعة`,
+          cls: balanceDiff === 0 ? 'bg-slate-50 text-emerald-700 font-bold' : 'bg-rose-50 text-rose-700 font-bold'
+        }
       ];
 
       document.getElementById('dashboardInventoryRows').innerHTML = rows.map(r => `
@@ -1992,9 +2090,104 @@
     function inspectSerialItem(serial) {
       const item = buildSerialInventoryList().find(x => x.serial === serial);
       if (!item) return;
-      if (item.category === 'broken') openOfficialFormPreview('damage', { serial });
-      else if (item.category === 'lost') openOfficialFormPreview('loss', { serial });
-      else openOfficialFormPreview('delivery', { serial });
+
+      const rec = (window.state.records || []).find(r => String(r.serial || '').toUpperCase() === String(serial).toUpperCase());
+      document.getElementById('samSerialTitle').textContent = `سماعة ${item.serial}`;
+      document.getElementById('samStatusSub').textContent = `الحالة الحالية: ${item.statusText}`;
+      document.getElementById('samHolderText').textContent = item.holderText || '—';
+      document.getElementById('samExtraInfo').textContent = rec
+        ? `القطاع: ${rec.sector || '—'} | الوردية: ${rec.shift || '—'} | التاريخ: ${rec.date || '—'}`
+        : 'اختر الإجراء المناسب لفتح النموذج الرسمي أو إدارة العهدة.';
+
+      const canOperate = window.state.role !== 'viewer';
+      let buttonsHtml = '';
+
+      if (rec && canOperate) {
+        buttonsHtml += `<button type="button" onclick="closeSerialActionModal(); returnRecord('${esc(rec.id)}');" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">↩️ إرجاع للمخزن</button>`;
+        buttonsHtml += `<button type="button" onclick="closeSerialActionModal(); openEditRecordModal('${esc(rec.id)}');" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">✏️ تعديل السجل</button>`;
+      }
+
+      if (item.category === 'broken') {
+        buttonsHtml += `<button type="button" onclick="closeSerialActionModal(); openOfficialFormPreview('damage', { serial: '${esc(item.serial)}', name: '${esc(item.holderText)}' });" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">⚠️ نموذج تلفيات</button>`;
+      } else if (item.category === 'lost') {
+        buttonsHtml += `<button type="button" onclick="closeSerialActionModal(); openOfficialFormPreview('loss', { serial: '${esc(item.serial)}', name: '${esc(item.holderText)}' });" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">🔍 نموذج فقدان</button>`;
+      } else {
+        buttonsHtml += `<button type="button" onclick="closeSerialActionModal(); openOfficialFormPreview('delivery', { serial: '${esc(item.serial)}', name: '${rec ? esc(rec.name) : ''}', sector: '${rec ? esc(rec.sector) : 'ERT'}', shift: '${rec ? esc(rec.shift) : 'الصباحية'}' });" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">📄 إقرار استلام</button>`;
+      }
+
+      document.getElementById('samActionButtons').innerHTML = buttonsHtml;
+      document.getElementById('serialActionModal').classList.remove('hidden');
+    }
+
+    function closeSerialActionModal() {
+      document.getElementById('serialActionModal').classList.add('hidden');
+    }
+
+    function openEditRecordModal(recId) {
+      if (window.state.role === 'viewer') return;
+      const rec = (window.state.records || []).find(r => String(r.id) === String(recId));
+      if (!rec) return;
+      document.getElementById('erId').value = rec.id;
+      document.getElementById('erName').value = rec.name || '';
+      document.getElementById('erSerial').value = rec.serial || '';
+      document.getElementById('erSector').value = rec.sector || 'ERT';
+      document.getElementById('erShift').value = rec.shift || 'الصباحية';
+      document.getElementById('editRecordModal').classList.remove('hidden');
+    }
+
+    function closeEditRecordModal() {
+      document.getElementById('editRecordModal').classList.add('hidden');
+    }
+
+    function saveEditedRecord(e) {
+      e.preventDefault();
+      if (window.state.role === 'viewer') return;
+      const recId = document.getElementById('erId').value;
+      const idx = (window.state.records || []).findIndex(r => String(r.id) === String(recId));
+      if (idx < 0) return;
+
+      const oldRec = window.state.records[idx];
+      const newName = document.getElementById('erName').value.trim();
+      const newSerial = document.getElementById('erSerial').value.trim();
+      const newSector = document.getElementById('erSector').value;
+      const newShift = document.getElementById('erShift').value;
+
+      if (!newName || !newSerial) {
+        showToast('أدخل اسم المستلم ورقم السيريال.', 'bg-rose-600');
+        return;
+      }
+
+      if (oldRec.sector !== newSector) {
+        if (oldRec.sector === 'ERT' && window.state.ertCount > 0) window.state.ertCount -= 1;
+        else if (oldRec.sector === 'الأكسس' && window.state.accessNoMic > 0) window.state.accessNoMic -= 1;
+
+        if (newSector === 'ERT') window.state.ertCount += 1;
+        else if (newSector === 'الأكسس') window.state.accessNoMic += 1;
+      }
+
+      if (!window.state.serialOverrides) window.state.serialOverrides = {};
+      if (String(oldRec.serial || '').toUpperCase() !== newSerial.toUpperCase()) {
+        delete window.state.serialOverrides[String(oldRec.serial || '').toUpperCase()];
+      }
+      window.state.serialOverrides[newSerial.toUpperCase()] = {
+        category: newSector === 'الأكسس' ? 'access' : 'ert',
+        statusText: newSector === 'الأكسس' ? 'قطاع الأكسس' : 'قطاع ERT',
+        holder: newName
+      };
+
+      window.state.records[idx] = Object.assign({}, oldRec, {
+        name: newName,
+        serial: newSerial,
+        sector: newSector,
+        shift: newShift
+      });
+
+      saveState();
+      addAudit('تعديل عهدة', `تعديل السيريال ${newSerial} للمستلم ${newName} (${newSector} / ${newShift})`);
+      closeEditRecordModal();
+      renderRecords();
+      updateDashboard();
+      showToast(`تم حفظ تعديلات السجل ${newSerial} ✓`);
     }
 
     function exportSerialMapCsv() {
@@ -2391,10 +2584,20 @@
 
     function renderRecords() {
       const q = (document.getElementById('searchRecords').value || '').trim().toLowerCase();
-      const filtered = window.state.records.filter(r => !q || String(r.name).toLowerCase().includes(q) || String(r.serial).toLowerCase().includes(q));
+      const sectorFilter = document.getElementById('filterRecordSector')?.value || 'all';
+      const shiftFilter = document.getElementById('filterRecordShift')?.value || 'all';
+      const canEdit = window.state.role !== 'viewer';
+
+      const filtered = window.state.records.filter(r => {
+        const matchQuery = !q || String(r.name).toLowerCase().includes(q) || String(r.serial).toLowerCase().includes(q);
+        const matchSector = sectorFilter === 'all' || String(r.sector || '') === sectorFilter;
+        const matchShift = shiftFilter === 'all' || String(r.shift || '') === shiftFilter;
+        return matchQuery && matchSector && matchShift;
+      });
+
       const body = document.getElementById('recordsTableBody');
       if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد عهد مسجلة حالياً — أضف إقرار تسليم جديد ليظهر هنا.</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد عهد مطابقة للفلاتر الحالية.</td></tr>';
         return;
       }
       body.innerHTML = filtered.map((r, i) => `
@@ -2406,7 +2609,10 @@
           <td class="p-3">${esc(r.shift)}</td>
           <td class="p-3 text-xs text-slate-500">${esc(r.date)}</td>
           <td class="p-3 text-center">
-            <button type="button" onclick="returnRecord('${esc(r.id)}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">إرجاع للمخزن</button>
+            <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+              ${canEdit ? `<button type="button" onclick="openEditRecordModal('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">تعديل</button>` : ''}
+              <button type="button" onclick="returnRecord('${esc(r.id)}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">إرجاع للمخزن</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -2499,19 +2705,6 @@
       e.target.value = '';
     }
 
-    function printInventoryReport() {
-      document.getElementById('printDate').textContent = new Date().toLocaleDateString('ar-EG');
-      const printArea = document.getElementById('printArea');
-      printArea.classList.remove('hidden');
-      const cleanup = () => {
-        printArea.classList.add('hidden');
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-      setTimeout(cleanup, 2000);
-    }
-
     // ====== التهيئة عند فتح الصفحة ======
     document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
       const pEl = document.getElementById('loginPassword');
@@ -2533,6 +2726,8 @@
         closeUserModal();
         closeSupplyModal();
         closeOfficialFormModal();
+        closeEditRecordModal();
+        closeSerialActionModal();
         const inviteBox = document.getElementById('userInviteBox');
         if (inviteBox) inviteBox.classList.add('hidden');
       }
