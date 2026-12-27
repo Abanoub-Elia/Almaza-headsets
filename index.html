@@ -801,8 +801,15 @@
       }
     ];
 
-    // يمكنك وضع بيانات Firebase هنا مباشرةً ليتم تفعيل المزامنة على كل الأجهزة تلقائياً
-    const EMBEDDED_FIREBASE_CONFIG = null;
+    // بيانات مشروع Firebase الخاصة بنظام Almaza-headsets لتفعيل المزامنة تلقائياً على كل الأجهزة
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCQq8F_fbCvYLC91bAV_-Iv7Mm0WDepg9w',
+      authDomain: 'almaza-headsets.firebaseapp.com',
+      projectId: 'almaza-headsets',
+      storageBucket: 'almaza-headsets.firebasestorage.app',
+      messagingSenderId: '527473123205',
+      appId: '1:527473123205:web:c38923cfd5891ca7656eec'
+    };
 
     let cloudDb = null;
     let cloudDocRef = null;
@@ -1024,9 +1031,9 @@
         }
 
         cloudDb = getFirestore(app);
-        const rawScope = String(cfg.appId || 'almaza_headsets_v24').replace(/\//g, '_').trim() || 'almaza_headsets_v24';
-        // Document paths in Firestore must have an even number of segments (6 segments here)
-        cloudDocRef = doc(cloudDb, 'artifacts', rawScope, 'public', 'data', 'headsets_state', 'main');
+        // Document path aligned with existing Firestore security rules: artifacts/{appId}/public/data/headsets_app/main
+        const rawAppId = String(cfg.appId || 'almaza_headsets_v24').replace(/[^a-zA-Z0-9_-]/g, '_');
+        cloudDocRef = doc(cloudDb, 'artifacts', rawAppId, 'public', 'data', 'headsets_app', 'main');
 
         try {
           const snap = await getDoc(cloudDocRef);
