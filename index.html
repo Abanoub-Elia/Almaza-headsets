@@ -93,6 +93,13 @@
     body.dark-mode .a4-paper table tbody tr:hover {
       background-color: transparent !important;
     }
+    /* تباين بطاقات خريطة السيريالات في الوضع الليلي */
+    body.dark-mode .serial-tile-store { background-color: rgba(16, 185, 129, 0.16) !important; color: #6ee7b7 !important; border-color: rgba(16, 185, 129, 0.45) !important; }
+    body.dark-mode .serial-tile-daily { background-color: rgba(6, 182, 212, 0.16) !important; color: #67e8f9 !important; border-color: rgba(6, 182, 212, 0.45) !important; }
+    body.dark-mode .serial-tile-access { background-color: rgba(59, 130, 246, 0.18) !important; color: #93c5fd !important; border-color: rgba(59, 130, 246, 0.45) !important; }
+    body.dark-mode .serial-tile-ert { background-color: rgba(99, 102, 241, 0.2) !important; color: #a5b4fc !important; border-color: rgba(99, 102, 241, 0.45) !important; }
+    body.dark-mode .serial-tile-broken { background-color: rgba(245, 158, 11, 0.18) !important; color: #fcd34d !important; border-color: rgba(245, 158, 11, 0.45) !important; }
+    body.dark-mode .serial-tile-lost { background-color: rgba(244, 63, 94, 0.18) !important; color: #fda4af !important; border-color: rgba(244, 63, 94, 0.45) !important; }
     /* قواعد طباعة A4 صارمة لمنع ظهور صفحة ثانية فارغة */
     @media print {
       @page {
@@ -235,6 +242,9 @@
       <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-1.5 min-w-max">
         <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
           <span data-i18n-tab="dashboard">لوحة الإحصائيات</span>
+        </button>
+        <button type="button" onclick="switchTab('serials')" data-tab="serials" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+          <span data-i18n-tab="serials">خريطة السيريالات (1-70)</span>
         </button>
         <button type="button" onclick="switchTab('handover')" data-tab="handover" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
           <span data-i18n-tab="handover">إقرار تسليم سماعة</span>
@@ -413,6 +423,70 @@
             <span id="lblLastUpdated">آخر تحديث:</span>
             <span id="last-updated" class="font-bold">--:--</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1.5) تبويب خريطة وجرد السيريالات الكامل (HS-1 إلى HS-70) ==================== -->
+    <section id="tab-serials" class="tab-panel hidden space-y-5">
+      <!-- شريط فحص سلامة السيريالات -->
+      <div id="serialHealthBanner" class="bg-emerald-50 border-r-4 border-emerald-500 text-emerald-900 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p id="serialHealthTitle" class="font-extrabold text-sm">فحص سلامة السيريالات: سليم ومتسلسل بالكامل</p>
+          <p id="serialHealthText" class="text-xs mt-1">جميع السماعات مرقّمة بتسلسل قياسي من HS-1 إلى HS-70 بدون أي تكرار أو فجوات.</p>
+        </div>
+        <button type="button" onclick="renumberAllWithConfirm()" class="admin-only hidden px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition">
+          إعادة ترقيم الكل (HS-1 → HS-70)
+        </button>
+      </div>
+
+      <!-- خريطة الأرقام المرئية (70 بطاقة ملونة) -->
+      <div class="surface-card bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="serialMapTitle" class="text-lg font-extrabold">خريطة وجرد السيريالات الكامل (HS-1 إلى HS-70)</h2>
+            <p id="serialMapSubtitle" class="text-xs text-slate-500 mt-0.5">
+              توزيع موحّد بدون تكرار: الأكسس (HS-1 ← HS-3) • ERT (HS-4 ← HS-25) • المخزن (HS-26 ← HS-40) • أكسس يومي (HS-41 ← HS-51) • المعطلة (HS-52 ← HS-64) • المفقودة (HS-65 ← HS-70)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printSerialMap()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
+              <span id="btnPrintSerialMap">طباعة الخريطة A4</span>
+            </button>
+            <button type="button" onclick="renumberAllWithConfirm()" class="admin-only hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow transition">
+              إعادة الترقيم التلقائي
+            </button>
+          </div>
+        </div>
+
+        <!-- أزرار التصفية حسب الحالة -->
+        <div id="serialFilterChips" class="flex flex-wrap items-center gap-2"></div>
+
+        <!-- شبكة الـ 70 سماعة المرئية -->
+        <div id="serialGridContainer" class="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-2 pt-1"></div>
+      </div>
+
+      <!-- الجدول التفصيلي للسيريالات -->
+      <div class="surface-card bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-extrabold">التفاصيل الكاملة للسيريالات (<span id="serialTableCount">70</span>)</h3>
+          <input id="searchSerials" type="text" oninput="renderSerialMap()" placeholder="بحث بالسيريال أو الاسم أو الحالة..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-64 max-w-full outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-900 text-white text-xs">
+              <tr>
+                <th class="p-3 text-center w-28">السيريال</th>
+                <th class="p-3 text-center w-32">الحالة</th>
+                <th class="p-3 text-center w-28">النوع</th>
+                <th class="p-3 text-start">القطاع / الموقع</th>
+                <th class="p-3 text-start">المستلم / التفاصيل</th>
+                <th class="p-3 text-center w-28">التاريخ</th>
+                <th class="p-3 text-center w-32">إجراء سريع</th>
+              </tr>
+            </thead>
+            <tbody id="serialTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -674,7 +748,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold mb-1">6. الرقم التسلسلي *</label>
-                <input id="dSerial" list="activeSerialsList" type="text" required oninput="autofillFromSerial('d', this.value); updateDamagePreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="HS-12" />
+                <input id="dSerial" list="activeSerialsList" type="text" required oninput="autofillFromSerial('d', this.value); updateDamagePreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500" placeholder="HS-4" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">7. وردية العمل</label>
@@ -838,7 +912,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">5. الرقم التسلسلي *</label>
-                <input id="lSerial" list="activeSerialsList" type="text" required oninput="autofillFromSerial('l', this.value); updateLossPreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="HS-30" />
+                <input id="lSerial" list="activeSerialsList" type="text" required oninput="autofillFromSerial('l', this.value); updateLossPreview();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-500" placeholder="HS-65" />
               </div>
             </div>
             <div>
@@ -1097,27 +1171,13 @@
             <h2 class="text-lg font-extrabold">إعدادات الجرد والأرصدة</h2>
             <p class="text-xs text-slate-500">تُحدَّث الأرصدة تلقائياً من الإقرارات والتقارير ويمكن مطابقتها هنا عند اللزوم.</p>
           </div>
-          <button type="button" onclick="reconcileInventoryCounts()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition">
-            فحص ومطابقة الأرصدة
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">إجمالي السماعات</label>
-            <input id="setTotal" type="number" readonly class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-sm font-extrabold text-slate-800 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-amber-700 mb-1">السماعات المعطلة</label>
-            <input id="setBroken" type="number" readonly class="w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-extrabold text-amber-800 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-rose-700 mb-1">السماعات المفقودة</label>
-            <input id="setLost" type="number" readonly class="w-full rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-sm font-extrabold text-rose-800 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">حد تنبيه المخزن المنخفض</label>
-            <input id="setThreshold" type="number" min="0" onchange="updateThreshold(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-extrabold outline-none focus:ring-2 focus:ring-slate-900" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="renumberAllWithConfirm()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow transition">
+              إعادة ترقيم الكل (HS-1 → HS-70)
+            </button>
+            <button type="button" onclick="reconcileInventoryCounts()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition">
+              فحص ومطابقة الأرصدة
+            </button>
           </div>
         </div>
 
@@ -1314,19 +1374,49 @@
   <script>
     // ==================== الثوابت والإعدادات الأساسية ====================
     const STORAGE_KEY = 'almaza_headsets_state_v2';
-    const LOST_SERIALS_DEFAULT = new Set(['HS-03', 'HS-05', 'HS-08', 'HS-19', 'HS-31', 'HS-24']);
+    const SERIAL_RENUMBER_VERSION = 'hs_1_70_v1';
+    // السيريالات المفقودة بعد إعادة الترقيم الشاملة (HS-65 إلى HS-70)
+    const LOST_SERIALS_DEFAULT = new Set(['HS-65', 'HS-66', 'HS-67', 'HS-68', 'HS-69', 'HS-70']);
+    // السيريالات القديمة لدعم الترقية الآمنة من البيانات المحفوظة سابقاً
+    const LEGACY_LOST_SERIALS = new Set(['HS-03', 'HS-05', 'HS-08', 'HS-19', 'HS-31', 'HS-24', 'HS-3', 'HS-5', 'HS-8']);
 
+    // التوزيع القياسي الجديد للسجلات النشطة (HS-1 ← HS-25 = 3 أكسس + 22 ERT)
     const INITIAL_RECORDS = [
-      { name: 'احمد محمد سيد محمد عبد الوهاب', serial: 'HS-37', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-24' },
-      { name: 'أكرم محمود محمد طه.', serial: 'HS-30', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-17' },
-      { name: 'مصطفي محمد كمال', serial: 'HS-29', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-14' },
-      { name: 'شادي محمد عبد المنعم', serial: 'HS-28', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09' },
-      { name: 'مؤمن سيد عدلي', serial: 'HS-27', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09' },
-      { name: 'علي محسن محروس', serial: 'HS-26', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-08' },
-      { name: 'جمال محمد', serial: 'HS-25', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-06' },
-      { name: 'Access', serial: 'HS-23', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' },
-      { name: 'Access', serial: 'HS-22', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' },
-      { name: 'Access', serial: 'HS-21', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02' }
+      { name: 'Access', serial: 'HS-1', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02', prevSerial: 'HS-21' },
+      { name: 'Access', serial: 'HS-2', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02', prevSerial: 'HS-22' },
+      { name: 'Access', serial: 'HS-3', sector: 'قطاع الأكسس (بدون مايك)', shift: '-', date: '2026-12-02', prevSerial: 'HS-23' },
+      { name: 'احمد محمد سيد محمد عبد الوهاب', serial: 'HS-4', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-24', prevSerial: 'HS-37' },
+      { name: 'أكرم محمود محمد طه.', serial: 'HS-5', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-17', prevSerial: 'HS-30' },
+      { name: 'مصطفي محمد كمال', serial: 'HS-6', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-14', prevSerial: 'HS-29' },
+      { name: 'شادي محمد عبد المنعم', serial: 'HS-7', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09', prevSerial: 'HS-28' },
+      { name: 'مؤمن سيد عدلي', serial: 'HS-8', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-09', prevSerial: 'HS-27' },
+      { name: 'علي محسن محروس', serial: 'HS-9', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-08', prevSerial: 'HS-26' },
+      { name: 'جمال محمد', serial: 'HS-10', sector: 'قطاع ERT (بالمايك)', shift: '-', date: '2026-12-06', prevSerial: 'HS-25' },
+      ...Array.from({ length: 15 }, (_, idx) => ({
+        name: 'عهدة قطاع ERT (يُرجى تسجيل الاسم)',
+        serial: `HS-${11 + idx}`,
+        sector: 'قطاع ERT (بالمايك)',
+        shift: '-',
+        date: '2026-12-27'
+      }))
+    ];
+
+    // الأرشيف القياسي الجديد للمعطلة (HS-52 ← HS-64) والمفقودة (HS-65 ← HS-70)
+    const INITIAL_ARCHIVE = [
+      ...Array.from({ length: 13 }, (_, idx) => ({
+        name: `سماعة معطلة #${idx + 1} (خارج الخدمة / صيانة)`,
+        serial: `HS-${52 + idx}`,
+        sector: 'المخزن / الصيانة',
+        status: 'معطلة',
+        handoverDate: '2026-12-27',
+        returnDate: '2026-12-27'
+      })),
+      { name: 'احمد سيد', serial: 'HS-65', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-14', returnDate: '2026-12-24', prevSerial: 'HS-03' },
+      { name: 'كريم عبد الناصر', serial: 'HS-66', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-29', returnDate: '2026-12-24', prevSerial: 'HS-05' },
+      { name: 'عمر صابر', serial: 'HS-67', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-10-07', returnDate: '2026-12-24', prevSerial: 'HS-08' },
+      { name: 'روماني ناجح نظير', serial: 'HS-68', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-11-26', returnDate: '2026-12-24', prevSerial: 'HS-19' },
+      { name: 'محمد عبد الناصر', serial: 'HS-69', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-12-22', returnDate: '2026-12-24', prevSerial: 'HS-31' },
+      { name: 'محمد سامي (مشرف الأكسس - الصباحية)', serial: 'HS-70', sector: 'قطاع الأكسس (بالمايك)', status: 'مفقودة', handoverDate: '2026-12-05', returnDate: '2026-12-05', prevSerial: 'HS-24' }
     ];
 
     const DEFAULT_CONTACTS = [
@@ -1348,19 +1438,13 @@
       broken: 13,
       lost: 6,
       lowStockThreshold: 20,
+      serialRenumberVersion: SERIAL_RENUMBER_VERSION,
       records: INITIAL_RECORDS,
-      returnedArchive: [
-        { name: 'احمد سيد', serial: 'HS-03', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-14', returnDate: '2026-12-24' },
-        { name: 'كريم عبد الناصر', serial: 'HS-05', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-07-29', returnDate: '2026-12-24' },
-        { name: 'عمر صابر', serial: 'HS-08', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-10-07', returnDate: '2026-12-24' },
-        { name: 'روماني ناجح نظير', serial: 'HS-19', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-11-26', returnDate: '2026-12-24' },
-        { name: 'محمد عبد الناصر', serial: 'HS-31', sector: 'قطاع ERT (بالمايك)', status: 'مفقودة', handoverDate: '2026-12-22', returnDate: '2026-12-24' },
-        { name: 'محمد سامي (مشرف الأكسس - الصباحية)', serial: 'HS-24', sector: 'قطاع الأكسس (بالمايك)', status: 'مفقودة', handoverDate: '2026-12-05', returnDate: '2026-12-05' }
-      ],
+      returnedArchive: INITIAL_ARCHIVE,
       contacts: DEFAULT_CONTACTS,
       supplyHistory: [],
       auditLog: [
-        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تهيئة الجرد', detail: 'ضبط الجرد الأساسي: 70 سماعة (67 بالمايك + 3 بدون مايك)' }
+        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تهيئة وإعادة ترقيم', detail: 'ترقيم جميع السماعات من HS-1 إلى HS-70 بالكامل (67 بالمايك + 3 بدون مايك)' }
       ]
     };
 
@@ -1378,13 +1462,15 @@
         infoClose: 'فهمت، إغلاق',
         infoHtml: `
           <p><strong>• لوحة الإحصائيات:</strong> تعرض الجرد اللحظي وتتحقق تلقائياً من مطابقة مجموع الفئات مع الإجمالي الكلي.</p>
+          <p><strong>• خريطة السيريالات (HS-1 ← HS-70):</strong> تعرض كل سماعة برقم تسلسلي فريد وحالتها الحالية وتكشف فوراً أي تكرار أو صيغة خاطئة.</p>
           <p><strong>• الإقرارات والتقارير:</strong> أي تسليم أو تلف أو فقد يحدث فوراً في الأرصدة ويظهر في معاينة A4 الرسمية الجاهزة للطباعة أو تحميل Word.</p>
-          <p><strong>• تصدير Excel الاحترافي:</strong> ينتج ملف <code>.xlsx</code> أصلياً بـ 3 أوراق عمل منسّقة بالألوان والحدود والدوال الحسابية وجاهزة للطباعة A4.</p>
+          <p><strong>• تصدير Excel الاحترافي:</strong> ينتج ملف <code>.xlsx</code> أصلياً بـ 4 أوراق عمل (شاملة خريطة السيريالات الكاملة) منسّقة بالألوان والحدود والدوال الحسابية وجاهزة للطباعة A4.</p>
           <p><strong>• الصلاحيات:</strong> اضغط على «دخول الأدمن / المشرف» لفتح تبويبات السجلات والأرشيف وسجل الأحداث والإعدادات.</p>
           <p><strong>• النسخ الاحتياطي:</strong> احفظ نسخة JSON بانتظام من تبويب الإعدادات للحفاظ على جميع بياناتك وأرقام الواتساب.</p>
         `,
         tabs: {
           dashboard: 'لوحة الإحصائيات',
+          serials: 'خريطة السيريالات (1-70)',
           handover: 'إقرار تسليم سماعة',
           damage: 'تقرير تلفيات',
           loss: 'تقرير فقد',
@@ -1408,25 +1494,27 @@
         infoClose: 'Close',
         infoHtml: `
           <p><strong>• Dashboard:</strong> Live auto-updating stock counts with automatic balance reconciliation checks.</p>
+          <p><strong>• Serials Map (HS-1 to HS-70):</strong> Unified view of all 70 unique headset serials with live conflict detection.</p>
           <p><strong>• Forms & Reports:</strong> Handover, Damage, and Loss forms update inventory immediately and preview in print-ready A4 layout.</p>
-          <p><strong>• Professional Excel Export:</strong> Generates a styled 3-sheet <code>.xlsx</code> workbook with live formulas ready for A4 printing.</p>
+          <p><strong>• Professional Excel Export:</strong> Generates a styled 4-sheet <code>.xlsx</code> workbook including the full HS-1 to HS-70 serial map.</p>
           <p><strong>• Backups:</strong> Export a JSON backup regularly from Settings to safeguard all records.</p>
         `,
         tabs: {
           dashboard: 'Dashboard',
+          serials: 'Serials Map (1-70)',
           handover: 'Handover Form',
           damage: 'Damage Report',
           loss: 'Loss Report',
           records: 'Records',
           archive: 'Archive',
           audit: 'Audit Log',
-          whatsapp: 'WhatsApp Contacts',
+          whatsapp: 'WhatsApp',
           settings: 'Settings'
         }
       }
     };
 
-    // ==================== دوال مساعدة آمنة ====================
+    // ==================== دوال مساعدة آمنة وموحّدة للسيريالات ====================
     function cloneObj(obj) {
       if (typeof structuredClone === 'function') {
         try { return structuredClone(obj); } catch (e) {}
@@ -1443,12 +1531,170 @@
         .replace(/'/g, '&#39;');
     }
 
-    function normalizeArchiveStatus(item) {
+    // تنسيق السيريال القياسي بدون أصفار بادئة (HS-1 .. HS-70)
+    function formatSerial(num) {
+      return `HS-${num}`;
+    }
+
+    function parseSerialNum(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^hs\s*-?\s*0*(\d+)$/i);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
+    function normalizeSerialStr(val) {
+      const trimmed = String(val || '').trim();
+      const n = parseSerialNum(trimmed);
+      return n !== null ? formatSerial(n) : trimmed.toUpperCase();
+    }
+
+    function isActiveDefectStatus(st) {
+      return st === 'مفقودة' || st === 'فقد' || st === 'معطلة' || st === 'تلف';
+    }
+
+    function normalizeArchiveStatus(item, includeLegacy = false) {
       let st = item?.status || item?.type;
       if (!st || st === 'undefined') {
-        st = LOST_SERIALS_DEFAULT.has(String(item?.serial || '').trim()) ? 'مفقودة' : 'سليمة';
+        const ser = String(item?.serial || '').trim();
+        const isLost = LOST_SERIALS_DEFAULT.has(ser) || (includeLegacy && LEGACY_LOST_SERIALS.has(ser));
+        st = isLost ? 'مفقودة' : 'سليمة';
       }
       return st;
+    }
+
+    // إعادة ترقيم شاملة وحتمية لجميع السماعات من HS-1 إلى HS-70 (دون حذف أي بيانات محفوظة)
+    function runFullRenumberLogic(targetState) {
+      const oldTotal = Number(targetState.total) || 70;
+      const oldRecords = Array.isArray(targetState.records) ? targetState.records : [];
+      const oldArchive = Array.isArray(targetState.returnedArchive) ? targetState.returnedArchive : [];
+
+      const accessNoMicRecs = [];
+      const ertAndMicRecs = [];
+
+      oldRecords.forEach(r => {
+        const sec = String(r.sector || '');
+        const copy = { ...r };
+        if (sec.includes('الأكسس') && sec.includes('بدون')) {
+          accessNoMicRecs.push(copy);
+        } else {
+          ertAndMicRecs.push(copy);
+        }
+      });
+
+      const brokenItems = [];
+      const lostItems = [];
+      const healthyReturned = [];
+
+      oldArchive.forEach(a => {
+        const copy = { ...a };
+        const st = normalizeArchiveStatus(copy, true);
+        copy.status = st;
+        if (st === 'معطلة' || st === 'تلف') brokenItems.push(copy);
+        else if (st === 'مفقودة' || st === 'فقد') lostItems.push(copy);
+        else healthyReturned.push(copy);
+      });
+
+      const targetAccessNoMic = Math.max(Number(targetState.accessNoMic) || 0, accessNoMicRecs.length);
+      const targetErt = Math.max(Number(targetState.ertCount) || 0, ertAndMicRecs.length);
+      const targetBroken = Math.max(Number(targetState.broken) || 0, brokenItems.length);
+      const targetLost = Math.max(Number(targetState.lost) || 0, lostItems.length);
+
+      while (accessNoMicRecs.length < targetAccessNoMic) {
+        accessNoMicRecs.push({
+          name: 'Access',
+          serial: '',
+          sector: 'قطاع الأكسس (بدون مايك)',
+          shift: '-',
+          date: getTodayISO()
+        });
+      }
+      while (ertAndMicRecs.length < targetErt) {
+        ertAndMicRecs.push({
+          name: 'عهدة قطاع ERT (يُرجى تسجيل الاسم)',
+          serial: '',
+          sector: 'قطاع ERT (بالمايك)',
+          shift: '-',
+          date: getTodayISO()
+        });
+      }
+      while (brokenItems.length < targetBroken) {
+        brokenItems.push({
+          name: `سماعة معطلة #${brokenItems.length + 1} (خارج الخدمة / صيانة)`,
+          serial: '',
+          sector: 'المخزن / الصيانة',
+          status: 'معطلة',
+          handoverDate: getTodayISO(),
+          returnDate: getTodayISO()
+        });
+      }
+      while (lostItems.length < targetLost) {
+        lostItems.push({
+          name: `سماعة مفقودة #${lostItems.length + 1} (قيد المراجعة)`,
+          serial: '',
+          sector: 'غير محدد',
+          status: 'مفقودة',
+          handoverDate: getTodayISO(),
+          returnDate: getTodayISO()
+        });
+      }
+
+      // وضع الأسماء الفعلية قبل العناصر المؤقتة لترتيب أوضح
+      ertAndMicRecs.sort((a, b) => {
+        const ap = String(a.name || '').includes('يُرجى تسجيل الاسم') ? 1 : 0;
+        const bp = String(b.name || '').includes('يُرجى تسجيل الاسم') ? 1 : 0;
+        return ap - bp;
+      });
+
+      let cursor = 1;
+      const mapWithSerial = (item) => {
+        const oldSer = item.serial ? normalizeSerialStr(item.serial) : '';
+        const newSer = formatSerial(cursor++);
+        const next = { ...item, serial: newSer };
+        if (oldSer && oldSer !== newSer && !next.prevSerial) {
+          next.prevSerial = oldSer;
+        }
+        return next;
+      };
+
+      const newAccessRecs = accessNoMicRecs.map(mapWithSerial);
+      const newErtRecs = ertAndMicRecs.map(mapWithSerial);
+
+      const availStore = Math.max(0, Number(targetState.available) || 0);
+      const availDaily = Math.max(0, Number(targetState.accessDaily) || 0);
+      const availStart = cursor;
+      cursor += availStore + availDaily;
+
+      const newBrokenItems = brokenItems.map(item => ({ ...mapWithSerial(item), status: 'معطلة' }));
+      const newLostItems = lostItems.map(item => ({ ...mapWithSerial(item), status: 'مفقودة' }));
+      const newHealthy = healthyReturned.map(a => ({
+        ...a,
+        status: 'سليمة',
+        serial: a.serial ? normalizeSerialStr(a.serial) : '-'
+      }));
+
+      const usedTotal = cursor - 1;
+      targetState.records = [...newAccessRecs, ...newErtRecs];
+      targetState.returnedArchive = [...newBrokenItems, ...newLostItems, ...newHealthy];
+      targetState.accessNoMic = newAccessRecs.length;
+      targetState.ertCount = newErtRecs.length;
+      targetState.broken = newBrokenItems.length;
+      targetState.lost = newLostItems.length;
+      targetState.available = availStore;
+      targetState.accessDaily = availDaily;
+      targetState.total = Math.max(oldTotal, usedTotal);
+      targetState.serialRenumberVersion = SERIAL_RENUMBER_VERSION;
+
+      const fmtRange = (arr) => arr.length ? `${arr[0].serial} ← ${arr[arr.length - 1].serial}` : '-';
+      return {
+        total: targetState.total,
+        accessRange: fmtRange(newAccessRecs),
+        ertRange: fmtRange(newErtRecs),
+        availRange: (availStore + availDaily) > 0 ? `${formatSerial(availStart)} ← ${formatSerial(availStart + availStore + availDaily - 1)}` : '-',
+        brokenRange: fmtRange(newBrokenItems),
+        lostRange: fmtRange(newLostItems)
+      };
     }
 
     function getTodayISO() {
@@ -1470,12 +1716,15 @@
     let deferredPrompt = null;
     let pendingConfirmAction = null;
     let editingRecordSerial = null;
+    let serialMapFilter = 'all';
 
     function loadLocalState() {
       let merged = cloneObj(DEFAULT_STATE);
+      let hadStoredData = false;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
+          hadStoredData = true;
           const parsed = JSON.parse(raw);
           merged = { ...cloneObj(DEFAULT_STATE), ...parsed };
         }
@@ -1487,7 +1736,7 @@
         merged.records = cloneObj(INITIAL_RECORDS);
       }
       if (!Array.isArray(merged.returnedArchive)) {
-        merged.returnedArchive = cloneObj(DEFAULT_STATE.returnedArchive);
+        merged.returnedArchive = cloneObj(INITIAL_ARCHIVE);
       }
       if (!Array.isArray(merged.contacts) || merged.contacts.length === 0) {
         merged.contacts = cloneObj(DEFAULT_CONTACTS);
@@ -1506,9 +1755,27 @@
         if (fixed.name && String(fixed.name).includes('محمد عبد الناصر') && String(fixed.serial).trim() === 'HS-30' && activeSerials.has('HS-30')) {
           fixed.serial = 'HS-31';
         }
-        fixed.status = normalizeArchiveStatus(fixed);
+        fixed.status = normalizeArchiveStatus(fixed, true);
         return fixed;
       });
+
+      // ترقية تلقائية مرة واحدة لإعادة ترقيم البيانات القديمة بالكامل من HS-1 إلى HS-70
+      if (merged.serialRenumberVersion !== SERIAL_RENUMBER_VERSION) {
+        const summary = runFullRenumberLogic(merged);
+        merged.auditLog.unshift({
+          time: new Date().toLocaleString('ar-EG'),
+          actor: 'النظام',
+          action: 'إعادة ترقيم شاملة',
+          detail: `إعادة ترقيم جميع السماعات من HS-1 إلى HS-${summary.total} (الأكسس: ${summary.accessRange} | ERT: ${summary.ertRange} | المتاح: ${summary.availRange} | معطلة: ${summary.brokenRange} | مفقودة: ${summary.lostRange})`
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch (e) {}
+      } else if (!hadStoredData) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch (e) {}
+      }
 
       return merged;
     }
@@ -1569,18 +1836,15 @@
     // ==================== حساب السيريالات المتاحة والتعبئة التلقائية ====================
     function getAvailableSerials() {
       const used = new Set([
-        ...(window.state.records || []).map(r => String(r.serial || '').trim()),
+        ...(window.state.records || []).map(r => normalizeSerialStr(r.serial)),
         ...(window.state.returnedArchive || [])
-          .filter(a => {
-            const st = normalizeArchiveStatus(a);
-            return st === 'مفقودة' || st === 'فقد' || st === 'معطلة' || st === 'تلف';
-          })
-          .map(a => String(a.serial || '').trim())
+          .filter(a => isActiveDefectStatus(normalizeArchiveStatus(a)))
+          .map(a => normalizeSerialStr(a.serial))
       ]);
       const list = [];
       const total = Number(window.state.total) || 70;
       for (let i = 1; i <= total; i++) {
-        const s = `HS-${String(i).padStart(2, '0')}`;
+        const s = formatSerial(i);
         if (!used.has(s)) list.push(s);
       }
       return list;
@@ -1589,7 +1853,7 @@
     function populateSerialSelect() {
       const sel = document.getElementById('hSerial');
       if (sel) {
-        const currentVal = sel.value;
+        const currentVal = normalizeSerialStr(sel.value);
         const serials = getAvailableSerials();
         const placeholder = currentLang === 'en'
           ? `-- Choose serial (${serials.length} available) --`
@@ -1608,9 +1872,9 @@
 
     // تعبئة تلقائية للبيانات في نموذج التلف أو الفقد عند اختيار سيريال من السجلات النشطة
     window.autofillFromSerial = function(prefix, serialInput) {
-      const clean = String(serialInput || '').trim().toLowerCase();
-      if (!clean) return;
-      const rec = (window.state.records || []).find(r => String(r.serial || '').trim().toLowerCase() === clean);
+      const norm = normalizeSerialStr(serialInput);
+      if (!norm) return;
+      const rec = (window.state.records || []).find(r => normalizeSerialStr(r.serial) === norm);
       if (!rec) return;
       const nameEl = document.getElementById(`${prefix}Name`);
       const idEl = document.getElementById(`${prefix}Id`);
@@ -1632,12 +1896,327 @@
       const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      if (tabName === 'serials') renderSerialMap();
       if (tabName === 'records') renderRecords();
       if (tabName === 'archive') renderArchive();
       if (tabName === 'audit') renderAudit();
       if (tabName === 'whatsapp') renderWhatsAppContacts();
       if (tabName === 'settings') renderSupplyHistory();
       if (tabName === 'handover') populateSerialSelect();
+    };
+
+    // ==================== خريطة وجرد السيريالات الكامل (HS-1 إلى HS-70) ====================
+    function buildSerialRegistry() {
+      const s = window.state;
+      const total = Number(s.total) || 70;
+      const records = Array.isArray(s.records) ? s.records : [];
+      const archive = Array.isArray(s.returnedArchive) ? s.returnedArchive : [];
+
+      const recMap = new Map();
+      const defectMap = new Map();
+      const duplicates = [];
+      const badFormat = [];
+      const outOfRange = [];
+
+      const trackSerial = (rawSer, sourceLabel) => {
+        const trimmed = String(rawSer || '').trim();
+        if (!trimmed || trimmed === '-') return null;
+        const num = parseSerialNum(trimmed);
+        if (num === null) {
+          badFormat.push({ serial: trimmed, source: sourceLabel });
+          return trimmed;
+        }
+        const expected = formatSerial(num);
+        if (trimmed !== expected) {
+          badFormat.push({ serial: trimmed, expected, source: sourceLabel });
+        }
+        if (num < 1 || num > total) {
+          outOfRange.push({ serial: trimmed, source: sourceLabel });
+        }
+        return expected;
+      };
+
+      records.forEach(r => {
+        const norm = trackSerial(r.serial, `تسليم: ${r.name}`);
+        if (!norm) return;
+        if (recMap.has(norm)) {
+          duplicates.push({ serial: norm, first: recMap.get(norm).name, second: r.name });
+        } else {
+          recMap.set(norm, r);
+        }
+      });
+
+      archive.forEach(a => {
+        const st = normalizeArchiveStatus(a);
+        if (!isActiveDefectStatus(st)) return;
+        const norm = trackSerial(a.serial, `أرشيف (${st}): ${a.name || a.detail || ''}`);
+        if (!norm) return;
+        if (recMap.has(norm)) {
+          duplicates.push({ serial: norm, first: recMap.get(norm).name, second: a.name || st });
+        } else if (defectMap.has(norm)) {
+          duplicates.push({ serial: norm, first: defectMap.get(norm).name || '', second: a.name || '' });
+        } else {
+          defectMap.set(norm, { ...a, status: st });
+        }
+      });
+
+      let remainingStore = Math.max(0, Number(s.available) || 0);
+      let remainingDaily = Math.max(0, Number(s.accessDaily) || 0);
+      const items = [];
+
+      for (let i = 1; i <= total; i++) {
+        const serial = formatSerial(i);
+        if (recMap.has(serial)) {
+          const r = recMap.get(serial);
+          const sec = String(r.sector || '');
+          const isNoMic = sec.includes('بدون');
+          const isErt = sec.includes('ERT');
+          items.push({
+            num: i,
+            serial,
+            prevSerial: r.prevSerial || '',
+            statusKey: isErt ? 'ert' : 'access',
+            statusLabel: isErt ? (currentLang === 'en' ? 'ERT Custody' : 'مسلّمة (ERT)') : (currentLang === 'en' ? 'Access Custody' : 'مسلّمة (أكسس)'),
+            micType: isNoMic ? (currentLang === 'en' ? 'No Mic' : 'بدون مايك') : (currentLang === 'en' ? 'With Mic' : 'بالمايك'),
+            sector: sec || '-',
+            holder: r.name || '-',
+            date: r.date || '-',
+            shift: r.shift || '-'
+          });
+        } else if (defectMap.has(serial)) {
+          const a = defectMap.get(serial);
+          const isLost = a.status === 'مفقودة' || a.status === 'فقد';
+          const sec = String(a.sector || '-');
+          const isNoMic = sec.includes('بدون');
+          items.push({
+            num: i,
+            serial,
+            prevSerial: a.prevSerial || '',
+            statusKey: isLost ? 'lost' : 'broken',
+            statusLabel: isLost ? (currentLang === 'en' ? 'Lost' : 'مفقودة') : (currentLang === 'en' ? 'Broken' : 'معطلة'),
+            micType: isNoMic ? (currentLang === 'en' ? 'No Mic' : 'بدون مايك') : (currentLang === 'en' ? 'With Mic' : 'بالمايك'),
+            sector: sec,
+            holder: a.name || a.detail || '-',
+            date: a.returnDate || a.date || '-',
+            shift: '-'
+          });
+        } else {
+          let isStore = true;
+          if (remainingStore > 0) {
+            isStore = true;
+            remainingStore -= 1;
+          } else if (remainingDaily > 0) {
+            isStore = false;
+            remainingDaily -= 1;
+          }
+          items.push({
+            num: i,
+            serial,
+            prevSerial: '',
+            statusKey: isStore ? 'store' : 'daily',
+            statusLabel: isStore ? (currentLang === 'en' ? 'In Store' : 'متاح بالمخزن') : (currentLang === 'en' ? 'Daily Access' : 'أكسس يومي'),
+            micType: currentLang === 'en' ? 'With Mic' : 'بالمايك',
+            sector: isStore ? (currentLang === 'en' ? 'Main Store' : 'المخزن الرئيسي') : (currentLang === 'en' ? 'Daily Access Shifts' : 'خدمات الأكسس اليومية'),
+            holder: isStore ? (currentLang === 'en' ? 'Ready for handover' : 'جاهزة للتسليم') : (currentLang === 'en' ? 'Daily check-in/out' : 'تسليم وتسلم يومي'),
+            date: '-',
+            shift: '-'
+          });
+        }
+      }
+
+      return { items, duplicates, badFormat, outOfRange, total };
+    }
+
+    function renderSerialMap() {
+      const reg = buildSerialRegistry();
+      const isEn = currentLang === 'en';
+      const hasIssues = reg.duplicates.length > 0 || reg.badFormat.length > 0 || reg.outOfRange.length > 0;
+
+      // تحديث بنر فحص سلامة السيريالات
+      const banner = document.getElementById('serialHealthBanner');
+      if (banner) {
+        if (hasIssues) {
+          banner.className = 'bg-rose-50 border-r-4 border-rose-500 text-rose-900 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3';
+          setText('serialHealthTitle', isEn ? 'Serial Check Alert: Conflicts or Format Issues Found' : 'تنبيه فحص السيريالات: تم رصد ملاحظات تحتاج إعادة ترقيم');
+          setText('serialHealthText', isEn
+            ? `Duplicates: ${reg.duplicates.length} | Format issues: ${reg.badFormat.length} | Out of range: ${reg.outOfRange.length}`
+            : `تكرارات: ${reg.duplicates.length} | صيغة غير قياسية: ${reg.badFormat.length} | خارج النطاق (1-${reg.total}): ${reg.outOfRange.length}`);
+        } else {
+          banner.className = 'bg-emerald-50 border-r-4 border-emerald-500 text-emerald-900 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3';
+          setText('serialHealthTitle', isEn ? `Serial Check Passed: Clean Sequence HS-1 to HS-${reg.total}` : `فحص سلامة السيريالات: سليم ومتسلسل بالكامل (HS-1 ← HS-${reg.total})`);
+          setText('serialHealthText', isEn
+            ? '0 duplicates • 0 format mismatches • 0 out-of-range serials.'
+            : '0 تكرار • 0 صيغة خاطئة • 0 خارج النطاق — جميع السماعات مرقّمة بوضوح.');
+        }
+      }
+
+      // حساب العدادات وتوليد أزرار التصفية
+      const counts = { all: reg.items.length, store: 0, daily: 0, access: 0, ert: 0, broken: 0, lost: 0 };
+      reg.items.forEach(it => { counts[it.statusKey] = (counts[it.statusKey] || 0) + 1; });
+
+      const chipsEl = document.getElementById('serialFilterChips');
+      if (chipsEl) {
+        const chipDefs = [
+          { key: 'all', label: isEn ? `All (${counts.all})` : `الكل (${counts.all})`, active: 'bg-slate-900 text-white border-slate-900', idle: 'bg-slate-100 text-slate-700 border-slate-200' },
+          { key: 'access', label: isEn ? `Access (${counts.access})` : `الأكسس (${counts.access})`, active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50 text-blue-700 border-blue-200' },
+          { key: 'ert', label: `ERT (${counts.ert})`, active: 'bg-indigo-600 text-white border-indigo-600', idle: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+          { key: 'store', label: isEn ? `In Store (${counts.store})` : `متاح بالمخزن (${counts.store})`, active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+          { key: 'daily', label: isEn ? `Daily (${counts.daily})` : `أكسس يومي (${counts.daily})`, active: 'bg-cyan-600 text-white border-cyan-600', idle: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+          { key: 'broken', label: isEn ? `Broken (${counts.broken})` : `معطلة (${counts.broken})`, active: 'bg-amber-500 text-slate-950 border-amber-500', idle: 'bg-amber-50 text-amber-800 border-amber-200' },
+          { key: 'lost', label: isEn ? `Lost (${counts.lost})` : `مفقودة (${counts.lost})`, active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50 text-rose-700 border-rose-200' }
+        ];
+        chipsEl.innerHTML = chipDefs.map(c => `
+          <button type="button" data-serial-filter="${c.key}" class="serial-filter-btn px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${serialMapFilter === c.key ? c.active : c.idle}">
+            ${escapeHtml(c.label)}
+          </button>
+        `).join('');
+      }
+
+      // رسم الشبكة المرئية للـ 70 سماعة
+      const tileClasses = {
+        store: 'serial-tile-store bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100',
+        daily: 'serial-tile-daily bg-cyan-50 text-cyan-800 border-cyan-300 hover:bg-cyan-100',
+        access: 'serial-tile-access bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100',
+        ert: 'serial-tile-ert bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100',
+        broken: 'serial-tile-broken bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100',
+        lost: 'serial-tile-lost bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
+      };
+
+      const gridEl = document.getElementById('serialGridContainer');
+      if (gridEl) {
+        gridEl.innerHTML = reg.items.map(it => {
+          const dimmed = serialMapFilter !== 'all' && it.statusKey !== serialMapFilter ? 'opacity-25' : '';
+          return `
+            <button type="button" data-tile-serial="${escapeHtml(it.serial)}"
+                    title="${escapeHtml(it.serial + ' — ' + it.statusLabel + ' — ' + it.holder)}"
+                    class="serial-tile-btn ${tileClasses[it.statusKey] || ''} ${dimmed} border rounded-xl py-2 px-1 text-center transition shadow-sm">
+              <div class="text-xs font-extrabold leading-tight" dir="ltr">${escapeHtml(it.serial)}</div>
+              <div class="text-[9px] font-bold truncate mt-0.5 opacity-90">${escapeHtml(it.statusLabel)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // الجدول التفصيلي بعد الفلترة والبحث
+      const q = (document.getElementById('searchSerials')?.value || '').trim().toLowerCase();
+      const filtered = reg.items.filter(it => {
+        const matchFilter = serialMapFilter === 'all' || it.statusKey === serialMapFilter;
+        const matchText = !q ||
+          it.serial.toLowerCase().includes(q) ||
+          it.holder.toLowerCase().includes(q) ||
+          it.sector.toLowerCase().includes(q) ||
+          it.statusLabel.toLowerCase().includes(q) ||
+          (it.prevSerial && it.prevSerial.toLowerCase().includes(q));
+        return matchFilter && matchText;
+      });
+      setText('serialTableCount', filtered.length);
+
+      const badgeMap = {
+        store: 'bg-emerald-100 text-emerald-700',
+        daily: 'bg-cyan-100 text-cyan-800',
+        access: 'bg-blue-100 text-blue-700',
+        ert: 'bg-indigo-100 text-indigo-700',
+        broken: 'bg-amber-100 text-amber-800',
+        lost: 'bg-rose-100 text-rose-700'
+      };
+
+      const body = document.getElementById('serialTableBody');
+      if (!body) return;
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">لا توجد سيريالات مطابقة للبحث.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(it => {
+        let actionBtn = '';
+        if (it.statusKey === 'store' || it.statusKey === 'daily') {
+          actionBtn = `<button type="button" data-srow-action="deliver" data-serial="${escapeHtml(it.serial)}" class="serial-row-action-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">تسليم</button>`;
+        } else if (it.statusKey === 'access' || it.statusKey === 'ert') {
+          actionBtn = `<button type="button" data-srow-action="view" data-serial="${escapeHtml(it.serial)}" class="serial-row-action-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">معاينة</button>`;
+        } else if (currentRole !== 'viewer') {
+          actionBtn = `<button type="button" data-srow-action="archive" data-serial="${escapeHtml(it.serial)}" class="serial-row-action-btn px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold">الأرشيف</button>`;
+        } else {
+          actionBtn = `<span class="text-[11px] text-slate-400">—</span>`;
+        }
+
+        const prevTag = it.prevSerial
+          ? `<div class="text-[10px] text-slate-400 mt-0.5 font-normal">سابقاً: ${escapeHtml(it.prevSerial)}</div>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 text-center font-extrabold text-xs" dir="ltr">
+              <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-900">${escapeHtml(it.serial)}</span>
+              ${prevTag}
+            </td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeMap[it.statusKey] || ''}">${escapeHtml(it.statusLabel)}</span>
+            </td>
+            <td class="p-3 text-center text-xs font-bold">${escapeHtml(it.micType)}</td>
+            <td class="p-3 text-xs">${escapeHtml(it.sector)}</td>
+            <td class="p-3 text-xs font-bold">${escapeHtml(it.holder)}</td>
+            <td class="p-3 text-center text-xs text-slate-500">${escapeHtml(it.date)}</td>
+            <td class="p-3 text-center">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.renumberAllWithConfirm = function() {
+      const total = Number(window.state.total) || 70;
+      openConfirmModal(
+        `إعادة ترقيم السماعات (HS-1 ← HS-${total})`,
+        `سيتم إعادة ترقيم جميع السماعات بتسلسل موحّد من HS-1 إلى HS-${total} (الأكسس أولاً، ثم ERT، ثم المخزن وأكسس يومي، ثم المعطلة، ثم المفقودة) مع الاحتفاظ بجميع الأسماء والسجلات الحالية والرقم السابق للمراجعة. هل تريد المتابعة؟`,
+        () => {
+          const summary = runFullRenumberLogic(window.state);
+          addAudit(
+            'إعادة ترقيم شاملة',
+            `HS-1 ← HS-${summary.total} | الأكسس: ${summary.accessRange} | ERT: ${summary.ertRange} | المتاح: ${summary.availRange} | معطلة: ${summary.brokenRange} | مفقودة: ${summary.lostRange}`
+          );
+          saveState();
+          serialMapFilter = 'all';
+          const searchEl = document.getElementById('searchSerials');
+          if (searchEl) searchEl.value = '';
+          renderAll();
+          showToast(`تمت إعادة ترقيم جميع السماعات من HS-1 إلى HS-${summary.total} بنجاح`);
+        }
+      );
+    };
+
+    window.printSerialMap = function() {
+      const reg = buildSerialRegistry();
+      const rows = reg.items.map(it => `
+        <tr>
+          <td class="p-1.5 border border-slate-400 text-center font-extrabold" dir="ltr">${escapeHtml(it.serial)}</td>
+          <td class="p-1.5 border border-slate-400 text-center font-bold">${escapeHtml(it.statusLabel)}</td>
+          <td class="p-1.5 border border-slate-400 text-center">${escapeHtml(it.micType)}</td>
+          <td class="p-1.5 border border-slate-400 text-right">${escapeHtml(it.sector)}</td>
+          <td class="p-1.5 border border-slate-400 text-right font-bold">${escapeHtml(it.holder)}</td>
+          <td class="p-1.5 border border-slate-400 text-center">${escapeHtml(it.date)}</td>
+        </tr>
+      `).join('');
+      runPrint(`
+        <div dir="rtl" class="a4-paper">
+          <div class="text-center border-b-2 border-slate-900 pb-3 mb-3">
+            <h1 class="text-xl font-extrabold">خريطة وجرد السيريالات الكامل (HS-1 إلى HS-${reg.total})</h1>
+            <p class="text-xs text-slate-500 mt-1">City Centre Almaza &amp; G4S | ${escapeHtml(getTodayDisplay())}</p>
+          </div>
+          <table dir="rtl" class="w-full border-collapse border border-slate-400 text-[11px]">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2 border border-slate-400 text-center w-20">السيريال</th>
+                <th class="p-2 border border-slate-400 text-center w-28">الحالة</th>
+                <th class="p-2 border border-slate-400 text-center w-20">النوع</th>
+                <th class="p-2 border border-slate-400 text-right w-40">القطاع / الموقع</th>
+                <th class="p-2 border border-slate-400 text-right">المستلم / التفاصيل</th>
+                <th class="p-2 border border-slate-400 text-center w-24">التاريخ</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <p class="text-center text-[10px] text-slate-500 mt-4 pt-2 border-t border-slate-300">City Centre Almaza — غرفة التحكم</p>
+        </div>
+      `, true);
     };
 
     // ==================== لوحة الإحصائيات ومطابقة الجرد ====================
@@ -1802,11 +2381,12 @@
       }
       body.innerHTML = filtered.map((r, i) => {
         const safeSerial = escapeHtml(r.serial);
+        const prevBadge = r.prevSerial ? `<div class="text-[10px] text-slate-400 font-normal">سابقاً: ${escapeHtml(r.prevSerial)}</div>` : '';
         return `
         <tr class="hover:bg-slate-50">
           <td class="p-3 text-center">${i + 1}</td>
           <td class="p-3 font-bold">${escapeHtml(r.name)}</td>
-          <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs">${safeSerial}</span></td>
+          <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs" dir="ltr">${safeSerial}</span>${prevBadge}</td>
           <td class="p-3 text-xs">${escapeHtml(r.sector)}</td>
           <td class="p-3 text-center text-xs">${escapeHtml(r.shift || '-')}</td>
           <td class="p-3 text-center text-xs text-slate-500">${escapeHtml(r.date || '-')}</td>
@@ -2257,7 +2837,7 @@
       const id = document.getElementById('hId').value.trim();
       const phone = document.getElementById('hPhone').value.trim();
       const job = document.getElementById('hJob').value.trim();
-      const serial = document.getElementById('hSerial').value.trim();
+      const serial = normalizeSerialStr(document.getElementById('hSerial').value);
       const sector = document.getElementById('hSector').value;
       const reason = document.getElementById('hReason').value;
       const hireDate = document.getElementById('hHireDate').value;
@@ -2270,14 +2850,27 @@
       }
 
       // منع تسجيل نفس السيريال لشخصين نشطين
-      const existing = (window.state.records || []).find(r => r.serial === serial);
+      const existing = (window.state.records || []).find(r => normalizeSerialStr(r.serial) === serial);
       if (existing) {
         showToast(`السماعة ${serial} مسلّمة بالفعل باسم ${existing.name}`, 'bg-rose-600');
         return;
       }
+      const existingDefect = (window.state.returnedArchive || []).find(
+        a => normalizeSerialStr(a.serial) === serial && isActiveDefectStatus(normalizeArchiveStatus(a))
+      );
+      if (existingDefect) {
+        showToast(`السماعة ${serial} مسجلة حالياً بحالة (${normalizeArchiveStatus(existingDefect)})`, 'bg-rose-600');
+        return;
+      }
 
-      if (window.state.available > 0) window.state.available -= 1;
-      else if (window.state.accessDaily > 0) window.state.accessDaily -= 1;
+      const regItem = buildSerialRegistry().items.find(it => it.serial === serial);
+      if (regItem && regItem.statusKey === 'daily' && window.state.accessDaily > 0) {
+        window.state.accessDaily -= 1;
+      } else if (window.state.available > 0) {
+        window.state.available -= 1;
+      } else if (window.state.accessDaily > 0) {
+        window.state.accessDaily -= 1;
+      }
 
       if (sector.includes('ERT')) window.state.ertCount += 1;
       else window.state.accessNoMic += 1;
@@ -2305,7 +2898,8 @@
     };
 
     function deductFromSourcePool(serial, fallbackSector) {
-      const recIdx = (window.state.records || []).findIndex(r => String(r.serial || '').trim().toLowerCase() === serial.toLowerCase());
+      const norm = normalizeSerialStr(serial);
+      const recIdx = (window.state.records || []).findIndex(r => normalizeSerialStr(r.serial) === norm);
       let sourceSector = fallbackSector;
       let handoverDate = getTodayISO();
 
@@ -2314,12 +2908,27 @@
         sourceSector = String(rec.sector || fallbackSector);
         handoverDate = rec.date || getTodayISO();
         window.state.records.splice(recIdx, 1);
-      }
 
-      if (sourceSector.includes('ERT') && window.state.ertCount > 0) window.state.ertCount -= 1;
-      else if (sourceSector.includes('الأكسس') && window.state.accessNoMic > 0) window.state.accessNoMic -= 1;
-      else if (window.state.available > 0) window.state.available -= 1;
-      else if (window.state.accessDaily > 0) window.state.accessDaily -= 1;
+        if (sourceSector.includes('ERT') && window.state.ertCount > 0) window.state.ertCount -= 1;
+        else if (sourceSector.includes('الأكسس') && window.state.accessNoMic > 0) window.state.accessNoMic -= 1;
+        else if (window.state.available > 0) window.state.available -= 1;
+        else if (window.state.accessDaily > 0) window.state.accessDaily -= 1;
+      } else {
+        const regItem = buildSerialRegistry().items.find(it => it.serial === norm);
+        if (regItem && regItem.statusKey === 'daily' && window.state.accessDaily > 0) {
+          window.state.accessDaily -= 1;
+          sourceSector = 'خدمات الأكسس اليومية';
+        } else if (window.state.available > 0) {
+          window.state.available -= 1;
+          sourceSector = 'المخزن الرئيسي';
+        } else if (window.state.accessDaily > 0) {
+          window.state.accessDaily -= 1;
+        } else if (sourceSector.includes('ERT') && window.state.ertCount > 0) {
+          window.state.ertCount -= 1;
+        } else if (sourceSector.includes('الأكسس') && window.state.accessNoMic > 0) {
+          window.state.accessNoMic -= 1;
+        }
+      }
 
       return { sourceSector, handoverDate };
     }
@@ -2327,10 +2936,24 @@
     window.submitDamage = function(e) {
       e.preventDefault();
       const name = document.getElementById('dName').value.trim();
-      const serial = document.getElementById('dSerial').value.trim();
+      const serial = normalizeSerialStr(document.getElementById('dSerial').value);
       const sector = document.getElementById('dSector').value;
       const reason = document.getElementById('dReason').value.trim();
       const today = getTodayISO();
+
+      const num = parseSerialNum(serial);
+      const total = Number(window.state.total) || 70;
+      if (num === null || num < 1 || num > total) {
+        showToast(`يرجى إدخال سيريال صحيح ضمن النطاق HS-1 إلى HS-${total}`, 'bg-rose-600');
+        return;
+      }
+      const existingDefect = (window.state.returnedArchive || []).find(
+        a => normalizeSerialStr(a.serial) === serial && isActiveDefectStatus(normalizeArchiveStatus(a))
+      );
+      if (existingDefect) {
+        showToast(`السماعة ${serial} مسجلة بالفعل بحالة (${normalizeArchiveStatus(existingDefect)})`, 'bg-rose-600');
+        return;
+      }
 
       const { sourceSector, handoverDate } = deductFromSourcePool(serial, sector);
       window.state.broken += 1;
@@ -2372,10 +2995,24 @@
     window.submitLoss = function(e) {
       e.preventDefault();
       const name = document.getElementById('lName').value.trim();
-      const serial = document.getElementById('lSerial').value.trim();
+      const serial = normalizeSerialStr(document.getElementById('lSerial').value);
       const sector = document.getElementById('lSector').value;
       const reason = document.getElementById('lReason').value;
       const today = getTodayISO();
+
+      const num = parseSerialNum(serial);
+      const total = Number(window.state.total) || 70;
+      if (num === null || num < 1 || num > total) {
+        showToast(`يرجى إدخال سيريال صحيح ضمن النطاق HS-1 إلى HS-${total}`, 'bg-rose-600');
+        return;
+      }
+      const existingDefect = (window.state.returnedArchive || []).find(
+        a => normalizeSerialStr(a.serial) === serial && isActiveDefectStatus(normalizeArchiveStatus(a))
+      );
+      if (existingDefect) {
+        showToast(`السماعة ${serial} مسجلة بالفعل بحالة (${normalizeArchiveStatus(existingDefect)})`, 'bg-rose-600');
+        return;
+      }
 
       const { sourceSector, handoverDate } = deductFromSourcePool(serial, sector);
       window.state.lost += 1;
@@ -3099,6 +3736,98 @@
           applyTableOutline(wsArchive, 4, 1, totalArcRow, 7);
         }
 
+        // 4) ورقة خريطة السيريالات الكاملة (HS-1 إلى HS-70)
+        const reg = buildSerialRegistry();
+        const wsSerials = wb.addWorksheet(`خريطة السيريالات (1-${reg.total})`, {
+          properties: { tabColor: { argb: C.greenFg } },
+          views: [{ state: 'frozen', ySplit: 4, rightToLeft: true, showGridLines: true }],
+          pageSetup: {
+            paperSize: 9,
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            horizontalCentered: true,
+            margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 },
+            printTitlesRow: '1:4'
+          },
+          headerFooter: {
+            oddFooter: '&C&9&"Arial"صفحة &P من &N  |  خريطة السيريالات الكاملة — Almaza & G4S'
+          }
+        });
+
+        wsSerials.columns = [
+          { width: 13 },
+          { width: 18 },
+          { width: 14 },
+          { width: 26 },
+          { width: 38 },
+          { width: 26 },
+          { width: 15 },
+          { width: 15 }
+        ];
+
+        wsSerials.mergeCells('A1:H1');
+        wsSerials.getCell('A1').value = `${RLM}خريطة وجرد السيريالات الكامل (HS-1 إلى HS-${reg.total}) — City Centre Almaza & G4S`;
+        wsSerials.getRow(1).height = 34;
+        styleRange(wsSerials, 1, 1, 1, 8, {
+          fill: solidFill(C.navy),
+          font: makeFont(14, true, C.white),
+          alignment: makeAlign('center'),
+          border: { bottom: { style: 'thick', color: { argb: C.gold } } }
+        });
+
+        wsSerials.mergeCells('A2:H2');
+        wsSerials.getCell('A2').value = `${RLM}تاريخ الإصدار: ${todayStr}   |   إجمالي السيريالات: ${reg.total}   |   التكرارات: ${reg.duplicates.length}`;
+        wsSerials.getRow(2).height = 22;
+        styleRange(wsSerials, 2, 1, 2, 8, { fill: solidFill(C.ice), font: makeFont(10, true, C.navy), alignment: makeAlign('center'), border: thinBorder });
+        wsSerials.getRow(3).height = 8;
+
+        wsSerials.getRow(4).values = ['السيريال', 'الحالة', 'النوع', 'القطاع / الموقع', 'المستلم / التفاصيل', 'الوردية', 'التاريخ', 'السيريال السابق'];
+        wsSerials.getRow(4).height = 26;
+        styleRange(wsSerials, 4, 1, 4, 8, { fill: solidFill(C.navy), font: makeFont(10.5, true, C.white), alignment: makeAlign('center'), border: thinBorder });
+
+        const stStyle = {
+          store: { bg: C.greenBg, fg: C.greenFg },
+          daily: { bg: C.blueBg, fg: C.blueFg },
+          access: { bg: C.blueBg, fg: C.blueFg },
+          ert: { bg: C.indigoBg, fg: C.indigoFg },
+          broken: { bg: C.amberBg, fg: C.amberFg },
+          lost: { bg: C.roseBg, fg: C.roseFg }
+        };
+
+        reg.items.forEach((it, i) => {
+          const r = 5 + i;
+          const rowBg = i % 2 === 0 ? C.white : C.zebra;
+          const sCol = stStyle[it.statusKey] || { bg: rowBg, fg: C.navy };
+          wsSerials.getRow(r).height = 22;
+          wsSerials.getCell(r, 1).value = it.serial;
+          wsSerials.getCell(r, 2).value = it.statusLabel;
+          wsSerials.getCell(r, 3).value = it.micType;
+          wsSerials.getCell(r, 4).value = `${RLM}${it.sector}`;
+          wsSerials.getCell(r, 5).value = `${RLM}${it.holder}`;
+          wsSerials.getCell(r, 6).value = `${RLM}${it.shift}`;
+          wsSerials.getCell(r, 7).value = it.date;
+          wsSerials.getCell(r, 8).value = it.prevSerial || '-';
+
+          styleRange(wsSerials, r, 1, r, 1, { fill: solidFill(rowBg), font: makeFont(10, true, C.navy), alignment: makeAlign('center'), border: thinBorder });
+          styleRange(wsSerials, r, 2, r, 2, { fill: solidFill(sCol.bg), font: makeFont(9.5, true, sCol.fg), alignment: makeAlign('center'), border: thinBorder });
+          styleRange(wsSerials, r, 3, r, 3, { fill: solidFill(rowBg), font: makeFont(9.5, false, C.navy), alignment: makeAlign('center'), border: thinBorder });
+          styleRange(wsSerials, r, 4, r, 5, { fill: solidFill(rowBg), font: makeFont(9.5, false, C.navy), alignment: makeAlign('right'), border: thinBorder });
+          styleRange(wsSerials, r, 6, r, 8, { fill: solidFill(rowBg), font: makeFont(9.5, false, C.navy), alignment: makeAlign('center'), border: thinBorder });
+        });
+
+        const totalSerRow = 5 + reg.items.length;
+        wsSerials.getRow(totalSerRow).height = 26;
+        wsSerials.getCell(totalSerRow, 1).value = 'الإجمالي';
+        wsSerials.getCell(totalSerRow, 2).value = { formula: `COUNTA(A5:A${totalSerRow - 1})`, result: reg.items.length };
+        wsSerials.mergeCells(`C${totalSerRow}:H${totalSerRow}`);
+        wsSerials.getCell(totalSerRow, 3).value = `${RLM}تم حصر جميع السماعات بتسلسل موحّد من HS-1 إلى HS-${reg.total}`;
+        styleRange(wsSerials, totalSerRow, 1, totalSerRow, 8, { fill: solidFill(C.totalBg), font: makeFont(10, true, C.navy), alignment: makeAlign('center'), border: totalBorder });
+        wsSerials.getCell(totalSerRow, 2).numFmt = '#,##0';
+        wsSerials.autoFilter = { from: { row: 4, column: 1 }, to: { row: totalSerRow - 1, column: 8 } };
+        applyTableOutline(wsSerials, 4, 1, totalSerRow, 8);
+
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -3142,6 +3871,10 @@
           const parsed = JSON.parse(reader.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
           window.state = { ...cloneObj(DEFAULT_STATE), ...parsed };
+          if (window.state.serialRenumberVersion !== SERIAL_RENUMBER_VERSION) {
+            runFullRenumberLogic(window.state);
+            addAudit('استعادة وإعادة ترقيم', 'استعادة نسخة احتياطية قديمة وإعادة ترقيم السماعات تلقائياً من HS-1 إلى HS-70');
+          }
           saveState();
           renderAll();
           showToast('تمت استعادة النسخة الاحتياطية بنجاح');
@@ -3384,6 +4117,48 @@
         const idx = parseInt(mWaBtn.dataset.modalWaIdx, 10);
         const c = window.state.contacts[idx];
         if (c) window.sendWhatsAppTo(c.phone, c.name);
+        return;
+      }
+
+      const sFilterBtn = e.target.closest('.serial-filter-btn');
+      if (sFilterBtn) {
+        serialMapFilter = sFilterBtn.dataset.serialFilter || 'all';
+        renderSerialMap();
+        return;
+      }
+
+      const sTileBtn = e.target.closest('.serial-tile-btn');
+      if (sTileBtn) {
+        const ser = sTileBtn.dataset.tileSerial;
+        const searchEl = document.getElementById('searchSerials');
+        if (searchEl) {
+          searchEl.value = (searchEl.value.trim().toUpperCase() === ser) ? '' : ser;
+          serialMapFilter = 'all';
+          renderSerialMap();
+          document.getElementById('serialTableBody')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+
+      const sRowBtn = e.target.closest('.serial-row-action-btn');
+      if (sRowBtn) {
+        const act = sRowBtn.dataset.srowAction;
+        const ser = sRowBtn.dataset.serial;
+        if (act === 'deliver') {
+          switchTab('handover');
+          populateSerialSelect();
+          const sel = document.getElementById('hSerial');
+          if (sel) sel.value = ser;
+          updateHandoverPreview();
+          showToast(`تم تجهيز ${ser} في نموذج التسليم`);
+        } else if (act === 'view') {
+          window.viewRecordDeclaration(ser);
+        } else if (act === 'archive') {
+          switchTab('archive');
+          const arcSearch = document.getElementById('searchArchive');
+          if (arcSearch) arcSearch.value = ser;
+          renderArchive();
+        }
       }
     });
 
@@ -3423,6 +4198,7 @@
 
     function renderAll() {
       updateDashboard();
+      renderSerialMap();
       renderRecords();
       renderArchive();
       renderAudit();
