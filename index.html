@@ -1550,20 +1550,34 @@
 
     function renderArchive() {
       const list = window.state.returnedArchive || [];
+      const lostSerials = new Set(['HS-03', 'HS-05', 'HS-08', 'HS-19', 'HS-30', 'HS-31', 'HS-24']);
       setText('archiveCount', list.length);
       const body = document.getElementById('archiveTableBody');
       if (!body) return;
-      body.innerHTML = list.map((a, i) => `
+      body.innerHTML = list.map((a, i) => {
+        // معالجة الحالات القديمة التي لا تحتوي على حقل status أو تحفظه باسم type
+        let status = a.status || a.type;
+        if (!status || status === 'undefined') {
+          status = lostSerials.has(a.serial) ? 'مفقودة' : 'سليمة';
+        }
+        const badgeClass =
+          status === 'مفقودة' || status === 'فقد'
+            ? 'bg-rose-100 text-rose-700'
+            : status === 'معطلة' || status === 'تلف'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-emerald-100 text-emerald-700';
+        return `
         <tr class="hover:bg-slate-50">
           <td class="p-3">${i + 1}</td>
-          <td class="p-3 font-bold">${a.name}</td>
+          <td class="p-3 font-bold">${a.name || a.detail || '-'}</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-xs">${a.serial}</span></td>
-          <td class="p-3 text-xs">${a.sector}</td>
-          <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.status === 'مفقودة' ? 'bg-rose-100 text-rose-700' : a.status === 'معطلة' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${a.status}</span></td>
-          <td class="p-3 text-center text-xs">${a.handoverDate || '-'}</td>
-          <td class="p-3 text-center text-xs">${a.returnDate || '-'}</td>
+          <td class="p-3 text-xs">${a.sector || '-'}</td>
+          <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${status}</span></td>
+          <td class="p-3 text-center text-xs">${a.handoverDate || a.date || '-'}</td>
+          <td class="p-3 text-center text-xs">${a.returnDate || a.date || '-'}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderAudit() {
