@@ -85,6 +85,21 @@
     body.dark-mode .text-muted-dark {
       color: #94a3b8 !important;
     }
+    body.dark-mode .row-menu-item:hover {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .row-menu-divider {
+      border-color: #334155 !important;
+    }
+    /* حركة فتح القائمة المنسدلة العائمة لأزرار الجدول */
+    .row-action-menu {
+      transform-origin: top center;
+      animation: menuPopIn 0.14s ease-out;
+    }
+    @keyframes menuPopIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     /* بقاء ورقة المعاينة الرسمية بخلفية بيضاء ونص واضح دائماً */
     body.dark-mode .a4-paper {
       background-color: #ffffff !important;
@@ -715,6 +730,8 @@
             <h2 class="text-lg font-extrabold text-rose-700">تقرير تلفيات سماعة</h2>
             <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">معتمد إدارياً</span>
           </div>
+          <!-- تنبيه تلقائي يظهر عند فتح التقرير من زر الحالة في السجلات -->
+          <div id="damageDraftBanner" class="hidden mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-900"></div>
           <form id="damageForm" onsubmit="submitDamage(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold mb-1">1. اسم الفرد ثلاثي *</label>
@@ -885,6 +902,8 @@
             <h2 class="text-lg font-extrabold text-purple-700">تقرير فقد (إقرار فقدان سماعة)</h2>
             <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold">معتمد إدارياً</span>
           </div>
+          <!-- تنبيه تلقائي يظهر عند فتح التقرير من زر الحالة في السجلات -->
+          <div id="lossDraftBanner" class="hidden mb-3 rounded-2xl border border-purple-300 bg-purple-50 p-3 text-xs font-bold text-purple-900"></div>
           <form id="lossForm" onsubmit="submitLoss(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold mb-1">1. اسم الفرد ثلاثي *</label>
@@ -1076,7 +1095,7 @@
                 <th class="p-3 text-start">القطاع</th>
                 <th class="p-3 text-center">الوردية</th>
                 <th class="p-3 text-center w-28">التاريخ</th>
-                <th class="p-3 text-center w-64">إجراء</th>
+                <th class="p-3 text-center w-64 min-w-[260px]">إجراء</th>
               </tr>
             </thead>
             <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
@@ -1390,9 +1409,14 @@
       <p id="confirmModalText" class="text-xs text-slate-600 leading-relaxed"></p>
       <div class="flex gap-2 justify-center">
         <button type="button" id="confirmModalYesBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">تأكيد</button>
-        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إلغاء</button>
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إلغاء</button>
       </div>
     </div>
+  </div>
+
+  <!-- القائمة المنسدلة العائمة لأزرار جدول السجلات (أدوات / الحالة) لمنع القصّ داخل Overflow -->
+  <div id="rowActionMenu" role="menu" aria-hidden="true"
+       class="row-action-menu hidden fixed z-50 w-56 surface-card bg-white rounded-2xl shadow-2xl border border-slate-200 p-1.5 space-y-0.5 text-slate-800">
   </div>
 
   <!-- منطقة الطباعة A4 المستقلة -->
@@ -1841,6 +1865,8 @@
     let pendingConfirmAction = null;
     let editingRecordSerial = null;
     let serialMapFilter = 'all';
+    let activeStatusDraft = null; // تتبع مسودة تقرير تالف/فقدان لمنع مضاعفة خصم الجرد عند الحفظ
+    let openMenuState = null;     // حالة القائمة المنسدلة العائمة في جدول السجلات
 
     function loadLocalState() {
       let merged = cloneObj(DEFAULT_STATE);
@@ -2034,6 +2060,7 @@
 
     // ==================== التنقل بين التبويبات ====================
     window.switchTab = function(tabName) {
+      closeRowMenu();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.remove('hidden');
@@ -2596,6 +2623,7 @@
       }
       body.innerHTML = filtered.map((r, i) => {
         const safeSerial = escapeHtml(r.serial);
+        const isEn = currentLang === 'en';
         const prevBadge = r.prevSerial ? `<div class="text-[10px] text-slate-400 font-normal">سابقاً: ${escapeHtml(r.prevSerial)}</div>` : '';
         return `
         <tr class="hover:bg-slate-50">
@@ -2606,16 +2634,287 @@
           <td class="p-3 text-center text-xs">${escapeHtml(r.shift || '-')}</td>
           <td class="p-3 text-center text-xs text-slate-500">${escapeHtml(r.date || '-')}</td>
           <td class="p-3 text-center">
-            <div class="flex items-center justify-center gap-1.5 flex-wrap">
-              <button type="button" data-action="view" data-serial="${safeSerial}" class="rec-action-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">معاينة</button>
-              <button type="button" data-action="edit" data-serial="${safeSerial}" class="rec-action-btn px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">تعديل</button>
-              <button type="button" data-action="return" data-serial="${safeSerial}" class="rec-action-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">إرجاع</button>
-              <button type="button" data-action="delete" data-serial="${safeSerial}" class="rec-action-btn px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">حذف</button>
+            <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
+              <button type="button" data-action="view" data-serial="${safeSerial}"
+                      class="rec-action-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7s-8.268-2.943-9.542-7z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>${isEn ? 'Preview' : 'معاينة'}</span>
+              </button>
+              <button type="button" data-menu-type="tools" data-serial="${safeSerial}" aria-haspopup="menu" aria-expanded="false"
+                      class="row-menu-trigger inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-sm transition whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1 1 0 011.35-.936 1.724 1.724 0 002.573 1.066 1 1 0 011.618.778 1.724 1.724 0 001.515 1.515 1 1 0 01.778 1.618 1.724 1.724 0 001.066 2.573 1 1 0 01-.936 1.35 1.724 1.724 0 00-1.066 2.573 1 1 0 01-.778 1.618 1.724 1.724 0 00-1.515 1.515 1 1 0 01-1.618.778 1.724 1.724 0 00-2.573 1.066 1 1 0 01-1.35-.936 1.724 1.724 0 00-2.573-1.066 1 1 0 01-1.618-.778 1.724 1.724 0 00-1.515-1.515 1 1 0 01-.778-1.618 1.724 1.724 0 00-1.066-2.573 1 1 0 01.936-1.35 1.724 1.724 0 001.066-2.573 1 1 0 01.778-1.618 1.724 1.724 0 001.515-1.515 1 1 0 011.618-.778 1.724 1.724 0 002.573-1.066z"></path>
+                  <circle cx="12" cy="12" r="2.6"></circle>
+                </svg>
+                <span>${isEn ? 'Tools' : 'أدوات'}</span>
+                <svg class="w-3 h-3 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+              <button type="button" data-menu-type="status" data-serial="${safeSerial}" aria-haspopup="menu" aria-expanded="false"
+                      class="row-menu-trigger inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                </svg>
+                <span>${isEn ? 'Status' : 'الحالة'}</span>
+                <svg class="w-3 h-3 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
             </div>
           </td>
         </tr>`;
       }).join('');
     }
+
+    // إغلاق القائمة المنسدلة العائمة لأزرار الجدول
+    function closeRowMenu() {
+      const menu = document.getElementById('rowActionMenu');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.setAttribute('aria-hidden', 'true');
+        menu.innerHTML = '';
+      }
+      if (openMenuState?.triggerEl) {
+        openMenuState.triggerEl.setAttribute('aria-expanded', 'false');
+      }
+      openMenuState = null;
+    }
+
+    // فتح وتموضع القائمة المنسدلة العائمة (أدوات / الحالة) بدون قصّ داخل الجدول
+    function openRowMenu(triggerEl, type, serial) {
+      if (openMenuState && openMenuState.triggerEl === triggerEl) {
+        closeRowMenu();
+        return;
+      }
+      closeRowMenu();
+      const menu = document.getElementById('rowActionMenu');
+      if (!menu) return;
+
+      const isEn = currentLang === 'en';
+      const safeSerial = escapeHtml(serial);
+
+      if (type === 'tools') {
+        menu.innerHTML = `
+          <div class="px-2.5 py-1 text-[10px] font-extrabold text-slate-400 border-b row-menu-divider border-slate-100 mb-1 flex items-center justify-between">
+            <span>${isEn ? 'Record Tools' : 'أدوات السجل'}</span>
+            <span dir="ltr" class="text-indigo-600">${safeSerial}</span>
+          </div>
+          <button type="button" role="menuitem" data-action="edit" data-serial="${safeSerial}"
+                  class="rec-action-btn row-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-amber-50 text-start text-xs font-bold transition">
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+              </svg>
+            </span>
+            <span>${isEn ? 'Edit Record' : 'تعديل'}</span>
+          </button>
+          <button type="button" role="menuitem" data-action="return" data-serial="${safeSerial}"
+                  class="rec-action-btn row-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-emerald-50 text-start text-xs font-bold transition">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l6-6M3 10l6 6"></path>
+              </svg>
+            </span>
+            <span>${isEn ? 'Return to Store' : 'إرجاع'}</span>
+          </button>
+          <div class="my-1 border-t row-menu-divider border-slate-100"></div>
+          <button type="button" role="menuitem" data-action="delete" data-serial="${safeSerial}"
+                  class="rec-action-btn row-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-rose-50 text-rose-600 text-start text-xs font-bold transition">
+            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h12"></path>
+              </svg>
+            </span>
+            <span>${isEn ? 'Delete Record' : 'حذف'}</span>
+          </button>
+        `;
+      } else {
+        menu.innerHTML = `
+          <div class="px-2.5 py-1 text-[10px] font-extrabold text-slate-400 border-b row-menu-divider border-slate-100 mb-1 flex items-center justify-between">
+            <span>${isEn ? 'Report Status' : 'تغيير حالة السماعة'}</span>
+            <span dir="ltr" class="text-rose-600">${safeSerial}</span>
+          </div>
+          <button type="button" role="menuitem" data-action="damage" data-serial="${safeSerial}"
+                  class="rec-action-btn row-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-amber-50 text-start transition">
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"></path>
+              </svg>
+            </span>
+            <div class="leading-tight">
+              <div class="text-xs font-extrabold text-amber-700">${isEn ? 'Damaged' : 'تالف'}</div>
+              <div class="text-[10px] text-slate-500">${isEn ? 'Open report & update stock' : 'تقرير تلفيات وتعديل الجرد'}</div>
+            </div>
+          </button>
+          <button type="button" role="menuitem" data-action="loss" data-serial="${safeSerial}"
+                  class="rec-action-btn row-menu-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-purple-50 text-start transition">
+            <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 8v3m0 3h.01"></path>
+              </svg>
+            </span>
+            <div class="leading-tight">
+              <div class="text-xs font-extrabold text-purple-700">${isEn ? 'Lost' : 'فقدان'}</div>
+              <div class="text-[10px] text-slate-500">${isEn ? 'Open report & update stock' : 'تقرير فقد وتعديل الجرد'}</div>
+            </div>
+          </button>
+        `;
+      }
+
+      menu.classList.remove('hidden');
+      menu.setAttribute('aria-hidden', 'false');
+      triggerEl.setAttribute('aria-expanded', 'true');
+
+      // حساب الموقع بدقة داخل حدود الشاشة (مع قلب الاتجاه لأعلى عند القرب من أسفل الصفحة)
+      const rect = triggerEl.getBoundingClientRect();
+      const menuW = menu.offsetWidth || 224;
+      const menuH = menu.offsetHeight || 160;
+      const isRtl = document.documentElement.dir !== 'ltr';
+
+      let left = isRtl ? rect.left : (rect.right - menuW);
+      if (left < 8) left = 8;
+      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+
+      let top = rect.bottom + 6;
+      if (top + menuH > window.innerHeight - 8) {
+        top = Math.max(8, rect.top - menuH - 6);
+      }
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      openMenuState = { type, serial, triggerEl };
+    }
+
+    function setSelectValueSafe(selectEl, value, fallback) {
+      if (!selectEl) return;
+      const val = String(value || '');
+      const hasOption = Array.from(selectEl.options).some(o => o.value === val);
+      if (hasOption) {
+        selectEl.value = val;
+      } else if (val) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        selectEl.appendChild(opt);
+        selectEl.value = val;
+      } else if (fallback) {
+        selectEl.value = fallback;
+      }
+    }
+
+    // تحويل سجل إلى تالف أو فقدان فوراً مع تعديل الجرد وفتح التقرير معبّأ تلقائياً
+    window.triggerStatusReport = function(serial, reportType) {
+      const normSerial = normalizeSerialStr(serial);
+      const rec = (window.state.records || []).find(r => normalizeSerialStr(r.serial) === normSerial);
+      if (!rec) {
+        showToast('تعذر العثور على هذا السجل في قائمة التسليمات الحالية', 'bg-rose-600');
+        return;
+      }
+
+      const existingDefect = (window.state.returnedArchive || []).find(
+        a => normalizeSerialStr(a.serial) === normSerial && isActiveDefectStatus(normalizeArchiveStatus(a))
+      );
+      if (existingDefect) {
+        showToast(`السماعة ${normSerial} مسجلة بالفعل بحالة (${normalizeArchiveStatus(existingDefect)})`, 'bg-rose-600');
+        return;
+      }
+
+      const recData = {
+        name: rec.name || '',
+        id: rec.id || '',
+        phone: rec.phone || '',
+        job: rec.job || '',
+        sector: rec.sector || (reportType === 'loss' ? 'قطاع ERT (بالمايك)' : 'قطاع الأكسس (بدون مايك)'),
+        shift: rec.shift && rec.shift !== '-' ? rec.shift : 'الوردية الصباحية (08:30 ص - 04:30 م)',
+        serial: normSerial
+      };
+      const today = getTodayISO();
+
+      // خصم السماعة من القطاع النشط وإزالتها من السجلات قبل إضافتها للمعطلة/المفقودة
+      const { sourceSector, handoverDate } = deductFromSourcePool(normSerial, recData.sector);
+
+      if (reportType === 'damage') {
+        const defaultReason = 'تلف / عطل أثناء العمل';
+        window.state.broken += 1;
+        window.state.returnedArchive.unshift({
+          name: `${recData.name} (${defaultReason})`,
+          holderName: recData.name,
+          reason: defaultReason,
+          serial: normSerial,
+          sector: sourceSector,
+          status: 'معطلة',
+          handoverDate,
+          returnDate: today
+        });
+        addAudit('تقرير تلف', `تحويل ${normSerial} (${recData.name}) من السجلات إلى السماعات المعطلة وتعديل الجرد تلقائياً`);
+        activeStatusDraft = { type: 'damage', serial: normSerial };
+        saveState();
+        renderAll();
+        switchTab('damage');
+
+        document.getElementById('damageForm')?.reset();
+        resetPreviewImage('prevDDamageImg', 'prevDDamagePlaceholder');
+        document.getElementById('dName').value = recData.name;
+        document.getElementById('dId').value = recData.id;
+        document.getElementById('dPhone').value = recData.phone;
+        document.getElementById('dJob').value = recData.job;
+        setSelectValueSafe(document.getElementById('dSector'), sourceSector, 'قطاع الأكسس (بدون مايك)');
+        document.getElementById('dSerial').value = normSerial;
+        setSelectValueSafe(document.getElementById('dShift'), recData.shift, 'الوردية الصباحية (08:30 ص - 04:30 م)');
+        const reasonInput = document.getElementById('dReason');
+        if (reasonInput) reasonInput.value = defaultReason;
+        updateDamagePreview();
+
+        const banner = document.getElementById('damageDraftBanner');
+        if (banner) {
+          banner.textContent = `تم تعديل الجرد تلقائياً ونقل (${normSerial}) إلى السماعات المعطلة. يمكنك تعديل سبب التلف وإرفاق صورة ثم الطباعة أو الضغط على «حفظ» لتحديث البيانات فقط.`;
+          banner.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => { reasonInput?.focus(); reasonInput?.select(); }, 120);
+        showToast(`تم نقل ${normSerial} إلى المعطلة وتعديل الجرد وفتح تقرير التلفيات`, 'bg-amber-600');
+      } else {
+        const defaultReason = 'استقالة وعدم تسليم العهدة';
+        window.state.lost += 1;
+        window.state.returnedArchive.unshift({
+          name: `${recData.name} (${defaultReason})`,
+          holderName: recData.name,
+          reason: defaultReason,
+          serial: normSerial,
+          sector: sourceSector,
+          status: 'مفقودة',
+          handoverDate,
+          returnDate: today
+        });
+        addAudit('تقرير فقد', `تحويل ${normSerial} (${recData.name}) من السجلات إلى السماعات المفقودة وتعديل الجرد تلقائياً`);
+        activeStatusDraft = { type: 'loss', serial: normSerial };
+        saveState();
+        renderAll();
+        switchTab('loss');
+
+        document.getElementById('lossForm')?.reset();
+        document.getElementById('lName').value = recData.name;
+        document.getElementById('lId').value = recData.id;
+        document.getElementById('lPhone').value = recData.phone;
+        setSelectValueSafe(document.getElementById('lSector'), sourceSector, 'قطاع ERT (بالمايك)');
+        document.getElementById('lSerial').value = normSerial;
+        setSelectValueSafe(document.getElementById('lReason'), defaultReason, 'استقالة وعدم تسليم العهدة');
+        updateLossPreview();
+
+        const banner = document.getElementById('lossDraftBanner');
+        if (banner) {
+          banner.textContent = `تم تعديل الجرد تلقائياً ونقل (${normSerial}) إلى السماعات المفقودة. يمكنك مراجعة سبب الفقد ثم الطباعة أو الضغط على «حفظ» لتحديث البيانات فقط.`;
+          banner.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`تم نقل ${normSerial} إلى المفقودة وتعديل الجرد وفتح تقرير الفقد`, 'bg-purple-600');
+      }
+    };
 
     window.viewRecordDeclaration = function(serial) {
       const rec = (window.state.records || []).find(r => r.serial === serial);
@@ -3194,6 +3493,30 @@
         showToast(`يرجى إدخال سيريال صحيح ضمن النطاق HS-1 إلى HS-${total}`, 'bg-rose-600');
         return;
       }
+
+      // إذا فُتح التقرير من زر الحالة في السجلات نحدّث نفس السجل بالأرشيف دون تكرار الخصم من الجرد
+      if (activeStatusDraft && activeStatusDraft.type === 'damage' && activeStatusDraft.serial === serial) {
+        const draftIdx = (window.state.returnedArchive || []).findIndex(
+          a => normalizeSerialStr(a.serial) === serial && (normalizeArchiveStatus(a) === 'معطلة' || normalizeArchiveStatus(a) === 'تلف')
+        );
+        if (draftIdx !== -1) {
+          window.state.returnedArchive[draftIdx].name = `${name} (${reason})`;
+          window.state.returnedArchive[draftIdx].holderName = name;
+          window.state.returnedArchive[draftIdx].reason = reason;
+          window.state.returnedArchive[draftIdx].sector = sector;
+          window.state.returnedArchive[draftIdx].returnDate = today;
+          addAudit('تحديث تقرير تلف', `تحديث تفاصيل تلف ${serial} باسم ${name} — ${reason}`);
+          activeStatusDraft = null;
+          document.getElementById('damageDraftBanner')?.classList.add('hidden');
+          saveState();
+          e.target.reset();
+          resetPreviewImage('prevDDamageImg', 'prevDDamagePlaceholder');
+          renderAll();
+          showToast(`تم حفظ وتحديث تفاصيل تقرير تلف ${serial} بنجاح (الجرد محدّث مسبقاً)`, 'bg-amber-600');
+          return;
+        }
+      }
+
       const existingDefect = (window.state.returnedArchive || []).find(
         a => normalizeSerialStr(a.serial) === serial && isActiveDefectStatus(normalizeArchiveStatus(a))
       );
@@ -3213,6 +3536,8 @@
         returnDate: today
       });
       addAudit('تقرير تلف', `تسجيل تلف ${serial} باسم ${name} — ${reason}`);
+      if (activeStatusDraft?.type === 'damage') activeStatusDraft = null;
+      document.getElementById('damageDraftBanner')?.classList.add('hidden');
       saveState();
       e.target.reset();
       resetPreviewImage('prevDDamageImg', 'prevDDamagePlaceholder');
@@ -3253,6 +3578,29 @@
         showToast(`يرجى إدخال سيريال صحيح ضمن النطاق HS-1 إلى HS-${total}`, 'bg-rose-600');
         return;
       }
+
+      // إذا فُتح التقرير من زر الحالة في السجلات نحدّث نفس السجل بالأرشيف دون تكرار الخصم من الجرد
+      if (activeStatusDraft && activeStatusDraft.type === 'loss' && activeStatusDraft.serial === serial) {
+        const draftIdx = (window.state.returnedArchive || []).findIndex(
+          a => normalizeSerialStr(a.serial) === serial && (normalizeArchiveStatus(a) === 'مفقودة' || normalizeArchiveStatus(a) === 'فقد')
+        );
+        if (draftIdx !== -1) {
+          window.state.returnedArchive[draftIdx].name = `${name} (${reason})`;
+          window.state.returnedArchive[draftIdx].holderName = name;
+          window.state.returnedArchive[draftIdx].reason = reason;
+          window.state.returnedArchive[draftIdx].sector = sector;
+          window.state.returnedArchive[draftIdx].returnDate = today;
+          addAudit('تحديث تقرير فقد', `تحديث تفاصيل فقد ${serial} باسم ${name} — ${reason}`);
+          activeStatusDraft = null;
+          document.getElementById('lossDraftBanner')?.classList.add('hidden');
+          saveState();
+          e.target.reset();
+          renderAll();
+          showToast(`تم حفظ وتحديث تفاصيل تقرير فقد ${serial} بنجاح (الجرد محدّث مسبقاً)`, 'bg-purple-600');
+          return;
+        }
+      }
+
       const existingDefect = (window.state.returnedArchive || []).find(
         a => normalizeSerialStr(a.serial) === serial && isActiveDefectStatus(normalizeArchiveStatus(a))
       );
@@ -3272,6 +3620,8 @@
         returnDate: today
       });
       addAudit('تقرير فقد', `تسجيل فقد ${serial} باسم ${name} — ${reason}`);
+      if (activeStatusDraft?.type === 'loss') activeStatusDraft = null;
+      document.getElementById('lossDraftBanner')?.classList.add('hidden');
       saveState();
       e.target.reset();
       renderAll();
@@ -4338,14 +4688,27 @@
 
     // ==================== ربط الأحداث التفويضية (Event Delegation) لمنع مشاكل التنصيص ====================
     document.addEventListener('click', (e) => {
+      const menuTrigger = e.target.closest('.row-menu-trigger');
+      if (menuTrigger) {
+        openRowMenu(menuTrigger, menuTrigger.dataset.menuType, menuTrigger.dataset.serial);
+        return;
+      }
+
+      if (!e.target.closest('#rowActionMenu')) {
+        closeRowMenu();
+      }
+
       const recBtn = e.target.closest('.rec-action-btn');
       if (recBtn) {
+        closeRowMenu();
         const action = recBtn.dataset.action;
         const serial = recBtn.dataset.serial;
         if (action === 'view') window.viewRecordDeclaration(serial);
         else if (action === 'edit') window.openEditRecordModal(serial);
         else if (action === 'return') window.returnRecord(serial);
         else if (action === 'delete') window.deleteRecordItem(serial);
+        else if (action === 'damage') window.triggerStatusReport(serial, 'damage');
+        else if (action === 'loss') window.triggerStatusReport(serial, 'loss');
         return;
       }
 
@@ -4425,6 +4788,7 @@
     // إغلاق النوافذ بالضغط على Esc أو الخلفية
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeRowMenu();
         closeAuthModal();
         closeQuickReportModal();
         closeInfoModal();
@@ -4433,7 +4797,11 @@
       }
     });
 
-    // ==================== تثبيت التطبيق PWA ====================
+    // إغلاق القائمة المنسدلة العائمة عند التمرير أو تغيير حجم الشاشة
+    window.addEventListener('resize', closeRowMenu);
+    window.addEventListener('scroll', closeRowMenu, true);
+
+    // التقاط حدث تثبيت التطبيق (PWA) لإظهار زر التثبيت
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
