@@ -818,6 +818,27 @@
     let currentSerialFilter = 'all';
     let currentOfficialFormType = 'delivery';
 
+    function renderBrandLogosHeader(dateText = '', directorText = 'مقدم إلى السيد مدير الموقع : أحمد حسن') {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-3 mb-4 text-xs">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-white border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-center shadow-2xs">
+              <img src="./city centar.png" alt="City Centre Almaza" class="h-9 w-auto object-contain"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+              <span style="display:none;" class="font-extrabold text-slate-900 text-[11px] leading-tight">CITY CENTRE<br/>ALMAZA</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-center shadow-2xs">
+              <img src="./G4S_logotyp.jpg" alt="G4S" class="h-9 w-auto object-contain"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+              <span style="display:none;" class="font-extrabold text-red-600 text-xs">G4S</span>
+            </div>
+          </div>
+          <div class="font-bold text-slate-700">${esc(directorText)}</div>
+          <div class="font-mono text-slate-600">${esc(dateText)}</div>
+        </div>
+      `;
+    }
+
     // ====== الحالة الافتراضية ======
     const DEFAULT_STATE = {
       total: 70,
@@ -1531,7 +1552,9 @@
                 <button type="button" onclick="openUserModal('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold hover:bg-amber-400">تعديل</button>
                 ${!u.isPrimary && u.role !== 'admin' ? `<button type="button" onclick="shareUserInvite('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold hover:bg-cyan-700">رابط التفعيل</button>` : ''}
                 ${!u.isPrimary ? `
-                  <button type="button" onclick="toggleUserActive('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-bold hover:bg-slate-700">${isActive ? 'تعطيل' : 'تفعيل'}</button>
+                  <button type="button" onclick="toggleUserActive('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'} text-[11px] font-bold">
+                    ${isActive ? 'تعطيل' : 'تفعيل'}
+                  </button>
                   <button type="button" onclick="deletePortalUser('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700">حذف</button>
                 ` : ''}
               </div>
@@ -2076,11 +2099,7 @@
       let html = '';
       if (type === 'delivery') {
         html = `
-          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 text-xs">
-            <div class="font-extrabold">سيتي سنتر ألماظة • G4S</div>
-            <div class="font-bold text-slate-600">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
-            <div class="font-mono text-slate-600">${esc(todayAr)}</div>
-          </div>
+          ${renderBrandLogosHeader(todayAr, 'مقدم إلى السيد مدير الموقع : أحمد حسن')}
           <h2 class="text-xl font-extrabold text-center mb-4">إقرار استلام سماعة لاسلكية</h2>
           <table class="w-full text-right border-collapse border border-slate-300 text-xs mb-4">
             <tbody>
@@ -2111,11 +2130,7 @@
         `;
       } else if (type === 'damage') {
         html = `
-          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 text-xs">
-            <div class="font-extrabold">سيتي سنتر ألماظة • G4S</div>
-            <div class="font-bold text-slate-600">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
-            <div class="font-mono text-slate-600">${esc(todayAr)}</div>
-          </div>
+          ${renderBrandLogosHeader(todayAr, 'مقدم إلى السيد مدير الموقع : أحمد حسن')}
           <h2 class="text-xl font-extrabold text-center mb-3">تقرير تلفيات سماعة</h2>
           <p class="text-xs leading-relaxed text-slate-700 mb-4">
             بالإشارة إلى أعمال المتابعة اليومية لعهدة السماعات اللاسلكية بموقع سيتي سنتر ألماظة، نرفع لسيادتكم هذا التقرير لتوثيق حالة تلف السماعة الموضحة بياناتها أدناه وتحديد المسؤولية تمهيداً للعرض على إدارة الموقع.
@@ -2137,11 +2152,7 @@
         `;
       } else {
         html = `
-          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4 text-xs">
-            <div class="font-extrabold">سيتي سنتر ألماظة • G4S</div>
-            <div class="font-bold text-slate-600">مقدم إلى السيد مدير الموقع : أحمد حسن</div>
-            <div class="font-mono text-slate-600">${esc(todayAr)}</div>
-          </div>
+          ${renderBrandLogosHeader(todayAr, 'مقدم إلى السيد مدير الموقع : أحمد حسن')}
           <h2 class="text-xl font-extrabold text-center mb-4">إقرار فقدان سماعة</h2>
           <table class="w-full text-right border-collapse border border-slate-300 text-xs mb-4">
             <tbody>
@@ -2202,11 +2213,8 @@
 
       document.getElementById('printContentContainer').innerHTML = `
         <div class="text-center border-b-2 border-slate-900 pb-4 mb-6">
-          <div class="inline-block bg-slate-100 rounded-xl px-6 py-2 text-sm font-bold text-slate-700 mb-3">
-            مقدم إلى السيد مدير الموقع : أحمد حسن
-          </div>
+          ${renderBrandLogosHeader(dateStr, 'مقدم إلى السيد مدير الموقع : أحمد حسن')}
           <h1 class="text-2xl font-extrabold text-slate-900">التقرير الإحصائي لحالة السماعات اللاسلكية</h1>
-          <p class="text-xs text-slate-500 mt-1">City Centre Almaza & G4S | التاريخ: ${esc(dateStr)}</p>
         </div>
         <table class="w-full text-right border-collapse border border-slate-300 text-sm">
           <thead>
