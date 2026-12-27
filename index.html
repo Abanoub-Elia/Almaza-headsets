@@ -4128,11 +4128,16 @@
         styleRange(wsSummary, 29, 1, 29, 5, { fill: solidFill(C.white), font: makeFont(9, false, C.mutedText), alignment: makeAlign('center'), border: thinBorder });
         applyTableOutline(wsSummary, 27, 1, 29, 5);
 
-        wsSummary.getRow(30).height = 8;
+        // مسافة فاصلة وإضافة سطر التذييل الإنجليزي الرسمي بدلاً من التذييل الآلي المحذوف
+        wsSummary.getRow(30).height = 10;
         wsSummary.mergeCells('A31:E31');
-        wsSummary.getCell('A31').value = `${RLM}تم التصدير آلياً من نظام توزيع ومتابعة السماعات v2.2  |  بالمايك: ${b.withMic}  •  بدون مايك: ${b.withoutMic}`;
-        wsSummary.getRow(31).height = 18;
-        styleRange(wsSummary, 31, 1, 31, 5, { font: makeFont(8.5, false, C.mutedText, true), alignment: makeAlign('center') });
+        wsSummary.getCell('A31').value = 'City Centre Almaza Control Room';
+        wsSummary.getRow(31).height = 24;
+        styleRange(wsSummary, 31, 1, 31, 5, {
+          font: makeFont(9.5, true, C.slateBlue),
+          alignment: { horizontal: 'center', vertical: 'middle', wrapText: true, readingOrder: 'ltr' },
+          border: { top: { style: 'thin', color: { argb: C.border } } }
+        });
 
         wsSummary.pageSetup.printArea = 'A1:E31';
 
