@@ -326,7 +326,7 @@
           <p id="kpiBroken" class="text-3xl font-extrabold text-amber-600 mt-1">13</p>
           <p id="subKpiBroken" class="text-[11px] text-slate-500 mt-1">خارج الخدمة</p>
         </div>
-        <div class="kpi-card surface-card bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
+        <div onclick="openLostInArchive()" title="اضغط لعرض قائمة السماعات المفقودة في الأرشيف" class="kpi-card cursor-pointer surface-card bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
           <p id="lblKpiLost" class="text-xs font-bold text-rose-700">سماعات مفقودة</p>
           <p id="kpiLost" class="text-3xl font-extrabold text-rose-600 mt-1">6</p>
           <p id="subKpiLost" class="text-[11px] text-slate-500 mt-1">مبلّغ عنها</p>
@@ -1151,14 +1151,25 @@
       <div class="surface-card bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="waTabTitle" class="text-lg font-extrabold">جهات الاتصال الرسمية لإرسال تقارير الواتساب</h2>
-            <p class="text-xs text-slate-500 mt-0.5">أدخل أو حدّث أرقام الواتساب الخاصة بكل مسؤول (تُحفظ محلياً وفي النسخة الاحتياطية).</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="waTabTitle" class="text-lg font-extrabold">جهات الاتصال الرسمية لإرسال تقارير الواتساب</h2>
+              <span id="waLockBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                  <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"></path>
+                </svg>
+                <span>للقراءة فقط</span>
+              </span>
+            </div>
+            <p id="waTabSubtitle" class="text-xs text-slate-500 mt-0.5">الأرقام الخمسة الرسمية مقفولة ومُثبّتة نهائياً في النظام ولا يمكن تعديلها.</p>
           </div>
-          <button type="button" onclick="openQuickReportModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
-            معاينة ونسخ التقرير السريع
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnQuickReportPreview" onclick="openQuickReportModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+              معاينة ونسخ التقرير السريع
+            </button>
+          </div>
         </div>
-        <div id="whatsappContactsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="whatsappContactsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"></div>
       </div>
     </section>
 
@@ -1197,6 +1208,22 @@
           <div>
             <label class="block text-xs font-bold mb-1">عهدة ERT (بالمايك)</label>
             <input id="setErtCount" type="number" min="0" onchange="updateNumericSetting('ertCount', this.value)" class="w-full rounded-xl border border-indigo-300 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">إجمالي السماعات</label>
+            <input id="setTotal" type="number" min="0" onchange="updateNumericSetting('total', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">السماعات المعطلة</label>
+            <input id="setBroken" type="number" min="0" onchange="updateNumericSetting('broken', this.value)" class="w-full rounded-xl border border-amber-300 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">السماعات المفقودة</label>
+            <input id="setLost" type="number" min="0" onchange="updateNumericSetting('lost', this.value)" class="w-full rounded-xl border border-rose-300 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">حد تنبيه المخزن</label>
+            <input id="setThreshold" type="number" min="0" onchange="updateThreshold(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
           </div>
         </div>
       </div>
@@ -1375,6 +1402,8 @@
     // ==================== الثوابت والإعدادات الأساسية ====================
     const STORAGE_KEY = 'almaza_headsets_state_v2';
     const SERIAL_RENUMBER_VERSION = 'hs_1_70_v1';
+    const CONTACTS_VERSION = 'contacts_5_v1';
+    const INVENTORY_FIX_VERSION = 'fix_lost_sync_v1';
     // السيريالات المفقودة بعد إعادة الترقيم الشاملة (HS-65 إلى HS-70)
     const LOST_SERIALS_DEFAULT = new Set(['HS-65', 'HS-66', 'HS-67', 'HS-68', 'HS-69', 'HS-70']);
     // السيريالات القديمة لدعم الترقية الآمنة من البيانات المحفوظة سابقاً
@@ -1420,10 +1449,11 @@
     ];
 
     const DEFAULT_CONTACTS = [
-      { id: 'equip', name: 'أبانوب إيليا', nameEn: 'Abanoub Elia', role: 'مسؤول المعدات الأمنية', roleEn: 'Security Equipment Officer', phone: '' },
-      { id: 'control', name: 'أحمد محمد', nameEn: 'Ahmed Mohamed', role: 'مدير / مشرف غرفة التحكم', roleEn: 'Control Room Supervisor', phone: '' },
-      { id: 'admin', name: 'وليد فتح الله', nameEn: 'Walid Fathallah', role: 'أدمن الموقع', roleEn: 'Site Admin', phone: '' },
-      { id: 'manager', name: 'أحمد حسن', nameEn: 'Ahmed Hassan', role: 'مدير الموقع / العمليات', roleEn: 'Site / Operations Manager', phone: '' }
+      { id: 'manager', name: 'أحمد حسن', nameEn: 'Ahmed Hassan', role: 'مدير الموقع', roleEn: 'Site Manager', phone: '01064624600' },
+      { id: 'control', name: 'أحمد محمد', nameEn: 'Ahmed Mohamed', role: 'مدير غرفة التحكم', roleEn: 'Control Room Manager', phone: '01289041706' },
+      { id: 'admin', name: 'وليد فتح الله', nameEn: 'Walid Fathallah', role: 'أدمن الموقع', roleEn: 'Site Admin', phone: '01007737079' },
+      { id: 'equip', name: 'أبانوب إيليا', nameEn: 'Abanoub Elia', role: 'مسؤول المعدات الأمنية', roleEn: 'Security Equipment Officer', phone: '01112647503' },
+      { id: 'control_room', name: 'غرفة التحكم', nameEn: 'Control Room', role: 'رقم غرفة التحكم المباشر', roleEn: 'Control Room Direct Line', phone: '01062974869' }
     ];
 
     const DEFAULT_STATE = {
@@ -1439,6 +1469,8 @@
       lost: 6,
       lowStockThreshold: 20,
       serialRenumberVersion: SERIAL_RENUMBER_VERSION,
+      contactsVersion: CONTACTS_VERSION,
+      inventoryFixVersion: INVENTORY_FIX_VERSION,
       records: INITIAL_RECORDS,
       returnedArchive: INITIAL_ARCHIVE,
       contacts: DEFAULT_CONTACTS,
@@ -1565,10 +1597,12 @@
     }
 
     // إعادة ترقيم شاملة وحتمية لجميع السماعات من HS-1 إلى HS-70 (دون حذف أي بيانات محفوظة)
-    function runFullRenumberLogic(targetState) {
+    function runFullRenumberLogic(targetState, options = {}) {
       const oldTotal = Number(targetState.total) || 70;
       const oldRecords = Array.isArray(targetState.records) ? targetState.records : [];
       const oldArchive = Array.isArray(targetState.returnedArchive) ? targetState.returnedArchive : [];
+      const allowLegacyFallback = Boolean(options.allowLegacyFallback);
+      const allowBrokenPlaceholders = Boolean(options.allowBrokenPlaceholders);
 
       const accessNoMicRecs = [];
       const ertAndMicRecs = [];
@@ -1589,17 +1623,28 @@
 
       oldArchive.forEach(a => {
         const copy = { ...a };
-        const st = normalizeArchiveStatus(copy, true);
+        const st = normalizeArchiveStatus(copy, allowLegacyFallback);
         copy.status = st;
         if (st === 'معطلة' || st === 'تلف') brokenItems.push(copy);
         else if (st === 'مفقودة' || st === 'فقد') lostItems.push(copy);
         else healthyReturned.push(copy);
       });
 
+      // إزالة أي تكرار لنفس السيريال داخل المفقودات أثناء إعادة الترقيم
+      const seenLostSerials = new Set();
+      const uniqueLostItems = lostItems.filter(item => {
+        const key = item.serial ? normalizeSerialStr(item.serial) : '';
+        if (!key || key === '-') return true;
+        if (seenLostSerials.has(key)) return false;
+        seenLostSerials.add(key);
+        return true;
+      });
+
       const targetAccessNoMic = Math.max(Number(targetState.accessNoMic) || 0, accessNoMicRecs.length);
       const targetErt = Math.max(Number(targetState.ertCount) || 0, ertAndMicRecs.length);
-      const targetBroken = Math.max(Number(targetState.broken) || 0, brokenItems.length);
-      const targetLost = Math.max(Number(targetState.lost) || 0, lostItems.length);
+      const targetBroken = allowBrokenPlaceholders ? Math.max(Number(targetState.broken) || 0, brokenItems.length) : brokenItems.length;
+      // منع توليد صفوف مفقودة وهمية (قيد المراجعة) إذا كان الأرشيف يحتوي بالفعل على سجلات المفقودات
+      const targetLost = uniqueLostItems.length;
 
       while (accessNoMicRecs.length < targetAccessNoMic) {
         accessNoMicRecs.push({
@@ -1625,16 +1670,6 @@
           serial: '',
           sector: 'المخزن / الصيانة',
           status: 'معطلة',
-          handoverDate: getTodayISO(),
-          returnDate: getTodayISO()
-        });
-      }
-      while (lostItems.length < targetLost) {
-        lostItems.push({
-          name: `سماعة مفقودة #${lostItems.length + 1} (قيد المراجعة)`,
-          serial: '',
-          sector: 'غير محدد',
-          status: 'مفقودة',
           handoverDate: getTodayISO(),
           returnDate: getTodayISO()
         });
@@ -1667,7 +1702,7 @@
       cursor += availStore + availDaily;
 
       const newBrokenItems = brokenItems.map(item => ({ ...mapWithSerial(item), status: 'معطلة' }));
-      const newLostItems = lostItems.map(item => ({ ...mapWithSerial(item), status: 'مفقودة' }));
+      const newLostItems = uniqueLostItems.map(item => ({ ...mapWithSerial(item), status: 'مفقودة' }));
       const newHealthy = healthyReturned.map(a => ({
         ...a,
         status: 'سليمة',
@@ -1685,6 +1720,7 @@
       targetState.accessDaily = availDaily;
       targetState.total = Math.max(oldTotal, usedTotal);
       targetState.serialRenumberVersion = SERIAL_RENUMBER_VERSION;
+      targetState.inventoryFixVersion = INVENTORY_FIX_VERSION;
 
       const fmtRange = (arr) => arr.length ? `${arr[0].serial} ← ${arr[arr.length - 1].serial}` : '-';
       return {
@@ -1695,6 +1731,94 @@
         brokenRange: fmtRange(newBrokenItems),
         lostRange: fmtRange(newLostItems)
       };
+    }
+
+    // تثبيت جهات الاتصال الـ 5 الرسمية وقفلها دائماً ضد أي تعديل في المتصفح أو النسخ الاحتياطي
+    function ensurePermanentContacts(targetState) {
+      if (!targetState || typeof targetState !== 'object') return false;
+      const existing = Array.isArray(targetState.contacts) ? targetState.contacts : [];
+      const locked = cloneObj(DEFAULT_CONTACTS);
+      const changed =
+        targetState.contactsVersion !== CONTACTS_VERSION ||
+        JSON.stringify(existing) !== JSON.stringify(locked);
+
+      targetState.contacts = locked;
+      targetState.contactsVersion = CONTACTS_VERSION;
+      return changed;
+    }
+
+    // معالجة أي تكرار أو صفوف وهمية أو فرق عداد في السماعات المفقودة
+    function repairLostInventory(targetState) {
+      if (!targetState || typeof targetState !== 'object') return { fixed: false, note: '' };
+      const archive = Array.isArray(targetState.returnedArchive) ? targetState.returnedArchive : [];
+      const oldLost = Number(targetState.lost) || 0;
+      const total = Number(targetState.total) || 70;
+      const seenLostSerials = new Set();
+      let removedDuplicates = 0;
+      let removedPlaceholders = 0;
+
+      // فحص وجود صفوف مفقودة حقيقية قبل حذف أي صف مؤقت "قيد المراجعة"
+      const isPhantomLost = (item) => /^سماعة مفقودة #\d+ \(قيد المراجعة\)$/.test(String(item?.name || '').trim());
+      const hasRealLost = archive.some(item => {
+        const st = normalizeArchiveStatus(item, false);
+        return (st === 'مفقودة' || st === 'فقد') && !isPhantomLost(item);
+      });
+
+      const cleanedArchive = [];
+      archive.forEach(item => {
+        const copy = { ...item };
+        const st = normalizeArchiveStatus(copy, false);
+        if (st === 'مفقودة' || st === 'فقد') {
+          if (hasRealLost && isPhantomLost(copy)) {
+            removedPlaceholders += 1;
+            return;
+          }
+          const serKey = copy.serial ? normalizeSerialStr(copy.serial) : '';
+          if (serKey && serKey !== '-') {
+            if (seenLostSerials.has(serKey)) {
+              removedDuplicates += 1;
+              return;
+            }
+            seenLostSerials.add(serKey);
+          }
+        }
+        cleanedArchive.push(copy);
+      });
+
+      const actualLost = cleanedArchive.filter(a => {
+        const st = normalizeArchiveStatus(a, false);
+        return st === 'مفقودة' || st === 'فقد';
+      }).length;
+
+      const changed = removedDuplicates > 0 || removedPlaceholders > 0 || oldLost !== actualLost;
+      if (changed) {
+        const curSumBefore =
+          (Number(targetState.available) || 0) +
+          (Number(targetState.accessDaily) || 0) +
+          (Number(targetState.accessNoMic) || 0) +
+          (Number(targetState.ertCount) || 0) +
+          (Number(targetState.broken) || 0) +
+          oldLost;
+
+        targetState.returnedArchive = cleanedArchive;
+        targetState.lost = actualLost;
+
+        // إعادة الفرق إلى المتاح فقط إذا كان المجموع أقل من الإجمالي حتى لا يحدث فائض حسابي
+        const diffLost = oldLost - actualLost;
+        if (diffLost > 0) {
+          const sumAfter = curSumBefore - diffLost;
+          if (sumAfter < total) {
+            targetState.available = (Number(targetState.available) || 0) + Math.min(diffLost, total - sumAfter);
+          }
+        }
+      }
+
+      targetState.inventoryFixVersion = INVENTORY_FIX_VERSION;
+      const parts = [];
+      if (oldLost !== actualLost) parts.push(`تعديل عداد المفقودة من ${oldLost} إلى ${actualLost}`);
+      if (removedDuplicates > 0) parts.push(`إزالة ${removedDuplicates} سيريال مكرر`);
+      if (removedPlaceholders > 0) parts.push(`إزالة ${removedPlaceholders} صف وهمي (قيد المراجعة)`);
+      return { fixed: changed, note: parts.join(' • ') };
     }
 
     function getTodayISO() {
@@ -1749,29 +1873,47 @@
       }
 
       // إصلاح السجلات القديمة التي تفتقد status أو تحمل تكرار السيريال HS-30 بدلاً من HS-31
+      const needsRenumber = merged.serialRenumberVersion !== SERIAL_RENUMBER_VERSION;
       const activeSerials = new Set(merged.records.map(r => String(r.serial || '').trim()));
       merged.returnedArchive = merged.returnedArchive.map(item => {
         const fixed = { ...item };
-        if (fixed.name && String(fixed.name).includes('محمد عبد الناصر') && String(fixed.serial).trim() === 'HS-30' && activeSerials.has('HS-30')) {
+        if (needsRenumber && fixed.name && String(fixed.name).includes('محمد عبد الناصر') && String(fixed.serial).trim() === 'HS-30' && activeSerials.has('HS-30')) {
           fixed.serial = 'HS-31';
         }
-        fixed.status = normalizeArchiveStatus(fixed, true);
+        // عدم تطبيق قائمة السيريالات القديمة بعد إعادة الترقيم لتجنب تصنيف HS-3/HS-5/HS-8 كمفقودة
+        fixed.status = normalizeArchiveStatus(fixed, needsRenumber);
         return fixed;
       });
 
+      let stateMutated = ensurePermanentContacts(merged);
+
       // ترقية تلقائية مرة واحدة لإعادة ترقيم البيانات القديمة بالكامل من HS-1 إلى HS-70
-      if (merged.serialRenumberVersion !== SERIAL_RENUMBER_VERSION) {
-        const summary = runFullRenumberLogic(merged);
+      if (needsRenumber) {
+        const summary = runFullRenumberLogic(merged, { allowLegacyFallback: true, allowBrokenPlaceholders: true });
         merged.auditLog.unshift({
           time: new Date().toLocaleString('ar-EG'),
           actor: 'النظام',
           action: 'إعادة ترقيم شاملة',
           detail: `إعادة ترقيم جميع السماعات من HS-1 إلى HS-${summary.total} (الأكسس: ${summary.accessRange} | ERT: ${summary.ertRange} | المتاح: ${summary.availRange} | معطلة: ${summary.brokenRange} | مفقودة: ${summary.lostRange})`
         });
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        } catch (e) {}
-      } else if (!hadStoredData) {
+        stateMutated = true;
+      }
+
+      // إصلاح ومزامنة عدد السماعات المفقودة مع الأرشيف الفعلي لمنع الفروقات أو التكرارات
+      if (merged.inventoryFixVersion !== INVENTORY_FIX_VERSION) {
+        const fixResult = repairLostInventory(merged);
+        if (fixResult.fixed) {
+          merged.auditLog.unshift({
+            time: new Date().toLocaleString('ar-EG'),
+            actor: 'النظام',
+            action: 'إصلاح جرد المفقودات',
+            detail: fixResult.note || 'تمت مطابقة عدد السماعات المفقودة مع الأرشيف الفعلي'
+          });
+        }
+        stateMutated = true;
+      }
+
+      if (stateMutated || !hadStoredData) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         } catch (e) {}
@@ -2168,7 +2310,7 @@
         `إعادة ترقيم السماعات (HS-1 ← HS-${total})`,
         `سيتم إعادة ترقيم جميع السماعات بتسلسل موحّد من HS-1 إلى HS-${total} (الأكسس أولاً، ثم ERT، ثم المخزن وأكسس يومي، ثم المعطلة، ثم المفقودة) مع الاحتفاظ بجميع الأسماء والسجلات الحالية والرقم السابق للمراجعة. هل تريد المتابعة؟`,
         () => {
-          const summary = runFullRenumberLogic(window.state);
+          const summary = runFullRenumberLogic(window.state, { allowLegacyFallback: false, allowBrokenPlaceholders: false });
           addAudit(
             'إعادة ترقيم شاملة',
             `HS-1 ← HS-${summary.total} | الأكسس: ${summary.accessRange} | ERT: ${summary.ertRange} | المتاح: ${summary.availRange} | معطلة: ${summary.brokenRange} | مفقودة: ${summary.lostRange}`
@@ -2233,25 +2375,95 @@
       const ertCount = Number(s.ertCount) || 0;
       const broken = Number(s.broken) || 0;
       const lost = Number(s.lost) || 0;
+
+      // احتساب الأعداد الفعلية مباشرة من السجلات والأرشيف لرصد أي انحراف في العدادات
+      const records = Array.isArray(s.records) ? s.records : [];
+      const archive = Array.isArray(s.returnedArchive) ? s.returnedArchive : [];
+      const actualErt = records.filter(r => String(r.sector || '').includes('ERT')).length;
+      const actualAccessNoMic = records.length - actualErt;
+      const actualBroken = archive.filter(a => {
+        const st = normalizeArchiveStatus(a, false);
+        return st === 'معطلة' || st === 'تلف';
+      }).length;
+      const actualLost = archive.filter(a => {
+        const st = normalizeArchiveStatus(a, false);
+        return st === 'مفقودة' || st === 'فقد';
+      }).length;
+
       const sumComputed = totalAvail + accessNoMic + ertCount + broken + lost;
-      return { total, withMic, withoutMic, contractMin, available, accessDaily, totalAvail, accessNoMic, ertCount, broken, lost, sumComputed, diff: sumComputed - total };
+      const diff = sumComputed - total;
+      const lostDiff = actualLost - lost;
+      const brokenDiff = actualBroken - broken;
+      const ertDiff = actualErt - ertCount;
+      const accessDiff = actualAccessNoMic - accessNoMic;
+      const hasMismatch = diff !== 0 || lostDiff !== 0 || brokenDiff !== 0 || ertDiff !== 0 || accessDiff !== 0;
+
+      return {
+        total, withMic, withoutMic, contractMin, available, accessDaily, totalAvail,
+        accessNoMic, ertCount, broken, lost, sumComputed, diff,
+        actualAccessNoMic, actualErt, actualBroken, actualLost,
+        lostDiff, brokenDiff, ertDiff, accessDiff, hasMismatch
+      };
     }
+
+    window.openLostInArchive = function() {
+      if (currentRole === 'viewer') {
+        showToast('سجّل دخول الأدمن أو المشرف لعرض قائمة الأرشيف التفصيلية', 'bg-amber-600');
+        openAuthModal();
+        return;
+      }
+      switchTab('archive');
+      const statusSel = document.getElementById('filterStatusArchive');
+      if (statusSel) statusSel.value = 'مفقودة';
+      const searchEl = document.getElementById('searchArchive');
+      if (searchEl) searchEl.value = '';
+      renderArchive();
+    };
 
     window.reconcileInventoryCounts = function() {
       const b = getInventoryBreakdown();
-      if (b.diff === 0) {
-        showToast('الجرد متطابق تماماً ولا توجد أي فروق حسابية');
+      if (!b.hasMismatch) {
+        showToast('الجرد متطابق تماماً مع السجلات والأرشيف ولا توجد أي فروق');
         return;
       }
+      const notes = [];
+      if (b.lostDiff !== 0) notes.push(`المفقودة: ${b.lost} ← ${b.actualLost}`);
+      if (b.brokenDiff !== 0) notes.push(`المعطلة: ${b.broken} ← ${b.actualBroken}`);
+      if (b.ertDiff !== 0) notes.push(`ERT: ${b.ertCount} ← ${b.actualErt}`);
+      if (b.accessDiff !== 0) notes.push(`الأكسس: ${b.accessNoMic} ← ${b.actualAccessNoMic}`);
+      const targetAvail = Math.max(0, b.total - (b.actualAccessNoMic + b.actualErt + b.actualBroken + b.actualLost + b.accessDaily));
+      const willUpdateTotal = (b.actualAccessNoMic + b.actualErt + b.actualBroken + b.actualLost + b.accessDaily) > b.total;
+      const newTotal = willUpdateTotal
+        ? (b.actualAccessNoMic + b.actualErt + b.actualBroken + b.actualLost + b.accessDaily + b.available)
+        : b.total;
+      if (targetAvail !== b.available && !willUpdateTotal) notes.push(`المخزن: ${b.available} ← ${targetAvail}`);
+      if (newTotal !== b.total) notes.push(`الإجمالي: ${b.total} ← ${newTotal}`);
+
       openConfirmModal(
-        'مطابقة الأرصدة الحسابية',
-        `المجموع الفعلي لبنود الجرد هو (${b.sumComputed}) بينما الإجمالي المسجل (${b.total}). هل تريد تحديث الإجمالي المسجل ليطابق المجموع الفعلي (${b.sumComputed})؟`,
+        'مطابقة الأرصدة مع السجلات والأرشيف',
+        `سيتم ضبط العدادات تلقائياً لتطابق البيانات الفعلية (${notes.join(' | ')}). هل تريد المتابعة؟`,
         () => {
-          window.state.total = b.sumComputed;
-          addAudit('مطابقة الجرد', `تم تحديث الإجمالي المسجل من ${b.total} إلى ${b.sumComputed} لإزالة الفرق الحسابي`);
+          const fixRes = repairLostInventory(window.state);
+          const refreshed = getInventoryBreakdown();
+          window.state.accessNoMic = refreshed.actualAccessNoMic;
+          window.state.ertCount = refreshed.actualErt;
+          window.state.broken = refreshed.actualBroken;
+          window.state.lost = refreshed.actualLost;
+          const fixedSumWithoutStore =
+            refreshed.actualAccessNoMic +
+            refreshed.actualErt +
+            refreshed.actualBroken +
+            refreshed.actualLost +
+            refreshed.accessDaily;
+          if (fixedSumWithoutStore <= refreshed.total) {
+            window.state.available = refreshed.total - fixedSumWithoutStore;
+          } else {
+            window.state.total = fixedSumWithoutStore + refreshed.available;
+          }
+          addAudit('مطابقة الجرد', `مزامنة الأرصدة مع السجلات والأرشيف (${notes.join(' | ')})${fixRes.note ? ' — ' + fixRes.note : ''}`);
           saveState();
           renderAll();
-          showToast('تمت مطابقة الإجمالي مع المجموع الفعلي بنجاح');
+          showToast('تمت مطابقة جميع الأرصدة مع السجلات والأرشيف بنجاح');
         }
       );
     };
@@ -2269,6 +2481,9 @@
       setText('kpiErt', b.ertCount);
       setText('kpiBroken', b.broken);
       setText('kpiLost', b.lost);
+      setText('subKpiLost', isEn
+        ? (b.lostDiff !== 0 ? `In archive: ${b.actualLost} (mismatch)` : 'Reported missing')
+        : (b.lostDiff !== 0 ? `بالأرشيف الفعلي: ${b.actualLost} (غير مطابق)` : 'مبلّغ عنها — اضغط للعرض'));
       setText('chart-badge', isEn ? `Total: ${b.total}` : `الإجمالي: ${b.total}`);
       setText('last-updated', new Date().toLocaleTimeString(isEn ? 'en-US' : 'ar-EG'));
 
@@ -2282,30 +2497,30 @@
       fillVal('setAccessDaily', b.accessDaily);
       fillVal('setAccessNoMic', b.accessNoMic);
       fillVal('setErtCount', b.ertCount);
-
-      // تنبيه المخزن المنخفض
-      const alertBox = document.getElementById('lowStockAlert');
-      if (alertBox) {
-        const th = Number(s.lowStockThreshold) || 20;
-        if (b.totalAvail < th) {
-          alertBox.classList.remove('hidden');
-          setText('lowStockTitle', isEn ? 'Low Available Stock Alert' : 'تنبيه انخفاض الرصيد المتاح بالمخزن');
-          setText('lowStockText', isEn
-            ? `Current available headsets (${b.totalAvail}) is below threshold (${th}).`
-            : `المتاح للتسليم حالياً (${b.totalAvail}) سماعة وهو أقل من حد التنبيه (${th}).`);
-        } else {
-          alertBox.classList.add('hidden');
-        }
-      }
-
-      // تنبيه المطابقة الحسابية
+      // تنبيه المطابقة الحسابية أو انحراف العداد عن الأرشيف الفعلي
       const recAlert = document.getElementById('reconcileAlert');
       if (recAlert) {
-        if (b.diff !== 0) {
+        if (b.hasMismatch) {
+          const issues = [];
+          if (b.lostDiff !== 0) {
+            issues.push(isEn ? `Lost counter (${b.lost}) ≠ archive (${b.actualLost})` : `عداد المفقودة (${b.lost}) ≠ الفعلي بالأرشيف (${b.actualLost})`);
+          }
+          if (b.brokenDiff !== 0) {
+            issues.push(isEn ? `Broken counter (${b.broken}) ≠ archive (${b.actualBroken})` : `عداد المعطلة (${b.broken}) ≠ الفعلي بالأرشيف (${b.actualBroken})`);
+          }
+          if (b.ertDiff !== 0) {
+            issues.push(isEn ? `ERT counter (${b.ertCount}) ≠ records (${b.actualErt})` : `عداد ERT (${b.ertCount}) ≠ السجلات (${b.actualErt})`);
+          }
+          if (b.accessDiff !== 0) {
+            issues.push(isEn ? `Access counter (${b.accessNoMic}) ≠ records (${b.actualAccessNoMic})` : `عداد الأكسس (${b.accessNoMic}) ≠ السجلات (${b.actualAccessNoMic})`);
+          }
+          if (b.diff !== 0) {
+            issues.push(isEn
+              ? `Sum (${b.sumComputed}) ≠ total (${b.total})`
+              : `مجموع الفئات (${b.sumComputed}) ≠ الإجمالي المسجل (${b.total})`);
+          }
           recAlert.classList.remove('hidden');
-          setText('reconcileText', isEn
-            ? `Sum of categories (${b.sumComputed}) differs from recorded total (${b.total}) by ${b.diff > 0 ? '+' : ''}${b.diff}.`
-            : `مجموع الفئات (${b.sumComputed}) يختلف عن الإجمالي المسجل بالنظام (${b.total}) بمقدار (${b.diff > 0 ? '+' : ''}${b.diff}).`);
+          setText('reconcileText', issues.join(' • '));
         } else {
           recAlert.classList.add('hidden');
         }
@@ -2620,15 +2835,34 @@
     function deleteArchiveItem(idx) {
       const item = window.state.returnedArchive[idx];
       if (!item) return;
+      const st = normalizeArchiveStatus(item, false);
+      const isLost = st === 'مفقودة' || st === 'فقد';
+      const isBroken = st === 'معطلة' || st === 'تلف';
+      const msg = (isLost || isBroken)
+        ? `هل تريد حذف سجل (${item.serial} — ${st}) من الأرشيف؟ سيتم خصم (1) من عداد السماعات ال${isLost ? 'مفقودة' : 'معطلة'} وإعادتها تلقائياً للمتاح إن لزم للحفاظ على دقة الجرد.`
+        : `هل تريد حذف سجل (${item.serial}) من جدول الأرشيف؟ (الأرصدة الحالية لن تتأثر بحذف حركة إرجاع سليمة).`;
+
       openConfirmModal(
         'حذف حركة من الأرشيف',
-        `هل تريد حذف سجل (${item.serial}) من جدول الأرشيف؟ (الأرصدة الحالية لن تتغير تلقائياً عند حذف سجل تاريخي).`,
+        msg,
         () => {
+          const cur = window.state.returnedArchive[idx];
+          if (!cur) return;
+          const curSt = normalizeArchiveStatus(cur, false);
+          if (curSt === 'مفقودة' || curSt === 'فقد') {
+            if (window.state.lost > 0) window.state.lost -= 1;
+            const b = getInventoryBreakdown();
+            if (b.sumComputed < b.total) window.state.available += 1;
+          } else if (curSt === 'معطلة' || curSt === 'تلف') {
+            if (window.state.broken > 0) window.state.broken -= 1;
+            const b = getInventoryBreakdown();
+            if (b.sumComputed < b.total) window.state.available += 1;
+          }
           window.state.returnedArchive.splice(idx, 1);
-          addAudit('حذف من الأرشيف', `حذف سجل الأرشيف ${item.serial}`);
+          addAudit('حذف من الأرشيف', `حذف سجل الأرشيف ${cur.serial} (${curSt}) ومزامنة العداد تلقائياً`);
           saveState();
           renderAll();
-          showToast('تم حذف السجل من الأرشيف', 'bg-slate-700');
+          showToast(`تم حذف سجل ${cur.serial} ومزامنة الجرد بنجاح`);
         }
       );
     }
@@ -2668,29 +2902,42 @@
       const isEn = currentLang === 'en';
       const grid = document.getElementById('whatsappContactsGrid');
       if (!grid) return;
-      const contacts = window.state.contacts || DEFAULT_CONTACTS;
-      grid.innerHTML = contacts.map((c, idx) => `
+      // استخدام القائمة الرسمية الثابتة مباشرةً لضمان عدم قابلية التعديل من أي مكان
+      grid.innerHTML = DEFAULT_CONTACTS.map((c, idx) => {
+        const cleanTel = String(c.phone || '').replace(/[^\d+]/g, '');
+        return `
         <div class="surface-soft rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between gap-3">
           <div>
-            <p class="text-[11px] font-bold text-emerald-700">${escapeHtml(isEn ? c.roleEn : c.role)}</p>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-bold text-emerald-700">${escapeHtml(isEn ? c.roleEn : c.role)}</p>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                  <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"></path>
+                </svg>
+                ${isEn ? 'Locked' : 'مقفول'}
+              </span>
+            </div>
             <p class="text-sm font-extrabold mt-0.5">${escapeHtml(isEn ? c.nameEn : c.name)}</p>
-            <input type="tel" value="${escapeHtml(c.phone || '')}" placeholder="01xxxxxxxxx" dir="ltr"
-                   onchange="updateContactPhone(${idx}, this.value)"
-                   class="w-full mt-2 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-mono text-left outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div dir="ltr" aria-label="${escapeHtml(isEn ? 'Official phone number (read-only)' : 'رقم رسمي للقراءة فقط')}"
+                 class="surface-card w-full mt-2 rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-xs font-mono font-extrabold text-slate-800 flex items-center justify-between gap-2 select-all cursor-default">
+              <span>${escapeHtml(c.phone || '')}</span>
+              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"></path>
+              </svg>
+            </div>
           </div>
-          <button type="button" data-wa-idx="${idx}" class="wa-send-btn w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
-            ${isEn ? 'Send Quick Report' : 'إرسال التقرير السريع'}
-          </button>
+          <div class="space-y-1.5">
+            <button type="button" data-wa-idx="${idx}" class="wa-send-btn w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+              ${isEn ? 'Send Quick Report' : 'إرسال التقرير السريع'}
+            </button>
+            ${cleanTel ? `<a href="tel:${escapeHtml(cleanTel)}" class="surface-card block text-center w-full py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition">${isEn ? 'Call' : 'اتصال هاتفي'}</a>` : ''}
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
-
-    window.updateContactPhone = function(idx, value) {
-      if (!window.state.contacts[idx]) return;
-      window.state.contacts[idx].phone = String(value || '').trim();
-      saveState();
-      showToast('تم حفظ رقم التواصل بنجاح');
-    };
 
     // ==================== الإعدادات والتوريد ====================
     function renderSupplyHistory() {
@@ -2766,7 +3013,7 @@
 
     window.updateNumericSetting = function(key, val) {
       const num = parseInt(val, 10);
-      if (!isNaN(num) && num >= 0 && ['available', 'accessDaily', 'accessNoMic', 'ertCount'].includes(key)) {
+      if (!isNaN(num) && num >= 0 && ['total', 'available', 'accessDaily', 'accessNoMic', 'ertCount', 'broken', 'lost'].includes(key)) {
         window.state[key] = num;
         addAudit('تعديل رصيد', `تعديل ${key} إلى ${num}`);
         saveState();
@@ -3871,9 +4118,12 @@
           const parsed = JSON.parse(reader.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
           window.state = { ...cloneObj(DEFAULT_STATE), ...parsed };
+          ensurePermanentContacts(window.state);
           if (window.state.serialRenumberVersion !== SERIAL_RENUMBER_VERSION) {
-            runFullRenumberLogic(window.state);
+            runFullRenumberLogic(window.state, { allowLegacyFallback: true, allowBrokenPlaceholders: true });
             addAudit('استعادة وإعادة ترقيم', 'استعادة نسخة احتياطية قديمة وإعادة ترقيم السماعات تلقائياً من HS-1 إلى HS-70');
+          } else {
+            repairLostInventory(window.state);
           }
           saveState();
           renderAll();
@@ -3933,10 +4183,9 @@
       if (ta) ta.value = buildSummaryMessage();
       const wrap = document.getElementById('quickReportButtons');
       if (wrap) {
-        const contacts = window.state.contacts || DEFAULT_CONTACTS;
-        wrap.innerHTML = contacts.map((c, idx) => `
+        wrap.innerHTML = DEFAULT_CONTACTS.map((c, idx) => `
           <button type="button" data-modal-wa-idx="${idx}" class="modal-wa-btn py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-            إرسال إلى: ${escapeHtml(c.name)}
+            إرسال إلى: ${escapeHtml(currentLang === 'en' ? c.nameEn : c.name)}
           </button>
         `).join('');
       }
@@ -4018,6 +4267,10 @@
       setText('qrBtnLoss', isEn ? 'New Loss Report' : 'إنشاء تقرير فقد');
       setText('lblLastUpdated', isEn ? 'Last updated:' : 'آخر تحديث:');
       setText('waTabTitle', isEn ? 'Official WhatsApp Contacts for Reports' : 'جهات الاتصال الرسمية لإرسال تقارير الواتساب');
+      setText('waTabSubtitle', isEn ? 'All 5 official numbers are permanently locked and cannot be edited.' : 'الأرقام الخمسة الرسمية مقفولة ومُثبّتة نهائياً في النظام ولا يمكن تعديلها.');
+      setText('btnQuickReportPreview', isEn ? 'Preview & Copy Quick Report' : 'معاينة ونسخ التقرير السريع');
+      const waLockSpan = document.querySelector('#waLockBadge span');
+      if (waLockSpan) waLockSpan.textContent = isEn ? 'Read-only' : 'للقراءة فقط';
       applyRoleUI();
       renderAll();
     }
@@ -4107,16 +4360,16 @@
       const waBtn = e.target.closest('.wa-send-btn');
       if (waBtn) {
         const idx = parseInt(waBtn.dataset.waIdx, 10);
-        const c = window.state.contacts[idx];
-        if (c) window.sendWhatsAppTo(c.phone, c.name);
+        const c = DEFAULT_CONTACTS[idx];
+        if (c) window.sendWhatsAppTo(c.phone, currentLang === 'en' ? c.nameEn : c.name);
         return;
       }
 
       const mWaBtn = e.target.closest('.modal-wa-btn');
       if (mWaBtn) {
         const idx = parseInt(mWaBtn.dataset.modalWaIdx, 10);
-        const c = window.state.contacts[idx];
-        if (c) window.sendWhatsAppTo(c.phone, c.name);
+        const c = DEFAULT_CONTACTS[idx];
+        if (c) window.sendWhatsAppTo(c.phone, currentLang === 'en' ? c.nameEn : c.name);
         return;
       }
 
