@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
     body {
       font-family: 'Cairo', sans-serif;
@@ -1916,9 +1916,68 @@
         return;
       }
 
+      // أنماط تنسيق احترافية (متوافقة مع Excel و LibreOffice)
+      const borderThin = {
+        top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+      const stTitle = {
+        font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '0F172A' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+      };
+      const stSubTitle = {
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '1E293B' } },
+        fill: { fgColor: { rgb: 'E2E8F0' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const stHeader = {
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '1E293B' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: borderThin
+      };
+      const stCellCenter = {
+        font: { name: 'Calibri', sz: 11, color: { rgb: '0F172A' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: borderThin
+      };
+      const stCellRight = {
+        font: { name: 'Calibri', sz: 11, color: { rgb: '0F172A' } },
+        alignment: { horizontal: 'right', vertical: 'center', wrapText: true },
+        border: borderThin
+      };
+      const stTotalRow = {
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '0F172A' } },
+        fill: { fgColor: { rgb: 'DCFCE7' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const stZebra = {
+        font: { name: 'Calibri', sz: 11, color: { rgb: '0F172A' } },
+        fill: { fgColor: { rgb: 'F8FAFC' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: borderThin
+      };
+      const stZebraRight = {
+        font: { name: 'Calibri', sz: 11, color: { rgb: '0F172A' } },
+        fill: { fgColor: { rgb: 'F8FAFC' } },
+        alignment: { horizontal: 'right', vertical: 'center', wrapText: true },
+        border: borderThin
+      };
+
+      const styleCell = (ws, r, c, style) => {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+        ws[ref].s = style;
+      };
+
       const wb = XLSX.utils.book_new();
 
-      // 1) ورقة الملخص الإحصائي (مع دوال Excel حقيقية)
+      // ==================== 1) ورقة الملخص الإحصائي ====================
       const summaryData = [
         ['تقرير حالة السماعات اللاسلكية - City Centre Almaza & G4S', '', '', ''],
         [`تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}`, 'مقدم إلى: السيد مدير الموقع / أحمد حسن', '', ''],
@@ -1935,15 +1994,31 @@
         ['حالة العهدة', s.contractMin || 65, s.total, { f: 'C13-B13' }]
       ];
       const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
-      wsSummary['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 20 }, { wch: 44 }];
+      wsSummary['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 22 }, { wch: 46 }];
+      wsSummary['!rows'] = [{ hpt: 32 }, { hpt: 24 }, { hpt: 10 }, { hpt: 26 }];
       wsSummary['!merges'] = [
         { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
         { s: { r: 1, c: 1 }, e: { r: 1, c: 3 } }
       ];
+      for (let c = 0; c <= 3; c++) {
+        styleCell(wsSummary, 0, c, stTitle);
+        styleCell(wsSummary, 1, c, stSubTitle);
+        styleCell(wsSummary, 3, c, stHeader);
+        styleCell(wsSummary, 9, c, stTotalRow);
+        styleCell(wsSummary, 11, c, stHeader);
+        styleCell(wsSummary, 12, c, stCellCenter);
+      }
+      for (let r = 4; r <= 8; r++) {
+        const isEven = r % 2 === 0;
+        styleCell(wsSummary, r, 0, isEven ? stZebraRight : stCellRight);
+        styleCell(wsSummary, r, 1, isEven ? stZebra : stCellCenter);
+        styleCell(wsSummary, r, 2, isEven ? stZebra : stCellCenter);
+        styleCell(wsSummary, r, 3, isEven ? stZebraRight : stCellRight);
+      }
       wsSummary['!views'] = [{ RTL: true }];
       XLSX.utils.book_append_sheet(wb, wsSummary, 'الملخص الإحصائي');
 
-      // 2) ورقة سجل التسليمات والعهد الحالية
+      // ==================== 2) ورقة سجل التسليمات والعهد الحالية ====================
       const recordsData = [
         ['م', 'السيريال', 'الاسم', 'القطاع', 'الوردية', 'التاريخ'],
         ...records.map((r, i) => [
@@ -1957,12 +2032,24 @@
         ['', 'إجمالي السجلات (COUNTA)', { f: `COUNTA(B2:B${records.length + 1})` }, '', '', '']
       ];
       const wsRecords = XLSX.utils.aoa_to_sheet(recordsData);
-      wsRecords['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 26 }, { wch: 28 }, { wch: 16 }];
+      wsRecords['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 36 }, { wch: 28 }, { wch: 30 }, { wch: 16 }];
+      wsRecords['!rows'] = [{ hpt: 26 }];
+      for (let c = 0; c <= 5; c++) styleCell(wsRecords, 0, c, stHeader);
+      for (let r = 1; r <= records.length; r++) {
+        const isEven = r % 2 === 0;
+        styleCell(wsRecords, r, 0, isEven ? stZebra : stCellCenter);
+        styleCell(wsRecords, r, 1, isEven ? stZebra : stCellCenter);
+        styleCell(wsRecords, r, 2, isEven ? stZebraRight : stCellRight);
+        styleCell(wsRecords, r, 3, isEven ? stZebra : stCellCenter);
+        styleCell(wsRecords, r, 4, isEven ? stZebra : stCellCenter);
+        styleCell(wsRecords, r, 5, isEven ? stZebra : stCellCenter);
+      }
+      for (let c = 0; c <= 5; c++) styleCell(wsRecords, records.length + 1, c, stTotalRow);
       wsRecords['!autofilter'] = { ref: `A1:F${records.length + 1}` };
       wsRecords['!views'] = [{ RTL: true }];
       XLSX.utils.book_append_sheet(wb, wsRecords, 'سجل التسليمات');
 
-      // 3) ورقة أرشيف المُرجَعات والمفقودات
+      // ==================== 3) ورقة أرشيف المُرجَعات والمفقودات ====================
       const lostSerials = new Set(['HS-03', 'HS-05', 'HS-08', 'HS-19', 'HS-30', 'HS-31', 'HS-24']);
       const archiveData = [
         ['م', 'السيريال', 'الاسم / التفاصيل', 'القطاع', 'الحالة', 'تاريخ التسليم', 'تاريخ الإرجاع / البلاغ'],
@@ -1984,13 +2071,33 @@
         ['', 'إجمالي الأرشيف', { f: `COUNTA(B2:B${archive.length + 1})` }, '', '', '', '']
       ];
       const wsArchive = XLSX.utils.aoa_to_sheet(archiveData);
-      wsArchive['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 26 }, { wch: 14 }, { wch: 16 }, { wch: 20 }];
+      wsArchive['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 36 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 22 }];
+      wsArchive['!rows'] = [{ hpt: 26 }];
+      for (let c = 0; c <= 6; c++) styleCell(wsArchive, 0, c, stHeader);
+      for (let r = 1; r <= archive.length; r++) {
+        const isEven = r % 2 === 0;
+        const stVal = archiveData[r][4];
+        const statusStyle =
+          stVal === 'مفقودة' || stVal === 'فقد'
+            ? { font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'BE123C' } }, fill: { fgColor: { rgb: 'FFE4E6' } }, alignment: { horizontal: 'center', vertical: 'center' }, border: borderThin }
+            : stVal === 'معطلة' || stVal === 'تلف'
+              ? { font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'B45309' } }, fill: { fgColor: { rgb: 'FEF3C7' } }, alignment: { horizontal: 'center', vertical: 'center' }, border: borderThin }
+              : { font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '047857' } }, fill: { fgColor: { rgb: 'D1FAE5' } }, alignment: { horizontal: 'center', vertical: 'center' }, border: borderThin };
+        styleCell(wsArchive, r, 0, isEven ? stZebra : stCellCenter);
+        styleCell(wsArchive, r, 1, isEven ? stZebra : stCellCenter);
+        styleCell(wsArchive, r, 2, isEven ? stZebraRight : stCellRight);
+        styleCell(wsArchive, r, 3, isEven ? stZebra : stCellCenter);
+        styleCell(wsArchive, r, 4, statusStyle);
+        styleCell(wsArchive, r, 5, isEven ? stZebra : stCellCenter);
+        styleCell(wsArchive, r, 6, isEven ? stZebra : stCellCenter);
+      }
+      for (let c = 0; c <= 6; c++) styleCell(wsArchive, archive.length + 1, c, stTotalRow);
       wsArchive['!autofilter'] = { ref: `A1:G${archive.length + 1}` };
       wsArchive['!views'] = [{ RTL: true }];
       XLSX.utils.book_append_sheet(wb, wsArchive, 'أرشيف المُرجَعات');
 
       XLSX.writeFile(wb, `Almaza_Headsets_${todayStr}.xlsx`);
-      showToast('تم تصدير ملف Excel الاحترافي (.xlsx) بنجاح');
+      showToast('تم تصدير ملف Excel المنسق الاحترافي (.xlsx) بنجاح');
     };
 
     window.exportJSONBackup = function() {
