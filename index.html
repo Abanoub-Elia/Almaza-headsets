@@ -925,15 +925,15 @@
       total: 70,
       contractMin: 65,
       accessDaily: 11,
-      available: 12,
+      available: 11,
       accessNoMic: 3,
-      ertCount: 22,
+      ertCount: 23,
       broken: 15,
       lost: 7,
       lowStockThreshold: 20,
       role: 'viewer',
       serialOverrides: {
-        'HS-19': { category: 'warehouse', statusText: 'متاح بالمخزن', holder: 'جاهز للتسليم' },
+        'HS-19': { category: 'ert', statusText: 'قطاع ERT', holder: 'حسام الدين حسن السيد سعيد' },
         'HS-24': { category: 'warehouse', statusText: 'متاح بالمخزن', holder: 'جاهز للتسليم' },
         'HS-28': { category: 'warehouse', statusText: 'متاح بالمخزن', holder: 'جاهز للتسليم' },
         'HS-30': { category: 'warehouse', statusText: 'متاح بالمخزن', holder: 'جاهز للتسليم' },
@@ -1003,6 +1003,18 @@
         { id: 'rec_hs16', serial: 'HS-16', name: 'عصام عبده محمد', sector: 'ERT', shift: 'الصباحية', date: '2026/12/27' },
         { id: 'rec_hs17', serial: 'HS-17', name: 'محمد علاء', sector: 'ERT', shift: 'الصباحية', date: '2026/12/27' },
         { id: 'rec_hs18', serial: 'HS-18', name: 'احمد السيد عبد الفتاح', sector: 'ERT', shift: 'المسائية', date: '2026/12/27' },
+        {
+          id: 'rec_hs19_hossam',
+          serial: 'HS-19',
+          name: 'حسام الدين حسن السيد سعيد',
+          nationalId: '28405150100513',
+          phone: '01095890156',
+          job: 'فرد أمن',
+          reason: 'تعيين جديد',
+          sector: 'ERT',
+          shift: 'المسائية',
+          date: '2026-12-28'
+        },
         { id: 'rec_hs20', serial: 'HS-20', name: 'ابراهيم محمد ابراهيم', sector: 'ERT', shift: 'المسائية', date: '2026/12/27' },
         { id: 'rec_hs21', serial: 'HS-21', name: 'Access', sector: 'الأكسس', shift: 'الصباحية', date: '2026/12/27' },
         { id: 'rec_hs22', serial: 'HS-22', name: 'Access', sector: 'الأكسس', shift: 'الصباحية', date: '2026/12/27' },
@@ -1038,59 +1050,13 @@
         { serial: 'HS-70', type: 'فقد', sector: 'المخزن', detail: 'محمد سامي', date: '2026/12/27' }
       ],
       auditLog: [
-        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تحديث وحفظ الجرد', detail: 'تثبيت بيانات خريطة السيريلات (HS-1 إلى HS-70) والعهد والأرشيف' }
+        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تحديث وحفظ الجرد', detail: 'تفعيل المزامنة السحابية الإجبارية (Cloud-Only) وإدراج إقرار حسام الدين حسن السيد سعيد (HS-19)' }
       ]
     };
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STATE_KEY);
-        if (!raw) {
-          const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
-          localStorage.setItem(STATE_KEY, JSON.stringify(fresh));
-          return fresh;
-        }
-        const parsed = JSON.parse(raw);
-        const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
-        merged.serialOverrides = Object.assign({}, DEFAULT_STATE.serialOverrides, parsed.serialOverrides || {});
-        // تصحيح القيمة القديمة (13) المحفوظة مسبقاً إلى 15 مع الحفاظ على التوازن
-        if (merged.broken === 13 && merged.total === 70 && merged.lost === 7 && merged.ertCount === 22 && merged.accessNoMic === 3) {
-          merged.broken = 15;
-          merged.available = Math.max(0, (Number(merged.available) || 0) + 1);
-          localStorage.setItem(STATE_KEY, JSON.stringify(merged));
-        }
-        // تحديث وردية الأسماء المطابقة للقائمة المحددة في السجلات الحالية دون إضافة أسماء جديدة
-        const eveningTargetKeys = new Set([
-          'محمد السيد احمد',
-          'جمال محمد',
-          'احمد عثمان محمد',
-          'محمد احمد',
-          'عمر حنفى',
-          'محمد محمود متولى',
-          'احمد السيد عبد الفتاح',
-          'ابراهيم محمد ابراهيم',
-          'على محسن محروس',
-          'مؤمن سيد عدلى',
-          'مصطفي محمد كمال',
-          'شادي محمد عبد المنعم'
-        ].map(n => normalizeLoginKey(n)));
-        if (Array.isArray(merged.records)) {
-          let shiftUpdated = false;
-          merged.records = merged.records.map(r => {
-            if (r && eveningTargetKeys.has(normalizeLoginKey(r.name)) && r.shift !== 'المسائية') {
-              shiftUpdated = true;
-              return Object.assign({}, r, { shift: 'المسائية' });
-            }
-            return r;
-          });
-          if (shiftUpdated) {
-            localStorage.setItem(STATE_KEY, JSON.stringify(merged));
-          }
-        }
-        return merged;
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
+      // تم إلغاء الاعتماد على localStorage لحالة الجرد والسجلات (Cloud-Only)
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     window.state = loadState();
@@ -1154,7 +1120,7 @@
 
       // Preview / sandbox fallback when running inside restricted preview origins without Firestore rules
       if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
-        setCloudStatusBadge('local', '💾 وضع المعاينة (حفظ محلي نشط)');
+        setCloudStatusBadge('local', '💾 وضع المعاينة (تفاعل سلس)');
         return;
       }
 
@@ -1175,9 +1141,8 @@
         }
 
         cloudDb = getFirestore(app);
-        // Document path aligned with Firestore security rules: artifacts/{appId}/public/data/headsets_app/main
-        const rawAppId = String(cfg.appId || 'almaza_headsets_v24').replace(/[^a-zA-Z0-9_-]/g, '_');
-        cloudDocRef = doc(cloudDb, 'artifacts', rawAppId, 'public', 'data', 'headsets_app', 'main');
+        // توحيد المسار إلى artifacts/almaza-headsets/public/data/headsets_app/main
+        cloudDocRef = doc(cloudDb, 'artifacts', 'almaza-headsets', 'public', 'data', 'headsets_app', 'main');
 
         try {
           const snap = await getDoc(cloudDocRef);
@@ -1187,7 +1152,6 @@
               isApplyingRemoteState = true;
               const currentRole = window.state.role;
               window.state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), remoteData.state, { role: currentRole });
-              localStorage.setItem(STATE_KEY, JSON.stringify(window.state));
               isApplyingRemoteState = false;
               updateDashboard();
               renderRecords();
@@ -1218,7 +1182,6 @@
           isApplyingRemoteState = true;
           const currentRole = window.state.role;
           window.state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), remotePayload.state, { role: currentRole });
-          localStorage.setItem(STATE_KEY, JSON.stringify(window.state));
           isApplyingRemoteState = false;
           updateDashboard();
           renderRecords();
@@ -1316,17 +1279,23 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STATE_KEY, JSON.stringify(window.state));
-      } catch (e) {
-        console.warn('Could not save state:', e);
-      }
-      if (!isApplyingRemoteState && cloudDocRef) {
+      if (isApplyingRemoteState) return;
+      if (cloudDocRef) {
         pushStateToCloud();
+        return;
+      }
+      // السماح بالتفاعل السلس داخل بيئة المعاينة فقط إذا منع المتصفح الاتصال الخارجي
+      const isPreview = window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog');
+      if (!isPreview) {
+        showToast('⚠️ غير متصل بـ Firebase Firestore! تحقق من الإنترنت.', 'bg-rose-600');
       }
     }
 
     // ====== أدوات مساعدة آمنة ======
+    function normalizeSerial(val) {
+      return String(val || '').trim().toUpperCase().replace(/[\s_]+/g, '-');
+    }
+
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -2148,7 +2117,7 @@
 
       const oldRec = window.state.records[idx];
       const newName = document.getElementById('erName').value.trim();
-      const newSerial = document.getElementById('erSerial').value.trim();
+      const newSerial = normalizeSerial(document.getElementById('erSerial').value);
       const newSector = document.getElementById('erSector').value;
       const newShift = document.getElementById('erShift').value;
 
@@ -2444,7 +2413,7 @@
         return;
       }
       const name = document.getElementById('delName').value.trim();
-      const serial = document.getElementById('delSerial').value.trim();
+      const serial = normalizeSerial(document.getElementById('delSerial').value);
       const sector = document.getElementById('delSector').value;
       const shift = document.getElementById('delShift').value;
       const job = document.getElementById('delJob').value.trim();
@@ -2484,7 +2453,7 @@
 
     function submitDamage(e) {
       e.preventDefault();
-      const serial = document.getElementById('dmgSerial').value.trim();
+      const serial = normalizeSerial(document.getElementById('dmgSerial').value);
       const sector = document.getElementById('dmgSector').value;
       const person = document.getElementById('dmgPerson').value.trim();
       const reason = document.getElementById('dmgReason').value.trim();
@@ -2523,7 +2492,7 @@
 
     function submitLoss(e) {
       e.preventDefault();
-      const serial = document.getElementById('lossSerial').value.trim();
+      const serial = normalizeSerial(document.getElementById('lossSerial').value);
       const sector = document.getElementById('lossSector').value;
       const person = document.getElementById('lossPerson').value.trim();
       const reason = document.getElementById('lossReason').value.trim();
