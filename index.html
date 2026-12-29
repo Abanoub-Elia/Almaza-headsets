@@ -429,6 +429,44 @@
             <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات</label>
             <input type="text" id="delNotes" class="field-input" placeholder="اختياري" />
           </div>
+          <!-- أزرار تصوير وإرفاق الصور في تقرير التسليم -->
+          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div id="delIdPhotoBox" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-800">🪪 صورة بطاقة الهوية</p>
+                  <p class="text-[11px] text-slate-500">يفتح كاميرا الهاتف مباشرة لتصوير البطاقة</p>
+                </div>
+                <button type="button" id="delIdPhotoRemove" onclick="clearPhoto('delIdPhoto')" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">حذف</button>
+              </div>
+              <input type="file" id="delIdPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoCapture(event, 'delIdPhoto')" />
+              <button type="button" onclick="triggerCamera('delIdPhotoInput')" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                📷 تصوير بطاقة الهوية
+              </button>
+              <div id="delIdPhotoPreviewWrap" class="hidden rounded-lg overflow-hidden border border-slate-200 bg-white text-center">
+                <img id="delIdPhotoPreview" alt="معاينة بطاقة الهوية" class="w-full max-h-40 object-contain mx-auto" />
+                <div id="delIdPhotoMeta" class="text-[10px] text-slate-500 py-1 px-2 bg-slate-50 border-t border-slate-200"></div>
+              </div>
+            </div>
+
+            <div id="delHeadsetPhotoBox" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-800">🎧 صورة السماعة المُسلَّمة</p>
+                  <p class="text-[11px] text-slate-500">تصوير السماعة بالكاميرا أو إرفاقها عند التسليم</p>
+                </div>
+                <button type="button" id="delHeadsetPhotoRemove" onclick="clearPhoto('delHeadsetPhoto')" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">حذف</button>
+              </div>
+              <input type="file" id="delHeadsetPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoCapture(event, 'delHeadsetPhoto')" />
+              <button type="button" onclick="triggerCamera('delHeadsetPhotoInput')" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                📷 إضافة / تصوير صورة السماعة
+              </button>
+              <div id="delHeadsetPhotoPreviewWrap" class="hidden rounded-lg overflow-hidden border border-slate-200 bg-white text-center">
+                <img id="delHeadsetPhotoPreview" alt="معاينة صورة السماعة" class="w-full max-h-40 object-contain mx-auto" />
+                <div id="delHeadsetPhotoMeta" class="text-[10px] text-slate-500 py-1 px-2 bg-slate-50 border-t border-slate-200"></div>
+              </div>
+            </div>
+          </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
               ✅ حفظ الإقرار ورفعه على Firebase فوراً
@@ -466,6 +504,26 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">سبب / وصف التلف *</label>
             <input type="text" id="dmgReason" required class="field-input" placeholder="مثال: قطع في سلك المايك أو السماعة" />
+          </div>
+          <!-- زر تصوير / إضافة صورة السماعة التالفة -->
+          <div class="sm:col-span-2 pt-1">
+            <div id="dmgPhotoBox" class="rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-amber-950">📸 صورة السماعة التالفة</p>
+                  <p class="text-[11px] text-amber-800/80">التقط صورة واضحة لمكان التلف بالكاميرا لتوثيق التقرير</p>
+                </div>
+                <button type="button" id="dmgPhotoRemove" onclick="clearPhoto('dmgPhoto')" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">حذف</button>
+              </div>
+              <input type="file" id="dmgPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoCapture(event, 'dmgPhoto')" />
+              <button type="button" onclick="triggerCamera('dmgPhotoInput')" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                📷 تصوير / إضافة صورة السماعة التالفة
+              </button>
+              <div id="dmgPhotoPreviewWrap" class="hidden rounded-lg overflow-hidden border border-amber-200 bg-white text-center">
+                <img id="dmgPhotoPreview" alt="معاينة صورة السماعة التالفة" class="w-full max-h-44 object-contain mx-auto" />
+                <div id="dmgPhotoMeta" class="text-[10px] text-slate-500 py-1 px-2 bg-slate-50 border-t border-slate-200"></div>
+              </div>
+            </div>
           </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm transition">
@@ -2147,6 +2205,9 @@
       const sector = p.sector || document.getElementById('delSector')?.value || document.getElementById('dmgSector')?.value || 'قطاع ERT (بالمايك)';
       const reason = p.reason || document.getElementById('delReason')?.value.trim() || document.getElementById('dmgReason')?.value.trim() || document.getElementById('lossReason')?.value.trim() || (type === 'delivery' ? 'تعيين جديد' : type === 'loss' ? 'استقالة دون تسليم العهدة' : '');
       const shift = p.shift || document.getElementById('delShift')?.value || 'الوردية الصباحية (08:30 ص - 04:30 م)';
+      const idPhotoToShow = p.idPhoto || (typeof photoStore !== 'undefined' ? photoStore.delIdPhoto : null);
+      const headsetPhotoToShow = p.headsetPhoto || (typeof photoStore !== 'undefined' ? photoStore.delHeadsetPhoto : null);
+      const dmgPhotoToShow = p.damagedPhoto || (typeof photoStore !== 'undefined' ? photoStore.dmgPhoto : null);
 
       const signaturesBlock = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs mt-6 pt-4 border-t border-slate-300">
@@ -2196,8 +2257,14 @@
             أقر أنا الموقع أدناه / <strong>${esc(personName || '...................')}</strong> بأنني قد استلمت من غرفة التحكم سماعة لاسلكية (عهدة شخصية سليمة وصالحة للاستخدام) برقم تسلسلي <strong>${esc(serial)}</strong>، وذلك لاستخدامها حصراً في أغراض مهام عملي الرسمية. وأتعهد بالمحافظة التامة عليها وعدم العبث بها أو إعطائها للغير، كما أقر بمسؤوليتي الكاملة عنها، وفي حالة فقدان السماعة أو تلفها نتيجة الإهمال أو سوء الاستخدام فإنني أتحمل التكلفة الكاملة لقيمتها وأوافق موافقة صريحة ونهائية على خصم ثمنها من راتبي الشهري دون أدنى اعتراض، كما أتعهد بتسليمها فور انتهاء عملي أو عند طلبها من الإدارة.
           </p>
           <div class="grid grid-cols-2 gap-3 text-center text-xs mb-4">
-            <div class="border border-slate-300 rounded-lg p-3 text-slate-500">صورة البطاقة الشخصية: لم يتم رفع صورة</div>
-            <div class="border border-slate-300 rounded-lg p-3 text-slate-500">صورة السماعة المسلمة: لم يتم رفع صورة</div>
+            <div class="border border-slate-300 rounded-lg p-3 text-slate-600">
+              <div class="font-bold mb-1.5">صورة البطاقة الشخصية</div>
+              ${idPhotoToShow ? `<img src="${idPhotoToShow}" alt="بطاقة الهوية" class="max-h-44 mx-auto rounded-md object-contain" />` : '<span class="text-slate-400">لم يتم رفع صورة</span>'}
+            </div>
+            <div class="border border-slate-300 rounded-lg p-3 text-slate-600">
+              <div class="font-bold mb-1.5">صورة السماعة المسلمة</div>
+              ${headsetPhotoToShow ? `<img src="${headsetPhotoToShow}" alt="صورة السماعة" class="max-h-44 mx-auto rounded-md object-contain" />` : '<span class="text-slate-400">لم يتم رفع صورة</span>'}
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs font-bold pt-2">
             <span>الاسم (تلقائي): ${esc(personName || '...................')}</span>
@@ -2225,7 +2292,10 @@
               <tr><th class="p-2 border border-slate-300 bg-slate-50">سبب / تفاصيل التلف</th><td class="p-2 border border-slate-300">${esc(reason || '................................')}</td></tr>
             </tbody>
           </table>
-          <div class="border border-slate-300 rounded-lg p-3 text-center text-xs text-slate-500">صورة السماعة التالفة: لم يتم رفع صورة</div>
+          <div class="border border-slate-300 rounded-lg p-3 text-center text-xs text-slate-600">
+            <div class="font-bold mb-1.5">صورة السماعة التالفة</div>
+            ${dmgPhotoToShow ? `<img src="${dmgPhotoToShow}" alt="صورة السماعة التالفة" class="max-h-52 mx-auto rounded-md object-contain" />` : '<span class="text-slate-400">لم يتم رفع صورة</span>'}
+          </div>
           ${signaturesBlock}
         `;
       } else {
@@ -2360,10 +2430,24 @@
         holder: name
       };
 
-      window.state.records.unshift({ id: 'rec_' + Date.now(), name, serial, sector, shift, job, phone, notes, date });
+      window.state.records.unshift({
+        id: 'rec_' + Date.now(),
+        name,
+        serial,
+        sector,
+        shift,
+        job,
+        phone,
+        notes,
+        date,
+        idPhoto: photoStore.delIdPhoto || '',
+        headsetPhoto: photoStore.delHeadsetPhoto || ''
+      });
       saveState();
       addAudit('إقرار تسليم', `تسليم ${serial} للمستلم ${name} (قطاع ${sector})`);
       e.target.reset();
+      clearPhoto('delIdPhoto');
+      clearPhoto('delHeadsetPhoto');
       updateDashboard();
       showToast(`تم تسليم السماعة ${serial} ورفعها على Firebase فوراً ✓`);
     }
@@ -2403,10 +2487,18 @@
         statusText: 'معطلة',
         holder: person || reason || 'صيانة / تلف'
       };
-      window.state.archive.unshift({ serial, type: 'تلف', sector, detail: `${person ? person + ' - ' : ''}${reason}`, date });
+      window.state.archive.unshift({
+        serial,
+        type: 'تلف',
+        sector,
+        detail: `${person ? person + ' - ' : ''}${reason}`,
+        date,
+        damagedPhoto: photoStore.dmgPhoto || ''
+      });
       saveState();
       addAudit('تقرير تلف', `نقل ${serial} من ${sector} إلى السماعات المعطلة`);
       e.target.reset();
+      clearPhoto('dmgPhoto');
       updateDashboard();
       showToast(`تم تسجيل تلف ${serial} ورفعه على Firebase فوراً`, 'bg-amber-600');
     }
@@ -2610,6 +2702,90 @@
       };
       reader.readAsText(file);
       e.target.value = '';
+    }
+
+    // ====== إدارة الكاميرا وضغط الصور (إقرار التسليم وتقرير التلفيات) ======
+    const photoStore = {
+      delIdPhoto: null,
+      delHeadsetPhoto: null,
+      dmgPhoto: null
+    };
+
+    function triggerCamera(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.click();
+    }
+
+    function compressCapturedImage(file, maxWidth = 960, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
+            resolve({ dataUrl, width, height, approxKB });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoCapture(event, key) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const res = await compressCapturedImage(file);
+        photoStore[key] = res.dataUrl;
+        const preview = document.getElementById(key + 'Preview');
+        const meta = document.getElementById(key + 'Meta');
+        const wrap = document.getElementById(key + 'PreviewWrap');
+        const rem = document.getElementById(key + 'Remove');
+        const box = document.getElementById(key + 'Box');
+        if (preview) preview.src = res.dataUrl;
+        if (meta) meta.textContent = `تم الالتقاط (${res.width}×${res.height} • ~${res.approxKB} KB)`;
+        if (wrap) wrap.classList.remove('hidden');
+        if (rem) rem.classList.remove('hidden');
+        if (box) {
+          box.classList.remove('border-dashed');
+          box.classList.add('border-solid', 'border-emerald-400', 'bg-emerald-50/40');
+        }
+        showToast('تم إرفاق الصورة وضغطها بنجاح وجاهزة للرفع على Firebase ✓');
+      } catch (err) {
+        console.error('Image capture error:', err);
+        showToast('تعذر معالجة الصورة، حاول مرة أخرى.', 'bg-rose-600');
+      }
+    }
+
+    function clearPhoto(key) {
+      photoStore[key] = null;
+      const input = document.getElementById(key + 'Input');
+      const preview = document.getElementById(key + 'Preview');
+      const meta = document.getElementById(key + 'Meta');
+      const wrap = document.getElementById(key + 'PreviewWrap');
+      const rem = document.getElementById(key + 'Remove');
+      const box = document.getElementById(key + 'Box');
+      if (input) input.value = '';
+      if (preview) preview.src = '';
+      if (meta) meta.textContent = '';
+      if (wrap) wrap.classList.add('hidden');
+      if (rem) rem.classList.add('hidden');
+      if (box) {
+        box.classList.add('border-dashed');
+        box.classList.remove('border-solid', 'border-emerald-400', 'bg-emerald-50/40');
+      }
     }
 
     // ====== التهيئة عند فتح الصفحة ======
