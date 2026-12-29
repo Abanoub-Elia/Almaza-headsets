@@ -162,7 +162,7 @@
             <input id="rememberUsernameChk" type="checkbox" checked class="rounded border-slate-700 bg-slate-800 text-sky-500 focus:ring-sky-500" />
             <span>Remember username</span>
           </label>
-          <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px]">v2.4</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px]">v2.5 Cloud-Only</span>
         </div>
 
         <div id="loginErrorBox" class="lp-error" role="alert" dir="ltr">
@@ -179,7 +179,7 @@
 
       <div class="mt-6 pt-4 border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-500">
         <span>Almaza Control Room</span>
-        <span class="font-mono" id="loginCloudStatus">Local-First</span>
+        <span class="font-mono" id="loginCloudStatus">Cloud-Only (Firebase)</span>
       </div>
     </div>
   </div>
@@ -205,7 +205,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">نظام توزيع ومتابعة السماعات</h1>
             <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-sky-300 border border-slate-700">
-              v2.4
+              v2.5 Cloud-Only
             </span>
           </div>
           <p class="text-[11px] text-slate-400">City Centre Almaza & G4S Security Operations</p>
@@ -214,7 +214,7 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <span id="cloudSyncBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">
-          💾 حفظ محلي
+          ☁️ جارٍ الاتصال بـ Firebase...
         </span>
         <span id="roleBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-sky-300">
           وضع العرض
@@ -312,11 +312,11 @@
         <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📊 الجرد اليومي التلقائي ومتابعة حركة السماعات</h2>
-            <p class="text-xs text-slate-500 mt-0.5">يُحدَّث ديناميكياً مع كل تسليم أو تلف أو فقد — الحد الأدنى للتعاقد: <strong class="text-slate-700">65 سماعة</strong></p>
+            <p class="text-xs text-slate-500 mt-0.5">يُحدَّث ديناميكياً لحظياً مع Firebase — الحد الأدنى للتعاقد: <strong class="text-slate-700">65 سماعة</strong></p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <span id="reportSyncModeLabel" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
-              🔒 تلقائي بالكامل
+              ☁️ جارٍ الاتصال بـ Firebase...
             </span>
             <button type="button" onclick="openOfficialFormPreview('delivery')" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
               📄 نموذج استلام
@@ -384,7 +384,7 @@
     <section id="tab-delivery" class="tab-panel hidden">
       <div class="surface-card p-6 max-w-3xl mx-auto">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1">📝 إقرار تسليم سماعة</h2>
-        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة تلقائياً من المخزن وتُضاف إلى القطاع المسجل.</p>
+        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة تلقائياً من المخزن وتُرفع فوراً على Firebase لجميع الأجهزة.</p>
         <form id="deliveryForm" onsubmit="submitDelivery(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">المستلم *</label>
@@ -431,7 +431,7 @@
           </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
-              ✅ حفظ الإقرار وخصم السماعة من المخزن تلقائياً
+              ✅ حفظ الإقرار ورفعه على Firebase فوراً
             </button>
             <button type="button" onclick="openOfficialFormPreview('delivery')" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
               📄 معاينة / طباعة نموذج الاستلام
@@ -445,7 +445,7 @@
     <section id="tab-damage" class="tab-panel hidden">
       <div class="surface-card p-6 max-w-3xl mx-auto">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1">⚠️ تقرير تلف سماعة</h2>
-        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة من القطاع وتُضاف تلقائياً إلى السماعات المعطلة.</p>
+        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة من القطاع وتُضاف تلقائياً إلى الأرشيف والمعطلة على Firebase.</p>
         <form id="damageForm" onsubmit="submitDamage(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم السماعة / السيريال *</label>
@@ -469,7 +469,7 @@
           </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm transition">
-              ⚠️ تسجيل التلف وإضافته للمعطلة تلقائياً
+              ⚠️ تسجيل التلف ورفعه على Firebase فوراً
             </button>
             <button type="button" onclick="openOfficialFormPreview('damage')" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
               📄 معاينة / طباعة تقرير التلفيات
@@ -483,7 +483,7 @@
     <section id="tab-loss" class="tab-panel hidden">
       <div class="surface-card p-6 max-w-3xl mx-auto">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1">🔍 تقرير فقد سماعة</h2>
-        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة من القطاع وتُضاف تلقائياً إلى السماعات المفقودة.</p>
+        <p class="text-xs text-slate-500 mb-5">عند الحفظ تُخصم السماعة من القطاع وتُضاف تلقائياً إلى الأرشيف والمفقودة على Firebase.</p>
         <form id="lossForm" onsubmit="submitLoss(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم السماعة / السيريال *</label>
@@ -507,7 +507,7 @@
           </div>
           <div class="sm:col-span-2 pt-2 flex flex-wrap gap-2.5">
             <button type="submit" class="flex-1 min-w-[220px] py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition">
-              🔍 تسجيل الفقد وإضافته للمفقودة تلقائياً
+              🔍 تسجيل الفقد ورفعه على Firebase فوراً
             </button>
             <button type="button" onclick="openOfficialFormPreview('loss')" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
               📄 معاينة / طباعة إقرار الفقدان
@@ -721,7 +721,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📦 الأرصدة والنسخ الاحتياطي (JSON)</h2>
-            <p class="text-xs text-slate-500">الأرصدة تُحدّث تلقائياً من التقارير، ويمكنك حفظ نسخة احتياطية أو استعادتها في أي وقت.</p>
+            <p class="text-xs text-slate-500">الأرصدة تُحدّث لحظياً على Firebase، ويمكنك حفظ نسخة احتياطية أو استعادتها في أي وقت.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openSupplyModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">➕ توريد سماعات</button>
@@ -748,28 +748,15 @@
           </div>
         </div>
 
-        <!-- إعدادات Firebase Firestore السحابية -->
+        <!-- حالة الاتصال السحابي -->
         <div class="pt-4 border-t border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">☁️ إعدادات المزامنة السحابية (Firebase Firestore)</h3>
-              <p class="text-[11px] text-slate-500">أدخل إعدادات مشروع Firebase لحفظ ومزامنة الجرد والمستخدمين تلقائياً بين الأجهزة.</p>
+              <h3 class="text-sm font-extrabold text-slate-900">☁️ المزامنة السحابية الإجبارية (Firebase Firestore — almaza-headsets)</h3>
+              <p class="text-[11px] text-slate-500">النظام يعمل أونلاين فقط (Cloud-Only) وتم إلغاء أي حفظ محلي أوفلاين لضمان تطابق الأرشيف على كل الأجهزة في نفس اللحظة.</p>
             </div>
-            <button type="button" onclick="testCloudConnectionNow()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition">
-              🔄 مزامنة الآن
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="fbApiKey" type="text" dir="ltr" placeholder="apiKey" class="field-input font-mono text-xs" />
-            <input id="fbProjectId" type="text" dir="ltr" placeholder="projectId" class="field-input font-mono text-xs" />
-            <input id="fbAppId" type="text" dir="ltr" placeholder="appId" class="field-input font-mono text-xs" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="saveFirebaseConfigFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-              💾 حفظ وتفعيل Firestore
-            </button>
-            <button type="button" onclick="clearFirebaseConfigFromUI()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition">
-              إلغاء الربط السحابي
+            <button type="button" onclick="testCloudConnectionNow()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              🔄 إعادة مزامنة الآن
             </button>
           </div>
         </div>
@@ -861,13 +848,11 @@
   </div>
 
   <script>
-    // ====== مفاتيح التخزين وثوابت الحسابات ======
-    const STATE_KEY = 'almaza_headsets_state_v24';
+    // ====== مفاتيح المستخدمين والجلسة فقط (لا يوجد أي تخزين محلي للجرد أو الأرشيف) ======
     const USERS_KEY = 'almaza_portal_users_v23';
     const SESSION_KEY = 'almaza_portal_session_v23';
     const REMEMBER_KEY = 'almaza_remember_username_v23';
     const DELETED_SEEDS_KEY = 'almaza_deleted_seed_users_v23';
-    const FB_CONFIG_KEY = 'almaza_firebase_config_v24';
 
     const PRIMARY_USERNAME = 'Abanoub';
     const PRIMARY_PASS = '0122';
@@ -882,7 +867,7 @@
       }
     ];
 
-    // بيانات مشروع Firebase الخاصة بنظام Almaza-headsets لتفعيل المزامنة تلقائياً على كل الأجهزة
+    // إعدادات Firebase الموحدة لمشروع almaza-headsets (Cloud-Only)
     const EMBEDDED_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCQq8F_fbCvYLC91bAV_-Iv7Mm0WDepg9w',
       authDomain: 'almaza-headsets.firebaseapp.com',
@@ -920,7 +905,7 @@
       `;
     }
 
-    // ====== الحالة الافتراضية ======
+    // ====== الحالة الابتدائية (تُستخدم فقط إذا كان مستند Firestore فارغاً عند أول تشغيل) ======
     const DEFAULT_STATE = {
       total: 70,
       contractMin: 65,
@@ -1050,30 +1035,13 @@
         { serial: 'HS-70', type: 'فقد', sector: 'المخزن', detail: 'محمد سامي', date: '2026/12/27' }
       ],
       auditLog: [
-        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تحديث وحفظ الجرد', detail: 'تفعيل المزامنة السحابية الإجبارية (Cloud-Only) وإدراج إقرار حسام الدين حسن السيد سعيد (HS-19)' }
+        { time: new Date().toLocaleString('ar-EG'), actor: 'النظام', action: 'تفعيل Cloud-Only', detail: 'إلغاء العمل أوفلاين بالكامل وربط النظام لحظياً بـ Firebase Firestore (almaza-headsets)' }
       ]
     };
 
-    function loadState() {
-      // تم إلغاء الاعتماد على localStorage لحالة الجرد والسجلات (Cloud-Only)
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-
-    window.state = loadState();
+    window.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
     function getActiveFirebaseConfig() {
-      try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        }
-      } catch (e) {}
-      try {
-        const saved = localStorage.getItem(FB_CONFIG_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (e) {}
       if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey && EMBEDDED_FIREBASE_CONFIG.projectId) {
         return EMBEDDED_FIREBASE_CONFIG;
       }
@@ -1095,32 +1063,17 @@
         badge.textContent = text;
       }
       if (loginStatus) {
-        loginStatus.textContent = mode === 'connected' ? 'Firestore Sync' : 'Local-First';
+        loginStatus.textContent = mode === 'connected' ? 'Firestore Sync (Live)' : 'Offline Blocked';
       }
       if (reportLabel) {
-        reportLabel.textContent = mode === 'connected' ? '☁️ متزامن سحابياً' : '🔒 تلقائي بالكامل';
+        reportLabel.textContent = mode === 'connected' ? '☁️ متزامن لحظياً مع Firebase' : '⚠️ غير متصل بالسحابة';
       }
     }
 
     async function initCloudFirestore() {
       const cfg = getActiveFirebaseConfig();
-      const apiKeyInput = document.getElementById('fbApiKey');
-      const projectIdInput = document.getElementById('fbProjectId');
-      const appIdInput = document.getElementById('fbAppId');
-      if (cfg && apiKeyInput && projectIdInput && appIdInput) {
-        apiKeyInput.value = cfg.apiKey || '';
-        projectIdInput.value = cfg.projectId || '';
-        appIdInput.value = cfg.appId || '';
-      }
-
       if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        setCloudStatusBadge('local', '💾 حفظ محلي (أدخل Firebase)');
-        return;
-      }
-
-      // Preview / sandbox fallback when running inside restricted preview origins without Firestore rules
-      if (window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog')) {
-        setCloudStatusBadge('local', '💾 وضع المعاينة (تفاعل سلس)');
+        setCloudStatusBadge('error', '⚠️ إعدادات Firebase مفقودة');
         return;
       }
 
@@ -1141,7 +1094,7 @@
         }
 
         cloudDb = getFirestore(app);
-        // توحيد المسار إلى artifacts/almaza-headsets/public/data/headsets_app/main
+        // المسار الموحد المعتمد في قاعدة بيانات almaza-headsets
         cloudDocRef = doc(cloudDb, 'artifacts', 'almaza-headsets', 'public', 'data', 'headsets_app', 'main');
 
         try {
@@ -1167,8 +1120,8 @@
         } catch (readOrWriteErr) {
           if (readOrWriteErr && readOrWriteErr.code === 'permission-denied') {
             cloudDocRef = null;
-            setCloudStatusBadge('local', '🔒 صلاحيات Firestore مقيدة (محلي)');
-            console.warn('Firestore permission-denied: ensure Anonymous Auth is enabled and Rules match artifacts/{appId}/public/data/headsets_app/{document=**}.');
+            setCloudStatusBadge('error', '🔒 صلاحيات Firestore مقيدة');
+            showToast('⚠️ صلاحيات Firestore مقيدة — فعّل Anonymous Auth وقواعد القراءة/الكتابة.', 'bg-rose-600');
             return;
           }
           throw readOrWriteErr;
@@ -1176,7 +1129,7 @@
 
         if (typeof cloudUnsubscribe === 'function') cloudUnsubscribe();
         cloudUnsubscribe = onSnapshot(cloudDocRef, (docSnap) => {
-          if (!docSnap.exists() || docSnap.metadata.hasPendingWrites) return;
+          if (!docSnap.exists()) return;
           const remotePayload = docSnap.data();
           if (!remotePayload || !remotePayload.state || typeof remotePayload.state.total !== 'number') return;
           isApplyingRemoteState = true;
@@ -1194,8 +1147,7 @@
               try { cloudUnsubscribe(); } catch (unsubErr) {}
               cloudUnsubscribe = null;
             }
-            setCloudStatusBadge('local', '🔒 صلاحيات Firestore مقيدة (محلي)');
-            console.warn('Firestore snapshot permission-denied: falling back to local storage.');
+            setCloudStatusBadge('error', '🔒 صلاحيات Firestore مقيدة');
             return;
           }
           console.error('Firestore listener error:', err);
@@ -1206,8 +1158,7 @@
       } catch (e) {
         if (e && e.code === 'permission-denied') {
           cloudDocRef = null;
-          setCloudStatusBadge('local', '🔒 صلاحيات Firestore مقيدة (محلي)');
-          console.warn('Firestore permission-denied during init: falling back to local storage.');
+          setCloudStatusBadge('error', '🔒 صلاحيات Firestore مقيدة');
           return;
         }
         console.error('Firestore init error:', e);
@@ -1230,65 +1181,30 @@
       } catch (e) {
         if (e && e.code === 'permission-denied') {
           cloudDocRef = null;
-          setCloudStatusBadge('local', '🔒 صلاحيات Firestore مقيدة (محلي)');
+          setCloudStatusBadge('error', '🔒 صلاحيات Firestore مقيدة');
+          showToast('⚠️ فشل الحفظ: صلاحيات Firestore مقيدة.', 'bg-rose-600');
           return;
         }
         console.warn('Could not push state to Firestore:', e);
         setCloudStatusBadge('error', '⚠️ تعذر الحفظ السحابي الآن');
+        showToast('⚠️ تعذر الرفع على Firebase. تحقق من اتصال الإنترنت.', 'bg-rose-600');
       }
-    }
-
-    function saveFirebaseConfigFromUI() {
-      const apiKey = (document.getElementById('fbApiKey')?.value || '').trim();
-      const projectId = (document.getElementById('fbProjectId')?.value || '').trim();
-      const appId = (document.getElementById('fbAppId')?.value || '').trim();
-      if (!apiKey || !projectId) {
-        showToast('أدخل على الأقل apiKey و projectId لمشروع Firebase.', 'bg-rose-600');
-        return;
-      }
-      const cfg = {
-        apiKey,
-        authDomain: `${projectId}.firebaseapp.com`,
-        projectId,
-        storageBucket: `${projectId}.firebasestorage.app`,
-        messagingSenderId: '',
-        appId: appId || 'almaza_headsets_v24'
-      };
-      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-      showToast('تم حفظ إعدادات Firebase وجارٍ الاتصال...', 'bg-cyan-700');
-      initCloudFirestore();
-    }
-
-    function clearFirebaseConfigFromUI() {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      if (typeof cloudUnsubscribe === 'function') cloudUnsubscribe();
-      cloudDb = null;
-      cloudDocRef = null;
-      setCloudStatusBadge('local', '💾 حفظ محلي فقط');
-      showToast('تم إيقاف الربط السحابي والاعتماد على الحفظ المحلي.', 'bg-slate-700');
     }
 
     function testCloudConnectionNow() {
-      if (!getActiveFirebaseConfig()) {
-        showToast('أدخل بيانات Firebase Firestore أولاً.', 'bg-amber-600');
+      pushStateToCloud();
+      initCloudFirestore();
+      showToast('جارٍ إعادة الاتصال والمزامنة مع Firebase...');
+    }
+
+    // حفظ سحابي فقط (Cloud-Only) — ممنوع الحفظ أوفلاين
+    function saveState() {
+      if (isApplyingRemoteState) return;
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ البيانات أوفلاين.', 'bg-rose-600');
         return;
       }
       pushStateToCloud();
-      initCloudFirestore();
-      showToast('تم تحديث المزامنة مع Firestore ✓');
-    }
-
-    function saveState() {
-      if (isApplyingRemoteState) return;
-      if (cloudDocRef) {
-        pushStateToCloud();
-        return;
-      }
-      // السماح بالتفاعل السلس داخل بيئة المعاينة فقط إذا منع المتصفح الاتصال الخارجي
-      const isPreview = window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog');
-      if (!isPreview) {
-        showToast('⚠️ غير متصل بـ Firebase Firestore! تحقق من الإنترنت.', 'bg-rose-600');
-      }
     }
 
     // ====== أدوات مساعدة آمنة ======
@@ -1316,7 +1232,6 @@
         .toLowerCase();
     }
 
-    // Hash حتمي يعمل بنفس الشكل على file:// و http:// و https://
     function hashPass(str) {
       const s = String(str ?? '');
       let h1 = 0xdeadbeef ^ s.length;
@@ -1529,7 +1444,6 @@
         if (byDisplay.length === 1) found = byDisplay[0];
       }
 
-      // If primary admin account has a stale local passHash from an older version, accept PRIMARY_PASS and re-sync it
       const isPrimaryMatch = found && found.isPrimary && pRaw === PRIMARY_PASS;
       if (isPrimaryMatch && found.passHash !== hashPass(pRaw)) {
         found.passHash = hashPass(PRIMARY_PASS);
@@ -1574,7 +1488,6 @@
     function logoutPortal() {
       try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
       window.state.role = 'viewer';
-      saveState();
       applyRoleUI();
       switchTab('dashboard');
       document.getElementById('loginPortal').classList.remove('lp-hidden');
@@ -2156,7 +2069,7 @@
       closeEditRecordModal();
       renderRecords();
       updateDashboard();
-      showToast(`تم حفظ تعديلات السجل ${newSerial} ✓`);
+      showToast(`تم حفظ تعديلات السجل ${newSerial} ورفعها على Firebase ✓`);
     }
 
     function exportSerialMapCsv() {
@@ -2408,6 +2321,10 @@
 
     function submitDelivery(e) {
       e.preventDefault();
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ الإقرار أوفلاين.', 'bg-rose-600');
+        return;
+      }
       if (window.state.available <= 0) {
         showToast('لا يوجد رصيد متاح بالمخزن لتسليم سماعة جديدة!', 'bg-rose-600');
         return;
@@ -2448,11 +2365,15 @@
       addAudit('إقرار تسليم', `تسليم ${serial} للمستلم ${name} (قطاع ${sector})`);
       e.target.reset();
       updateDashboard();
-      showToast(`تم تسليم السماعة ${serial} وخصمها من المخزن تلقائياً ✓`);
+      showToast(`تم تسليم السماعة ${serial} ورفعها على Firebase فوراً ✓`);
     }
 
     function submitDamage(e) {
       e.preventDefault();
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ التقرير أوفلاين.', 'bg-rose-600');
+        return;
+      }
       const serial = normalizeSerial(document.getElementById('dmgSerial').value);
       const sector = document.getElementById('dmgSector').value;
       const person = document.getElementById('dmgPerson').value.trim();
@@ -2487,11 +2408,15 @@
       addAudit('تقرير تلف', `نقل ${serial} من ${sector} إلى السماعات المعطلة`);
       e.target.reset();
       updateDashboard();
-      showToast(`تم تسجيل تلف ${serial} وإضافته للمعطلة تلقائياً`, 'bg-amber-600');
+      showToast(`تم تسجيل تلف ${serial} ورفعه على Firebase فوراً`, 'bg-amber-600');
     }
 
     function submitLoss(e) {
       e.preventDefault();
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ التقرير أوفلاين.', 'bg-rose-600');
+        return;
+      }
       const serial = normalizeSerial(document.getElementById('lossSerial').value);
       const sector = document.getElementById('lossSector').value;
       const person = document.getElementById('lossPerson').value.trim();
@@ -2526,10 +2451,14 @@
       addAudit('تقرير فقد', `نقل ${serial} من ${sector} إلى السماعات المفقودة`);
       e.target.reset();
       updateDashboard();
-      showToast(`تم تسجيل فقد ${serial} وإضافته للمفقودة تلقائياً`, 'bg-rose-600');
+      showToast(`تم تسجيل فقد ${serial} ورفعه على Firebase فوراً`, 'bg-rose-600');
     }
 
     function returnRecord(recId) {
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ الإرجاع أوفلاين.', 'bg-rose-600');
+        return;
+      }
       const idx = window.state.records.findIndex(r => String(r.id) === String(recId));
       if (idx < 0) return;
       const rec = window.state.records[idx];
@@ -2548,7 +2477,7 @@
       addAudit('إرجاع سماعة', `إرجاع ${rec.serial} من ${rec.name} إلى المخزن`);
       renderRecords();
       updateDashboard();
-      showToast(`تم إرجاع ${rec.serial} إلى المخزن بنجاح ✓`);
+      showToast(`تم إرجاع ${rec.serial} إلى المخزن ورفعه على Firebase ✓`);
     }
 
     function renderRecords() {
@@ -2620,6 +2549,10 @@
       document.getElementById('supplyModal').classList.add('hidden');
     }
     function confirmSupplyHeadsets() {
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لن يتم حفظ التوريد أوفلاين.', 'bg-rose-600');
+        return;
+      }
       const qty = parseInt(document.getElementById('supplyQtyInput').value, 10);
       const note = document.getElementById('supplyNoteInput').value.trim() || 'توريد جديد';
       if (!qty || qty < 1) {
@@ -2632,12 +2565,12 @@
       addAudit('توريد سماعات', `إضافة ${qty} سماعة للمخزن (${note})`);
       closeSupplyModal();
       updateDashboard();
-      showToast(`تم توريد ${qty} سماعة جديدة للمخزن ✓`);
+      showToast(`تم توريد ${qty} سماعة جديدة ورفعها على Firebase ✓`);
     }
 
     function exportBackupJson() {
       const payload = {
-        version: 'v2.4',
+        version: 'v2.5-cloud-only',
         exportedAt: new Date().toISOString(),
         state: window.state
       };
@@ -2651,6 +2584,11 @@
     }
 
     function importBackupJson(e) {
+      if (!cloudDocRef) {
+        showToast('⚠️ غير متصل بـ Firebase! لا يمكن استعادة النسخة أوفلاين.', 'bg-rose-600');
+        e.target.value = '';
+        return;
+      }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2665,7 +2603,7 @@
           renderRecords();
           renderArchive();
           renderAudit();
-          showToast('تمت استعادة النسخة الاحتياطية بنجاح ✓');
+          showToast('تمت استعادة النسخة الاحتياطية ورفعها على Firebase ✓');
         } catch (err) {
           showToast('ملف النسخة الاحتياطية غير صالح أو غير مكتمل.', 'bg-rose-600');
         }
@@ -2702,7 +2640,7 @@
       }
     });
 
-    // استعادة اسم المستخدم المحفوظ، تفعيل روابط #syncuser=، واستعادة الجلسة
+    // التهيئة: الاتصال المباشر بـ Firebase Firestore (Cloud-Only)
     (function initApp() {
       ensurePortalUsers();
       updateDashboard();
