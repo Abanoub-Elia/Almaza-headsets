@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام توزيع ومتابعة السماعات | Almaza & G4S</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -328,7 +329,16 @@
               🔍 نموذج فقد
             </button>
             <button type="button" onclick="printInventoryReport()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              🖨️ طباعة / PDF الجرد
+              📄 تصدير PDF
+            </button>
+            <button type="button" onclick="exportProfessionalExcel()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              📊 تصدير Excel
+            </button>
+            <button type="button" onclick="openWhatsAppModal()" title="إرسال التقرير عبر واتساب" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold shadow-sm transition">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 005.84 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.43zM12.07 21.84h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.69.97.99-3.6-.24-.37a9.86 9.86 0 01-1.51-5.29c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.9 7c0 5.46-4.44 9.88-9.95 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+              </svg>
+              <span>واتساب</span>
             </button>
           </div>
         </div>
@@ -902,6 +912,64 @@
         </div>
       </div>
       <div id="officialFormBody" class="p-6 sm:p-8 bg-white text-slate-900"></div>
+    </div>
+  </div>
+
+
+  <!-- ====== نافذة إرسال التقرير عبر واتساب ====== -->
+  <div id="whatsappModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#075E54] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 005.84 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.43zM12.07 21.84h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.69.97.99-3.6-.24-.37a9.86 9.86 0 01-1.51-5.29c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.9 7c0 5.46-4.44 9.88-9.95 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <h3 class="text-sm sm:text-base font-extrabold">إرسال تقرير حالة السماعات عبر واتساب</h3>
+        </div>
+        <button type="button" onclick="closeWhatsAppModal()" class="text-white/80 hover:text-white text-2xl leading-none font-bold">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">اختر المُرسل إليه (ستصل الرسالة باسمه ومنصبه الوظيفي تلقائياً):</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="waRecipientsGrid">
+            <button type="button" onclick="selectWaRecipient(0)" data-waidx="0" class="wa-rec-btn text-right rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3 transition">
+              <div class="text-xs font-extrabold text-slate-900">أحمد حسن</div>
+              <div class="text-[11px] font-bold text-emerald-700">مدير الأمن</div>
+            </button>
+            <button type="button" onclick="selectWaRecipient(1)" data-waidx="1" class="wa-rec-btn text-right rounded-xl border border-slate-200 bg-white hover:bg-slate-50 p-3 transition">
+              <div class="text-xs font-extrabold text-slate-900">أحمد محمد</div>
+              <div class="text-[11px] font-bold text-slate-500">مدير غرفة التحكم</div>
+            </button>
+            <button type="button" onclick="selectWaRecipient(2)" data-waidx="2" class="wa-rec-btn text-right rounded-xl border border-slate-200 bg-white hover:bg-slate-50 p-3 transition">
+              <div class="text-xs font-extrabold text-slate-900">وليد فتح الله</div>
+              <div class="text-[11px] font-bold text-slate-500">أدمن الموقع</div>
+            </button>
+            <button type="button" onclick="selectWaRecipient(3)" data-waidx="3" class="wa-rec-btn text-right rounded-xl border border-slate-200 bg-white hover:bg-slate-50 p-3 transition">
+              <div class="text-xs font-extrabold text-slate-900">أبانوب إيليا</div>
+              <div class="text-[11px] font-bold text-slate-500">مسؤول المعدات الأمنية (01112647503)</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="waPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب (يمكنك تعديله أو حفظه على جهازك):</label>
+          <input id="waPhoneInput" type="tel" dir="ltr" oninput="updateWaPhoneDraft(this.value)" placeholder="مثال: 010xxxxxxxx" class="field-input font-mono font-bold text-center" />
+        </div>
+
+        <div>
+          <label for="waMessagePreview" class="block text-xs font-bold text-slate-700 mb-1">معاينة الرسالة:</label>
+          <textarea id="waMessagePreview" rows="11" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 font-semibold outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="sendWhatsAppNow()" class="flex-1 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-extrabold transition flex items-center justify-center gap-2">
+            <span>إرسال الآن عبر واتساب</span>
+          </button>
+          <button type="button" onclick="copyWaMessage()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            📋 نسخ النص
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2786,6 +2854,281 @@
         box.classList.add('border-dashed');
         box.classList.remove('border-solid', 'border-emerald-400', 'bg-emerald-50/40');
       }
+    }
+
+
+    // ====== تصدير Excel احترافي بالمعادلات والتنسيق والألوان (يعمل على كل برامج Excel) ======
+    function exportProfessionalExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('تعذر تحميل مكتبة Excel، تأكد من اتصال الإنترنت.', 'bg-rose-600');
+        return;
+      }
+
+      const s = window.state;
+      const dateStr = new Date().toLocaleDateString('ar-EG');
+      const items = buildSerialInventoryList();
+
+      const wb = XLSX.utils.book_new();
+
+      const borderThin = {
+        top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+
+      const styleTitle = {
+        font: { name: 'Cairo', sz: 15, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '0F172A' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+      const styleSub = {
+        font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: '0F172A' } },
+        fill: { fgColor: { rgb: 'E2E8F0' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const styleHeader = {
+        font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '1E3A5F' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const makeRowStyle = (bgHex, fgHex = '0F172A', align = 'right', bold = false) => ({
+        font: { name: 'Cairo', sz: 11, bold, color: { rgb: fgHex } },
+        fill: { fgColor: { rgb: bgHex } },
+        alignment: { horizontal: align, vertical: 'center' },
+        border: borderThin
+      });
+
+      // ورقة 1: ملخص الجرد بالمعادلات
+      const wsSummaryData = [
+        ['تقرير حالة السماعات اللاسلكية — City Centre Almaza & G4S', '', ''],
+        [`التاريخ: ${dateStr}   |   غرفة التحكم — City Centre Almaza`, '', ''],
+        ['البيان', 'العدد', 'ملاحظات التشغيل'],
+        ['إجمالي السماعات', Number(s.total) || 70, '67 بالمايك + 3 بدون مايك | الحد الأدنى للتعاقد: 65'],
+        ['المتاح للتسليم', { f: 'B6+B7' }, 'مجموع المتاح بالمخزن + خدمات الأكسس اليومية (معادلة تلقائية)'],
+        ['متاح بالمخزن', Number(s.available) || 0, 'جاهز للتسليم الفوري'],
+        ['أكسس يومي', Number(s.accessDaily) || 0, 'تسليم وتسلم يومي'],
+        ['قطاع الأكسس (بدون مايك)', Number(s.accessNoMic) || 0, 'عهدة مسلّمة لأفراد القطاع'],
+        ['قطاع ERT (بالمايك)', Number(s.ertCount) || 0, 'عهدة دائمة مسلّمة للأفراد'],
+        ['السماعات المعطلة', Number(s.broken) || 0, 'خارج الخدمة / صيانة'],
+        ['السماعات المفقودة', Number(s.lost) || 0, 'مبلّغ عنها'],
+        ['إجمالي الموزع والمحصور', { f: 'B5+B8+B9+B10+B11' }, 'فحص توازن الجرد (معادلة تلقائية)'],
+        ['الفرق (يجب أن يكون 0)', { f: 'B4-B12' }, '0 = الجرد متوازن بالكامل بدون فروق']
+      ];
+
+      const wsSummary = XLSX.utils.aoa_to_sheet(wsSummaryData);
+      wsSummary['!views'] = [{ rightToLeft: true }];
+      wsSummary['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }
+      ];
+      wsSummary['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 52 }];
+      wsSummary['!rows'] = [{ hpt: 32 }, { hpt: 24 }, { hpt: 26 }];
+
+      for (let c = 0; c < 3; c++) {
+        const ref0 = XLSX.utils.encode_cell({ r: 0, c });
+        const ref1 = XLSX.utils.encode_cell({ r: 1, c });
+        const ref2 = XLSX.utils.encode_cell({ r: 2, c });
+        if (wsSummary[ref0]) wsSummary[ref0].s = styleTitle;
+        if (wsSummary[ref1]) wsSummary[ref1].s = styleSub;
+        if (wsSummary[ref2]) wsSummary[ref2].s = styleHeader;
+      }
+
+      const rowColors = [
+        ['FFFFFF', '0F172A', true],   // Total
+        ['DCFCE7', '166534', true],   // Available total
+        ['ECFDF5', '065F46', false],  // Warehouse
+        ['CCFBF1', '115E59', false],  // Daily
+        ['E0F2FE', '075985', true],   // Access
+        ['E0E7FF', '3730A3', true],   // ERT
+        ['FEF3C7', '92400E', true],   // Broken
+        ['FFE4E6', '9F1239', true],   // Lost
+        ['F1F5F9', '0F172A', true],   // Accounted sum
+        ['DCFCE7', '166534', true]    // Diff
+      ];
+
+      rowColors.forEach(([bg, fg, isBold], idx) => {
+        const r = idx + 3;
+        wsSummary[XLSX.utils.encode_cell({ r, c: 0 })].s = makeRowStyle(bg, fg, 'right', isBold);
+        wsSummary[XLSX.utils.encode_cell({ r, c: 1 })].s = makeRowStyle(bg, fg, 'center', true);
+        wsSummary[XLSX.utils.encode_cell({ r, c: 2 })].s = makeRowStyle(bg, fg, 'right', false);
+      });
+
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'ملخص الجرد');
+
+      // ورقة 2: خريطة السيريلات الكاملة
+      const wsSerialRows = [
+        ['خريطة وجرد السيريلات الكامل — City Centre Almaza & G4S', '', ''],
+        ['السيريال', 'الحالة', 'البيان / المستلم']
+      ];
+      items.forEach(it => wsSerialRows.push([it.serial, it.statusText, it.holderText]));
+      const wsSerial = XLSX.utils.aoa_to_sheet(wsSerialRows);
+      wsSerial['!views'] = [{ rightToLeft: true }];
+      wsSerial['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
+      wsSerial['!cols'] = [{ wch: 16 }, { wch: 22 }, { wch: 36 }];
+      for (let c = 0; c < 3; c++) {
+        wsSerial[XLSX.utils.encode_cell({ r: 0, c })].s = styleTitle;
+        wsSerial[XLSX.utils.encode_cell({ r: 1, c })].s = styleHeader;
+      }
+      const catColorMap = {
+        warehouse: ['ECFDF5', '065F46'],
+        daily: ['CCFBF1', '115E59'],
+        access: ['E0F2FE', '075985'],
+        ert: ['E0E7FF', '3730A3'],
+        broken: ['FEF3C7', '92400E'],
+        lost: ['FFE4E6', '9F1239']
+      };
+      items.forEach((it, idx) => {
+        const r = idx + 2;
+        const [bg, fg] = catColorMap[it.category] || ['FFFFFF', '0F172A'];
+        wsSerial[XLSX.utils.encode_cell({ r, c: 0 })].s = makeRowStyle(bg, fg, 'center', true);
+        wsSerial[XLSX.utils.encode_cell({ r, c: 1 })].s = makeRowStyle(bg, fg, 'center', true);
+        wsSerial[XLSX.utils.encode_cell({ r, c: 2 })].s = makeRowStyle(bg, '0F172A', 'right', false);
+      });
+      XLSX.utils.book_append_sheet(wb, wsSerial, 'خريطة السيريلات');
+
+      // ورقة 3: سجل العهد الحالية
+      const wsRecRows = [
+        ['سجل العهد المسلّمة حالياً', '', '', '', '', ''],
+        ['السيريال', 'المستلم', 'القطاع', 'الوردية', 'رقم الهاتف', 'التاريخ']
+      ];
+      (s.records || []).forEach(rec => {
+        wsRecRows.push([rec.serial || '', rec.name || '', rec.sector || '', rec.shift || '', rec.phone || '', rec.date || '']);
+      });
+      const wsRec = XLSX.utils.aoa_to_sheet(wsRecRows);
+      wsRec['!views'] = [{ rightToLeft: true }];
+      wsRec['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
+      wsRec['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 14 }, { wch: 14 }, { wch: 18 }, { wch: 16 }];
+      for (let c = 0; c < 6; c++) {
+        wsRec[XLSX.utils.encode_cell({ r: 0, c })].s = styleTitle;
+        wsRec[XLSX.utils.encode_cell({ r: 1, c })].s = styleHeader;
+      }
+      (s.records || []).forEach((_, idx) => {
+        const r = idx + 2;
+        const bg = idx % 2 === 0 ? 'FFFFFF' : 'F8FAFC';
+        for (let c = 0; c < 6; c++) {
+          wsRec[XLSX.utils.encode_cell({ r, c })].s = makeRowStyle(bg, '0F172A', c === 1 ? 'right' : 'center', c === 0);
+        }
+      });
+      XLSX.utils.book_append_sheet(wb, wsRec, 'سجل العهد');
+
+      const fileName = `Almaza_Headsets_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast('تم تصدير ملف Excel الاحترافي بالمعادلات والتنسيق ✓');
+    }
+
+    // ====== إرسال التقرير عبر واتساب حسب اختيار المُرسل إليه ======
+    const WA_PHONES_STORAGE_KEY = 'almaza_wa_phones_v1';
+    const WA_RECIPIENTS = [
+      { id: 'ahmed_hassan', role: 'مدير الأمن', name: 'احمد حسن', phone: '' },
+      { id: 'ahmed_mohamed', role: 'مدير غرفة التحكم', name: 'أحمد محمد', phone: '' },
+      { id: 'walid_fathallah', role: 'أدمن الموقع', name: 'وليد فتح الله', phone: '' },
+      { id: 'abanoub_elia', role: 'مسؤول المعدات الأمنية', name: 'أبانوب إيليا', phone: '01112647503' }
+    ];
+    let selectedWaIdx = 0;
+
+    function loadSavedWaPhones() {
+      try {
+        const raw = localStorage.getItem(WA_PHONES_STORAGE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        WA_RECIPIENTS.forEach(rec => {
+          if (map && map[rec.id]) rec.phone = String(map[rec.id]);
+        });
+      } catch (e) {}
+    }
+
+    function saveWaPhone(recId, phone) {
+      try {
+        const raw = localStorage.getItem(WA_PHONES_STORAGE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[recId] = String(phone || '').trim();
+        localStorage.setItem(WA_PHONES_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function buildWhatsAppReportText(rec) {
+      const s = window.state;
+      const totalAvailable = (Number(s.available) || 0) + (Number(s.accessDaily) || 0);
+      const dateStr = new Date().toLocaleDateString('ar-EG');
+      return [
+        'تقرير حالة السماعات اللاسلكية',
+        'City Centre Almaza',
+        `التاريخ: ${dateStr}`,
+        `مقدم إلى السيد : ${rec.role} / ${rec.name}`,
+        '———————————————',
+        `- إجمالي السماعات: ${s.total}`,
+        `- المتاح للتسليم: ${totalAvailable}`,
+        `- قطاع الأكسس (بدون مايك): ${s.accessNoMic}`,
+        `- قطاع ERT (بالمايك): ${s.ertCount}`,
+        `- السماعات المعطلة: ${s.broken}`,
+        `- السماعات المفقودة: ${s.lost}`,
+        '———————————————',
+        'Control Room City Centre Almaza'
+      ].join('\n');
+    }
+
+    function openWhatsAppModal() {
+      loadSavedWaPhones();
+      selectWaRecipient(selectedWaIdx);
+      document.getElementById('whatsappModal').classList.remove('hidden');
+    }
+
+    function closeWhatsAppModal() {
+      document.getElementById('whatsappModal').classList.add('hidden');
+    }
+
+    function selectWaRecipient(idx) {
+      selectedWaIdx = idx;
+      const rec = WA_RECIPIENTS[idx];
+      document.querySelectorAll('.wa-rec-btn').forEach((btn, i) => {
+        const active = i === idx;
+        btn.className = active
+          ? 'wa-rec-btn text-right rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3 transition'
+          : 'wa-rec-btn text-right rounded-xl border border-slate-200 bg-white hover:bg-slate-50 p-3 transition';
+      });
+      const phoneInput = document.getElementById('waPhoneInput');
+      if (phoneInput) phoneInput.value = rec.phone || '';
+      const preview = document.getElementById('waMessagePreview');
+      if (preview) preview.value = buildWhatsAppReportText(rec);
+    }
+
+    function updateWaPhoneDraft(val) {
+      const rec = WA_RECIPIENTS[selectedWaIdx];
+      if (!rec) return;
+      rec.phone = String(val || '').trim();
+      saveWaPhone(rec.id, rec.phone);
+    }
+
+    function formatEgyptPhoneForWa(raw) {
+      let digits = normDigits(String(raw || '')).replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('0') && digits.length === 11) digits = '2' + digits;
+      return digits;
+    }
+
+    function sendWhatsAppNow() {
+      const rec = WA_RECIPIENTS[selectedWaIdx];
+      const msg = document.getElementById('waMessagePreview')?.value || buildWhatsAppReportText(rec);
+      const rawPhone = document.getElementById('waPhoneInput')?.value || rec.phone || '';
+      const waPhone = formatEgyptPhoneForWa(rawPhone);
+      if (!waPhone) {
+        showToast('أدخل رقم الواتساب الخاص بالمُرسل إليه أولاً.', 'bg-amber-600');
+        document.getElementById('waPhoneInput')?.focus();
+        return;
+      }
+      saveWaPhone(rec.id, rawPhone);
+      const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`تم فتح واتساب لإرسال التقرير إلى ${rec.name} ✓`);
+    }
+
+    function copyWaMessage() {
+      const msg = document.getElementById('waMessagePreview')?.value || '';
+      const ok = copyTextSafe(msg);
+      showToast(ok ? 'تم نسخ نص التقرير بنجاح ✓' : 'انسخ النص يدوياً من المربع.', ok ? 'bg-emerald-600' : 'bg-amber-600');
     }
 
     // ====== التهيئة عند فتح الصفحة ======
