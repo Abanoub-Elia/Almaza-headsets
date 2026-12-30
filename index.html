@@ -1995,12 +1995,44 @@
         { label: 'قطاع ERT (بالمايك)', count: s.ertCount, note: 'عهدة دائمة مسلّمة للأفراد', cls: 'bg-indigo-50 text-indigo-800 font-bold' },
         { label: 'السماعات المعطلة', count: s.broken, note: 'خارج الخدمة / صيانة', cls: 'bg-amber-50 text-amber-800 font-bold' },
         { label: 'السماعات المفقودة', count: s.lost, note: 'لم تُسلّم عند مغادرة الموظف', cls: 'bg-rose-50 text-rose-800 font-bold' },
-        {
-          label: 'فحص توازن الجرد',
-          count: `${accountedSum}/${s.total}`,
-          note: balanceDiff === 0 ? '✓ الجرد متوازن بالكامل بدون فروق' : `⚠️ يوجد فرق قدره (${balanceDiff}) يحتاج مراجعة`,
-          cls: balanceDiff === 0 ? 'bg-slate-50 text-emerald-700 font-bold' : 'bg-rose-50 text-rose-700 font-bold'
-        }
+        (() => {
+          const contractMin = Number(s.contractMin) || 65;
+          const totalActual = Number(s.total) || 70;
+          const damagedCount = Number(s.damaged) || 0;
+          const brokenCount = Number(s.broken) || 0;
+          const lostCount = Number(s.lost) || 0;
+          const deductedTotal = damagedCount + brokenCount + lostCount;
+          const workingEffective = totalActual - deductedTotal;
+          const contractDiff = workingEffective - contractMin;
+
+          let statusText = '';
+          let statusCls = '';
+          if (contractDiff > 0) {
+            statusText = `يوجد فائض في اعداد السماعات ( ${contractDiff} )`;
+            statusCls = 'bg-emerald-50 text-emerald-700 font-extrabold';
+          } else if (contractDiff === 0) {
+            statusText = 'الجرد متوازن بالكامل بدون فروق';
+            statusCls = 'bg-blue-50 text-blue-700 font-extrabold';
+          } else {
+            statusText = `⚠️ يوجد نقص في اعداد السماعات ( ${Math.abs(contractDiff)} )`;
+            statusCls = 'bg-rose-50 text-rose-700 font-extrabold';
+          }
+
+          return {
+            label: 'فحص توازن الجرد (الفعلي ÷ التعاقدي)',
+            count: `${workingEffective}/${contractMin}`,
+            note: `<div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold">${statusText}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-500 font-mono" dir="ltr">(${totalActual} - ${deductedTotal} = ${workingEffective})</span>
+                <button type="button" onclick="exportBalanceCheckExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition">
+                  📊 تصدير شيت فحص التوازن
+                </button>
+              </div>
+            </div>`,
+            cls: statusCls
+          };
+        })()
       ];
 
       document.getElementById('dashboardInventoryRows').innerHTML = rows.map(r => `
@@ -3193,6 +3225,149 @@
         if (inviteBox) inviteBox.classList.add('hidden');
       }
     });
+
+
+    // ====== فحص توازن الجرد اليومي المستمر كل ثانية (حتى عند إعادة فتح التطبيق) ======
+    function computeContractBalance(s) {
+      const contractMin = Number(s.contractMin) || 65;
+      const totalActual = Number(s.total) || 70;
+      const damagedCount = Number(s.damaged) || 0;
+      const brokenCount = Number(s.broken) || 0;
+      const lostCount = Number(s.lost) || 0;
+      const deductedTotal = damagedCount + brokenCount + lostCount;
+      const workingEffective = totalActual - deductedTotal;
+      const diff = workingEffective - contractMin;
+      return { contractMin, totalActual, damagedCount, brokenCount, lostCount, deductedTotal, workingEffective, diff };
+    }
+
+    function refreshBalanceCheckEverySecond() {
+      if (!window.state) return;
+      const bal = computeContractBalance(window.state);
+      const tbody = document.getElementById('dashboardInventoryRows');
+      if (tbody && tbody.lastElementChild) {
+        const lastTr = tbody.lastElementChild;
+        const countCell = lastTr.children[1];
+        if (countCell) countCell.textContent = `${bal.workingEffective}/${bal.contractMin}`;
+      }
+      // حفظ آخر وقت تحديث يومي في localStorage لضمان استمرارية التتبع عند فتح التطبيق بعد إغلاقه
+      try {
+        localStorage.setItem('almaza_last_balance_check', JSON.stringify({
+          timestamp: new Date().toISOString(),
+          dateAr: new Date().toLocaleDateString('ar-EG'),
+          ...bal
+        }));
+      } catch (e) {}
+    }
+
+    // تحديث مستمر كل ثانية
+    setInterval(refreshBalanceCheckEverySecond, 1000);
+
+    // زر تصدير شيت إكسيل مخصص ومُنسّق بالألوان لعملية فحص توازن الجرد فقط
+    function exportBalanceCheckExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('تعذر تحميل مكتبة Excel، تأكد من اتصال الإنترنت.', 'bg-rose-600');
+        return;
+      }
+
+      const bal = computeContractBalance(window.state);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ar-EG');
+      const timeStr = now.toLocaleTimeString('ar-EG');
+
+      const wb = XLSX.utils.book_new();
+      const borderThin = {
+        top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      };
+
+      const styleTitle = {
+        font: { name: 'Cairo', sz: 15, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '0F172A' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+      const styleSub = {
+        font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: '0F172A' } },
+        fill: { fgColor: { rgb: 'E2E8F0' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const styleHeader = {
+        font: { name: 'Cairo', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '1E3A5F' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+        border: borderThin
+      };
+      const makeCell = (bg, fg = '0F172A', align = 'center', bold = false) => ({
+        font: { name: 'Cairo', sz: 11, bold, color: { rgb: fg } },
+        fill: { fgColor: { rgb: bg } },
+        alignment: { horizontal: align, vertical: 'center' },
+        border: borderThin
+      });
+
+      const statusFormula = `IF(B10>B5,"يوجد فائض في اعداد السماعات ( "&(B10-B5)&" )",IF(B10=B5,"الجرد متوازن بالكامل بدون فروق","⚠️ يوجد نقص في اعداد السماعات ( "&ABS(B10-B5)&" )"))`;
+
+      const wsData = [
+        ['تقرير فحص توازن الجرد اليومي للسماعات اللاسلكية', '', ''],
+        [`City Centre Almaza & G4S  |  التاريخ: ${dateStr}  |  الوقت: ${timeStr}`, '', ''],
+        ['البيان', 'القيمة / العدد', 'التفاصيل والمعادلة'],
+        ['الإجمالي الفعلي المتواجد بالموقع', bal.totalActual, 'العدد الفعلي الحالي قبل الخصم (يزيد عند التوريد)'],
+        ['الإجمالي التعاقدي الثابت', bal.contractMin, 'الحد التعاقدي الثابت للمقارنة'],
+        ['السماعات التالفة', bal.damagedCount, 'عدد السماعات التالفة'],
+        ['السماعات المعطلة', bal.brokenCount, 'خارج الخدمة / صيانة'],
+        ['السماعات المفقودة', bal.lostCount, 'مبلّغ عنها'],
+        ['إجمالي الخصم (التالفة + المعطلة + المفقودة)', { f: 'SUM(B6:B8)' }, 'معادلة تلقائية: SUM(B6:B8)'],
+        ['الصافي الفعلي الصالح للعمل', { f: 'B4-B9' }, 'معادلة تلقائية: الفعلي - إجمالي الخصم'],
+        ['الفرق عن الإجمالي التعاقدي (65)', { f: 'B10-B5' }, 'موجب = فائض | صفر = متوازن | سالب = نقص'],
+        ['نتيجة فحص التوازن', { f: statusFormula }, 'تتغير تلقائياً حسب الصافي الفعلي']
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!views'] = [{ rightToLeft: true }];
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }
+      ];
+      ws['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 46 }];
+      ws['!rows'] = [{ hpt: 32 }, { hpt: 24 }, { hpt: 26 }];
+
+      for (let c = 0; c < 3; c++) {
+        ws[XLSX.utils.encode_cell({ r: 0, c })].s = styleTitle;
+        ws[XLSX.utils.encode_cell({ r: 1, c })].s = styleSub;
+        ws[XLSX.utils.encode_cell({ r: 2, c })].s = styleHeader;
+      }
+
+      const rowPalette = [
+        ['FFFFFF', '0F172A', true],   // B4 Actual
+        ['E0F2FE', '075985', true],   // B5 Contract
+        ['FEF3C7', '92400E', false],  // B6 Damaged
+        ['FEF3C7', '92400E', false],  // B7 Broken
+        ['FFE4E6', '9F1239', false],  // B8 Lost
+        ['F1F5F9', '0F172A', true],   // B9 Total deduction
+        ['ECFDF5', '065F46', true],   // B10 Effective working
+        ['F8FAFC', '0F172A', true]    // B11 Diff
+      ];
+
+      rowPalette.forEach(([bg, fg, bold], idx) => {
+        const r = idx + 3;
+        ws[XLSX.utils.encode_cell({ r, c: 0 })].s = makeCell(bg, fg, 'right', bold);
+        ws[XLSX.utils.encode_cell({ r, c: 1 })].s = makeCell(bg, fg, 'center', true);
+        ws[XLSX.utils.encode_cell({ r, c: 2 })].s = makeCell(bg, '475569', 'right', false);
+      });
+
+      // تلوين صف النتيجة النهائي (الصف 12) حسب الحالة
+      const resBg = bal.diff > 0 ? 'DCFCE7' : (bal.diff === 0 ? 'DBEAFE' : 'FFE4E6');
+      const resFg = bal.diff > 0 ? '166534' : (bal.diff === 0 ? '1D4ED8' : 'BE123C');
+      ws[XLSX.utils.encode_cell({ r: 11, c: 0 })].s = makeCell(resBg, resFg, 'right', true);
+      ws[XLSX.utils.encode_cell({ r: 11, c: 1 })].s = makeCell(resBg, resFg, 'center', true);
+      ws[XLSX.utils.encode_cell({ r: 11, c: 2 })].s = makeCell(resBg, resFg, 'right', true);
+
+      XLSX.utils.book_append_sheet(wb, ws, 'فحص توازن الجرد');
+      const fileName = `Almaza_Balance_Check_${now.toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast('تم تصدير شيت فحص توازن الجرد بالألوان بنجاح ✓');
+    }
 
     // التهيئة: الاتصال المباشر بـ Firebase Firestore (Cloud-Only)
     (function initApp() {
