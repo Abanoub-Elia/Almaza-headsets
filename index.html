@@ -122,6 +122,31 @@
       }
       .no-print { display: none !important; }
     }
+
+    /* Permanent Install App Button */
+    .install-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #8b3dff;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(139, 61, 255, 0.35);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .install-app-btn:hover {
+      background-color: #772ce8;
+      transform: translateY(-1px);
+    }
+    .install-app-btn:active {
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -214,6 +239,10 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="installAppBtn" class="install-app-btn" type="button">
+          <span>📲</span>
+          <span>تثبيت التطبيق</span>
+        </button>
         <span id="cloudSyncBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">
           ☁️ جارٍ الاتصال بـ Firebase...
         </span>
@@ -3182,6 +3211,39 @@
         applyRoleUI();
       }
     })();
+  </script>
+
+  <script>
+    let deferredPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          if (typeof showToast === 'function') {
+            showToast('لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'bg-sky-600');
+          } else {
+            alert('لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+          }
+        }
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (typeof showToast === 'function') {
+        showToast('تم تثبيت التطبيق بنجاح ✓', 'bg-emerald-600');
+      }
+    });
   </script>
 </body>
 </html>
