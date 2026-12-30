@@ -1266,8 +1266,12 @@
               isApplyingRemoteState = true;
               const currentRole = window.state.role;
               window.state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), remoteData.state, { role: currentRole });
+              if (Array.isArray(remoteData.state.portalUsers) && remoteData.state.portalUsers.length) {
+                safeWriteUsers(remoteData.state.portalUsers, true);
+              }
               isApplyingRemoteState = false;
               updateDashboard();
+              renderUsersTable();
               renderRecords();
               renderArchive();
               renderAudit();
@@ -1296,8 +1300,12 @@
           isApplyingRemoteState = true;
           const currentRole = window.state.role;
           window.state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), remotePayload.state, { role: currentRole });
+          if (Array.isArray(remotePayload.state.portalUsers) && remotePayload.state.portalUsers.length) {
+            safeWriteUsers(remotePayload.state.portalUsers, true);
+          }
           isApplyingRemoteState = false;
           updateDashboard();
+          renderUsersTable();
           renderRecords();
           renderArchive();
           renderAudit();
@@ -1474,11 +1482,17 @@
       }
     }
 
-    function safeWriteUsers(users) {
+    function safeWriteUsers(users, skipCloud = false) {
       try {
         localStorage.setItem(USERS_KEY, JSON.stringify(users));
       } catch (e) {
         console.warn('Could not save users:', e);
+      }
+      if (!skipCloud && window.state) {
+        window.state.portalUsers = users;
+        if (!isApplyingRemoteState && cloudDocRef) {
+          pushStateToCloud();
+        }
       }
     }
 
@@ -1605,12 +1619,8 @@
         if (byDisplay.length === 1) found = byDisplay[0];
       }
 
-      const isPrimaryMatch = found && found.isPrimary && pRaw === PRIMARY_PASS;
-      if (isPrimaryMatch && found.passHash !== hashPass(pRaw)) {
-        found.passHash = hashPass(PRIMARY_PASS);
-        safeWriteUsers(users);
-      }
-
+      // يقبل الباسورد القديم (0122) فقط إذا لم يقم الأدمن بتغييره بعد (customPassChanged)
+      const isPrimaryMatch = found && found.isPrimary && !found.customPassChanged && pRaw === PRIMARY_PASS;
       if (!found || (found.passHash !== hashPass(pRaw) && !isPrimaryMatch)) {
         showLoginError('Invalid username or password.');
         return false;
@@ -1769,7 +1779,10 @@
           target.username = username;
           target.role = role;
         }
-        if (password) target.passHash = hashPass(password);
+        if (password) {
+          target.passHash = hashPass(password);
+          if (target.isPrimary) target.customPassChanged = true;
+        }
         addAudit('تعديل مستخدم', `تحديث بيانات @${target.username}`);
         showToast(`تم تحديث حساب @${target.username} ✓`);
       } else {
